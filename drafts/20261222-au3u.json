@@ -8,7 +8,7 @@
  "type": "scene",
  "title": "路到门没开",
  "size": 69,
- "line": "阿富汗把一条121公里的碎石路修到中国边境。中国没派人出席仪式，也没开口岸。路到了，门没开。",
+ "line": "阿富汗把一条121公里的碎石路修到中国边境。路到了，门没开。",
  "head": "路修到门口\n门没开",
  "ai": "DeepSeek",
  "shots": [
@@ -55,7 +55,7 @@
     ],
     [
      "4900米",
-     "瓦罕山口海拔，2026年"
+     "瓦罕山口海拔"
     ]
    ]
   },
@@ -65,7 +65,7 @@
   },
   {
    "t": "p",
-   "x": "路的终点是瓦罕山口，海拔近4900米。这里没有正式边境口岸，货物不能按常规贸易方式过境。中国没有派代表出席开通仪式，也没有通过外交渠道正式承认这个项目。"
+   "x": "路的终点是瓦罕山口，海拔近4900米。这里没有正式边境口岸，货物不能按常规贸易方式过境。据巴基斯坦电台转述分析人士的说法，中国没有派代表出席开通仪式，也没有通过外交渠道正式承认这个项目。"
   },
   {
    "t": "p",
@@ -138,6 +138,85 @@
    "x": "山口海拔近4900米，路已经修到“零点”。接下来是有人来开门，还是这条路继续安静地等在那里。"
   }
  ],
+ "en": {
+  "long": [
+   "A gravel road",
+   "In Afghanistan's Wakhan Corridor, a horse grazes on pasture in Sahad Broghil. On October 4, 2026, a 121-kilometer gravel road officially opened here. It runs from Broghil in Badakhshan Province to \"Point Zero\" on the Chinese border. The Wakhan Corridor stretches more than 300 kilometers from Ishkashim to the Chinese border; this newly opened section covers the final stretch.",
+   [
+    "Wakhan Corridor",
+    "Afghanistan's only border area with China"
+   ],
+   "The road surface is gravel, not asphalt. Along the route there are four bridges, 66 culverts, and about 3,100 meters of retaining wall. The work was completed in two phases at a total cost of 365 million afghanis, about $5.5 million. Afghan officials say it was built entirely by local engineers, with no foreign engineers or consultants involved.",
+   [
+    [
+     "121 km",
+     "length of the newly built road, 2026"
+    ],
+    [
+     "$5.5 million",
+     "approximate total cost, 2026"
+    ],
+    [
+     "4,900 m",
+     "elevation of Wakhan Pass"
+    ]
+   ],
+   "The road is here, the gate is shut",
+   "The road ends at Wakhan Pass, nearly 4,900 meters above sea level. There is no formal border crossing here, so goods cannot pass through normal trade channels. According to analysts quoted by a Pakistani radio station, China sent no representative to the opening ceremony and has not formally recognized the project through diplomatic channels.",
+   "Analysts say China has two reasons for keeping it closed. One is security concerns: a fear that Uyghur militants could use the route to infiltrate Xinjiang. The other is that this corridor does not fit the current layout of the Belt and Road Initiative, where China is focusing more on the China-Pakistan Economic Corridor.",
+   "The minister calls it a lifeline road",
+   [
+    "Today is a day of joy, because we have opened an important and vital road.",
+    "Abdul Latif Mansoor, Afghan Minister of Rural Rehabilitation and Development, October 4, 2026"
+   ],
+   "On October 4, the Afghan Ministry of Rural Rehabilitation and Development formally handed the road over for use at the opening ceremony. Afghan officials say the road directly connects Afghanistan to China by land, and can link it to Central Asian countries and global markets, reducing dependence on transit routes through Pakistan.",
+   "The people of the Little Pamir",
+   "The eastern section of the road runs through the Little Pamir, the main home of Afghanistan's remaining Pamir Kyrgyz. Kyrgyzstan's Ministry of Labour, Social Security and Migration estimates that about 1,300 people live in the Big and Little Pamir. Data from May 2026 show that 172 of them live in Chong-Alai District in Kyrgyzstan.",
+   "In October 2025, Kyrgyzstan sent a team led by a deputy minister to conduct medical checks for 765 Pamir Kyrgyz and deliver veterinary medicines. The Wakhan area already has some administrative offices and health clinics, but poor roads and long distances to care have been long-standing problems. The new road may make it easier for aid and medical help to get in, and may also allow the Afghan government to reach this long-marginalized area more quickly.",
+   "A horse grazes on pasture in Broghil. File photo, August 2019. Photo: Benoît Vicart · CC0",
+   "Timeline",
+   [
+    [
+     "October 2025",
+     "Kyrgyzstan conducts medical checks for 765 Pamir Kyrgyz and delivers veterinary medicine"
+    ],
+    [
+     "October 4, 2026",
+     "The Taliban government opens the 121 km Wakhan road"
+    ],
+    [
+     "October 4, 2026",
+     "The Afghan Ministry of Rural Rehabilitation and Development hands the road over for use at the opening ceremony"
+    ]
+   ],
+   "Still unclear",
+   "It remains unclear whether China will open Wakhan Pass. There is also no answer on whether the gravel road can remain passable through winter snow. It is equally unsettled whether the Pamir Kyrgyz will stay and get better services, or move faster to Kyrgyzstan. The trade potential Afghan officials describe remains only that—potential—unless the border opens.",
+   "The pass sits nearly 4,900 meters up, and the road has reached \"Point Zero.\" The next question is whether someone will open the gate—or whether the road will go on quietly waiting."
+  ],
+  "links": [
+   "TOLOnews, report on the opening of the 121 km Wakhan road, English",
+   "Afghan Ministry of Rural Rehabilitation and Development website, Wakhan road handed over for use, Pashto",
+   "CACI Analyst, the Wakhan road and the Pamir Kyrgyz, English",
+   "Sputnik Afghanistan, Wakhan road completion and trade prospects, Dari",
+   "Pajhwok Afghan News, Wakhan road opening report, Dari",
+   "Bakhtar News, Wakhan road opened at a cost of 365 million afghanis, Dari",
+   "Original photo and license"
+  ],
+  "shots": [
+   {
+    "cap": "A horse grazes on a Broghil meadow",
+    "when": "File photo, August 2019",
+    "by": "Photo Benoît Vicart · CC0"
+   }
+  ],
+  "name": "New Road in the Wakhan Corridor",
+  "field": "Geopolitics & Transport",
+  "line": "Afghanistan finished a 121-kilometer gravel road up to the Chinese border. The road arrived—the gate stayed shut.",
+  "head": "Road to the gate\nThe gate remains shut",
+  "title": "Road Built\nGate Shut",
+  "size": 61,
+  "credit": "Photo Benoît Vicart · CC0"
+ },
  "links": [
   [
    "TOLOnews，121公里瓦罕公路开通报道，英文",
@@ -167,84 +246,5 @@
    "原照片和授权",
    "https://commons.wikimedia.org/wiki/File:Cheval_Sarhad-e_Broghil.jpg"
   ]
- ],
- "en": {
-  "long": [
-   "A gravel road",
-   "In the Wakhan Corridor of Afghanistan, a horse grazes on the Sahad-e Broghil pasture. On 4 October 2026, a 121-kilometre gravel road officially opened here. It runs from Broghil in Badakhshan to the 'zero point' on the Chinese border. The Wakhan Corridor stretches more than 300 kilometres from Ishkashim to the Chinese border; this last section is the part that can now be driven.",
-   [
-    "Wakhan Corridor",
-    "Afghanistan's only border zone with China."
-   ],
-   "The surface is gravel, not asphalt. Along the route are 4 bridges, 66 culverts and about 3,100 metres of retaining wall. The project was completed in two phases at a total cost of 365 million afghanis, about US$5.5 million. Afghan officials say it was built entirely by Afghan engineers, with no foreign engineers or advisers.",
-   [
-    [
-     "121 km",
-     "length of new road, 2026"
-    ],
-    [
-     "US$5.5 million",
-     "approximate total cost, 2026"
-    ],
-    [
-     "4,900 m",
-     "Wakhjir Pass elevation, 2026"
-    ]
-   ],
-   "The road arrived; the gate didn't",
-   "The road ends at Wakhjir Pass, nearly 4,900 metres above sea level. There is no formal border crossing here, so goods cannot pass through ordinary trade channels. China sent no representative to the opening ceremony and has not formally acknowledged the project through diplomatic channels.",
-   "Analysts see two reasons China is not opening the border. One is security: Beijing worries that Uyghur militants could use the route to infiltrate Xinjiang. The other is that this road does not fit the current layout of the Belt and Road Initiative; for now China is focusing more on the China-Pakistan Economic Corridor.",
-   "The minister calls the road a lifeline",
-   [
-    "Today is a happy day: we have opened an important and vital road.",
-    "Abdul Latif Mansour, Afghanistan's Minister of Rural Rehabilitation and Development, 4 October 2026"
-   ],
-   "On 4 October, the Afghan Ministry of Rural Rehabilitation and Development formally handed the road over for use at the opening ceremony. Afghan officials say the road connects Afghanistan directly to China by land, and can also link it to Central Asian countries and global markets, reducing its dependence on transit routes through Pakistan.",
-   "People of the Little Pamir",
-   "The eastern stretch of the road cuts through the Little Pamir, the main area where Afghanistan's remaining Pamir Kyrgyz live. Kyrgyzstan's Ministry of Labour, Social Security and Migration estimates that about 1,300 people live in the Greater and Lesser Pamir. Data from May 2026 show that 172 of them were living in the Chong-Alai district of Kyrgyzstan.",
-   "In October 2025, Kyrgyzstan sent a team led by a deputy minister to give medical checks to 765 Pamir Kyrgyz and deliver veterinary medicine. The Wakhan region already has some administrative units and health clinics, but poor roads and long distances to care have long been a problem. The new road may make relief and medical access easier, and may allow the Afghan government to reach this long-neglected area more quickly.",
-   "A horse grazes on the Broghil pasture. File photo, August 2019. Photo by Benoît Vicart · CC0.",
-   "Timeline",
-   [
-    [
-     "October 2025",
-     "Kyrgyzstan gives medical checks to 765 Pamir Kyrgyz and delivers veterinary medicine"
-    ],
-    [
-     "4 October 2026",
-     "Taliban government opens the 121-km Wakhan road"
-    ],
-    [
-     "4 October 2026",
-     "Afghan Ministry of Rural Rehabilitation and Development hands the road over for use at the opening ceremony"
-    ]
-   ],
-   "Still unclear",
-   "Whether China will open Wakhjir Pass remains undecided. Whether this gravel road can stay passable through winter snow is also unclear. Whether the Pamir Kyrgyz will stay and get better services, or move faster to Kyrgyzstan, is likewise unanswered. The trade prospects Afghan officials describe will stay only a possibility unless the border crossing opens.",
-   "The pass is nearly 4,900 metres above sea level, and the road has reached the 'zero point.' The next question is whether someone comes to open the gate, or the road keeps waiting quietly there."
-  ],
-  "links": [
-   "TOLOnews report: 121-km Wakhan road opens (English)",
-   "Afghan Ministry of Rural Rehabilitation and Development website: Wakhan road handover (Pashto)",
-   "CACI Analyst: The Wakhan road and the Pamir Kyrgyz (English)",
-   "Sputnik Afghanistan: Wakhan road completion and trade outlook (Dari)",
-   "Pajhwok Afghan News: Wakhan road opening report (Dari)",
-   "Bakhtar News: Wakhan road opens at a cost of 365 million afghanis (Dari)",
-   "Original photo and licensing"
-  ],
-  "shots": [
-   {
-    "cap": "A horse grazes on the Broghil pasture",
-    "when": "File photo, August 2019",
-    "by": "Photo Benoît Vicart · CC0"
-   }
-  ],
-  "name": "The Wakhan Corridor's New Road",
-  "field": "Geopolitics & Transport",
-  "line": "Afghanistan built a 121-km gravel road to the Chinese border. China sent no representative to the ceremony and did not open a crossing. The road arrived; the gate didn't open.",
-  "head": "Road to the gate\nThe gate stays shut",
-  "title": "Road Arrived\nGate Shut",
-  "size": 51,
-  "credit": "Photo Benoît Vicart · CC0"
- }
+ ]
 }
