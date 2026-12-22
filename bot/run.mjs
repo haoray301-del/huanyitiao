@@ -36,7 +36,11 @@ const cards = () => { const f = new Function(fs.readFileSync("cards.js", "utf8")
 const drafts = () => fs.existsSync("drafts") ? fs.readdirSync("drafts").filter(f => /^[\w-]+\.json$/.test(f)).map(f => read("drafts/" + f)) : [];
 
 if (process.argv[2] === "make") {
-  if (!me.key) { say("还没有填 AI_KEY，所以今天没有写稿。填好以后会自动开始。"); process.exit(0); }
+  if (!me.key) {
+    say(`## 没有写稿：还没填钥匙\n去 [填钥匙的页面](https://github.com/${GITHUB_REPOSITORY}/settings/secrets/actions/new)，Name 填 \`AI_KEY\`，Secret 粘贴 AI 的 API key，点 Add secret，再回来运行一次。`);
+    if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") { console.log("::error title=还没填钥匙::没有找到 AI_KEY，所以没有写稿。填好再运行一次。"); process.exit(1); }
+    process.exit(0); // 每天自动跑的时候不吵人
+  }
   const waiting = drafts();
   if (waiting.length >= 3 && !WISH) { say(`已经有 ${waiting.length} 条草稿在等你看，先不写新的，免得白花钱。`); process.exit(0); }
   try {

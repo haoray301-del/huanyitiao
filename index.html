@@ -376,12 +376,31 @@ details a{display:block;padding:10px 0}
 #looking{min-height:3.4em;overflow-wrap:anywhere}
 #mine{margin-top:12px}#mine div{display:flex;gap:10px;align-items:center;border-top:1px solid var(--rule)}
 #mine a{flex:1;padding:14px 0;color:var(--ink);text-decoration:none;font-weight:700}#mine button{flex:none;min-height:44px;padding:0 12px;background:none;color:var(--dim);font-size:15px}
+#demo1{margin-top:18px}#demo1 span{display:grid;line-height:1.4}#demo1 small{font-size:14px;font-weight:400;color:var(--soft)}
+#demo{position:fixed;inset:0;z-index:20;overflow:hidden}#demo[hidden],#demo [hidden],#fake[hidden],#fake [hidden]{display:none!important}
+#dring{position:absolute;border-radius:20px;border:3px solid var(--hot);box-shadow:0 0 0 4000px rgba(12,8,7,.62);transition:all .3s var(--ease);pointer-events:none}
+#dbox{position:absolute;left:12px;right:12px;bottom:16px;max-width:520px;margin:0 auto;padding:18px 20px 16px;border-radius:24px;background:#FFF6EE;color:#1A100C;box-shadow:0 12px 50px rgba(0,0,0,.5);font-size:18px;line-height:1.6}
+#dbox.up{bottom:auto;top:16px}
+#dbox header{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#6B5247}
+#dbox header button{min-height:44px;margin:-10px -10px -4px 0;padding:0 10px;background:none;color:inherit;font-size:15px}
+#dt{min-height:1.6em;font-weight:700}
+#dbox footer{display:flex;gap:10px;margin-top:14px}
+#dbox footer button{flex:1;min-height:52px;border-radius:26px;background:#EFDCCD;color:#1A100C;font-size:17px;font-weight:700}
+#dbox #dnext{flex:1.6;background:#B8420F;color:#fff}
+#fake{position:fixed;inset:0;z-index:8;background:#F4F5F7;color:#22252B;font-size:17px;line-height:1.6}
+#fake>p{padding:12px 20px;background:#22252B;color:#fff;text-align:center;font-weight:700}
+#fake>div{position:relative;max-width:560px;margin:0 auto;padding:30px 20px}
+#fake h3{font-size:24px}#fake .row{margin:18px 0;padding:18px;border-radius:12px;background:#fff;color:#666B75}
+#fake .mk,#fake .cp{display:inline-block;padding:12px 22px;border-radius:12px;background:#22252B;color:#fff;font-weight:700}
+#fakekey{position:absolute;left:20px;right:20px;top:60px;padding:22px;border-radius:16px;background:#fff;box-shadow:0 10px 50px rgba(0,0,0,.25)}
+#fakekey code{display:block;margin:12px 0 16px;padding:14px;border-radius:10px;background:#F0F1F4;font:16px/1.5 monospace;overflow-wrap:anywhere}
 </style>
 <section id="ai" role="dialog" aria-modal="true" aria-labelledby="aih" hidden>
 <div>
 <header><h2 id="aih" tabindex="-1">我的 AI</h2><button id="aiquit" type="button" aria-label="关闭"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
 <div id="setup">
 <p>软件里的内容不用设置就能看。想让 AI 随时单独给你找一条，才需要做下面三步，大约五分钟。</p>
+<button id="demo1" class="go soft" type="button"><span><b>先看一遍演示</b><small>不用钥匙，不花钱，一分钟</small></span></button>
 <section><h3><i>1</i><span>选一家 AI</span></h3>
 <div id="who"></div></section>
 <section><h3><i>2</i><span>去它那里领一把“钥匙”</span></h3>
@@ -409,6 +428,9 @@ details a{display:block;padding:10px 0}
 </div>
 </div>
 </section>
+<div id="fake" aria-hidden="true" hidden><p>示意图，不是真的网站</p><div><h3>我的钥匙</h3><p class="row">还没有钥匙</p><span class="mk">创建 API key</span>
+<div id="fakekey" hidden><b>新的钥匙</b><code>sk-demo-0000-demo-0000</code><span class="cp">复制</span></div></div></div>
+<div id="demo" role="dialog" aria-modal="true" aria-labelledby="dt" hidden><div id="dring"></div><div id="dbox"><header><span id="dn"></span><button id="dquit" type="button">退出演示</button></header><p id="dt" aria-live="polite"></p><footer><button id="dback" type="button">上一步</button><button id="dnext" type="button">下一步</button></footer></div></div>
 
 <script src="cards.js"></script>
 <script>
@@ -925,9 +947,9 @@ function fetchAhead() {
 
 // ---- 我的 AI：用户自己选一家，自己领钥匙，让它单独找一条 ----
 const K_AI = "huanyitiao-ai-v1", K_MINE = "huanyitiao-mine-v1";
-const my = Object.assign({ ai: "deepseek", level: "save", keys: {} }, store.get(K_AI));
+let my = Object.assign({ ai: "deepseek", level: "save", keys: {} }, store.get(K_AI));
 let mine2 = (store.get(K_MINE) || []).filter(Boolean), draft = null;
-const saveMy = () => store.set(K_AI, my), saveMine = () => store.set(K_MINE, mine2 = mine2.slice(-60));
+const saveMy = () => { if (!show) store.set(K_AI, my); }, saveMine = () => store.set(K_MINE, mine2 = mine2.slice(-60));
 const plus = extra => [...(extra || []).filter(c => c && !mine2.some(m => m.id === c.id)), ...mine2, ...(draft ? [draft] : [])];
 const WHO = [
   ["deepseek", "DeepSeek", "推荐。最便宜，国内也能直接用，搜索不另外收费。", ["用手机号或邮箱注册，登录", "先充一点钱，最少的那档就行", "点“创建 API key”，名字随便填，比如：换一条", "它会显示一长串 sk- 开头的字，点复制。只显示这一次"]],
@@ -954,7 +976,15 @@ Object.assign(UI, {
 });
 const lib = () => import("./maker.js"), page = { past: 0 };
 const mask = k => k.slice(0, 6) + "…" + k.slice(-4);
-let M = null, stopper = null;
+let M = null, stopper = null, show = null;
+$("demo1").onclick = () => demo();
+addEventListener("keydown", e => {
+  if (!show) return;
+  e.stopImmediatePropagation();
+  if (e.key === "Escape") { e.preventDefault(); demoEnd(); }
+  if (e.key === "ArrowRight") step(show.n + 1);
+  if (e.key === "ArrowLeft") step(show.n - 1);
+}, true);
 
 function tellAi(why, el, cls = "no") { // 出错时说人话，能点的直接给链接
   const t = { key: "钥匙不对。多半是没复制全，回第 2 步重新复制一次。", money: "钥匙没问题，但账户里没钱了。", busy: "它那边太忙，过几分钟再试。", net: navigator.onLine ? "你的网络连不上它。换个网络，或者换一家 AI。" : "没联网，连上网再试。", bad: "这次写得不合格，没有采用。再点一次试试。" }[why] || "它不接受这次请求。";
@@ -1051,9 +1081,97 @@ $("make").onclick = async () => {
   $("make").textContent = T("让 AI 去找一条"); $("make").classList.remove("soft"); $("wish").disabled = false; drawAi();
 };
 FIXED.push(() => { page["net-deepseek"] = page["net-openai"] = page["net-claude"] = ""; drawAi(); });
+// ---- 演示：用真的页面走一遍，不用钥匙，不上网，不花钱，也不动他已经存好的设置 ----
+Object.assign(UI, {
+  "先看一遍演示": "Watch a demo first", "不用钥匙，不花钱，一分钟": "No key, no cost, one minute", "退出演示": "Exit", "上一步": "Back", "下一步": "Next", "再看一遍": "Watch again", "我来设置": "Set it up",
+  "入口在右上角：点这个齿轮。": "The way in is at the top right: tap this gear.", "再点“设置我的 AI”。": "Then tap “Set up my AI”.",
+  "第一步，选一家 AI。右边会告诉你，你的网络能不能连上它。不知道选谁，就用 DeepSeek。": "Step 1, pick an AI. The right side says whether your network can reach it. If unsure, use DeepSeek.",
+  "第二步，领钥匙。点这个按钮，会打开那家 AI 的网站。": "Step 2, get a key. This button opens that AI's website.",
+  "在它的网站上登录，点“创建 API key”。这里是示意图，真的页面长得不太一样。": "Log in there and tap “Create API key”. This is only a sketch; the real page looks different.",
+  "它会给你一长串字，这就是钥匙。点复制，然后回到这里来。": "It gives you a long line of text. That's the key. Copy it and come back here.",
+  "第三步，点“粘贴”。钥匙会显示成圆点，旁边的人看不到。": "Step 3, tap Paste. The key shows as dots so nobody nearby can read it.",
+  "要是没复制全，它会直接告诉你哪里不对，该怎么办。": "If it didn't copy fully, it tells you what's wrong and what to do.",
+  "贴对了就是这样。设置只做一次，以后不用再弄。": "This is what success looks like. You only do this once.",
+  "想看什么就写什么。不写也行，让它自己挑。": "Write whatever you'd like to read about, or leave it empty.",
+  "它自己上网查、找照片、写稿，再挑一遍错。真的要等几分钟，这里放快了。": "It researches, writes, then checks itself. Sped up here; it really takes minutes.",
+  "找到了。这条是早就写好的，只给你看效果，不是刚才现写的。": "Here it is. This one was written earlier, just to show you the result.",
+  "示意图，不是真的网站": "A sketch, not the real website", "我的钥匙": "My keys", "还没有钥匙": "No keys yet", "创建 API key": "Create API key", "新的钥匙": "New key", "复制": "Copy", "海边的老职业": "old jobs by the sea"
+});
+const jump = h => { history.replaceState(null, "", location.pathname + "#" + h); route(); }; // 不触发 hashchange，按“返回”就等于退出
+const LOOKS = ["제주 해녀", "숨비소리", "해녀 유네스코 10주년"];
+const setup = () => { jump("my-ai"); my.keys = {}; page.edit = false; drawAi(); $("say").textContent = ""; };
+const ready2 = () => { jump("my-ai"); my.keys = { deepseek: "sk-demo-0000-demo" }; page.edit = false; drawAi(); $("oops").textContent = ""; $("run").hidden = true; $("looking").textContent = ""; $("wish").value = ""; };
+const STEPS = [
+  [() => { jump(cur ? cur.id : all[0].id); toCover(); }, "#gear", "入口在右上角：点这个齿轮。"],
+  [() => { my.keys = {}; drawAi(); jump("options"); }, "#goai", "再点“设置我的 AI”。"],
+  [setup, "#who label:first-child", "第一步，选一家 AI。右边会告诉你，你的网络能不能连上它。不知道选谁，就用 DeepSeek。"],
+  [setup, "#keys", "第二步，领钥匙。点这个按钮，会打开那家 AI 的网站。"],
+  [() => { setup(); $("fake").hidden = false; }, "#fake .mk", "在它的网站上登录，点“创建 API key”。这里是示意图，真的页面长得不太一样。"],
+  [() => { setup(); $("fake").hidden = false; $("fakekey").hidden = false; }, "#fakekey", "它会给你一长串字，这就是钥匙。点复制，然后回到这里来。"],
+  [() => { setup(); $("key").value = "sk-demo-0000-demo-0000"; }, "#setup .keybox", "第三步，点“粘贴”。钥匙会显示成圆点，旁边的人看不到。"],
+  [() => { setup(); $("key").value = "sk-demo"; tellAi("key", $("say")); }, "#say", "要是没复制全，它会直接告诉你哪里不对，该怎么办。"],
+  [() => { ready2(); $("oops").className = "ok"; $("oops").textContent = T("通了，可以用了。"); }, "#oops", "贴对了就是这样。设置只做一次，以后不用再弄。"],
+  [() => { ready2(); $("wish").value = T("海边的老职业"); }, "#ready .keybox", "想看什么就写什么。不写也行，让它自己挑。"],
+  [() => {
+    ready2(); $("wish").value = T("海边的老职业"); $("run").hidden = false;
+    let i = 0; const li = [...$("run").children], go = () => {
+      li.forEach((x, k) => { x.className = k < i >> 1 ? "did" : k === i >> 1 ? "now" : ""; });
+      $("looking").textContent = i < 3 ? T("正在查：") + LOOKS[i] : "";
+      if (i++ < 8 && show) show.t = setTimeout(go, 900); else if (show) step(show.n + 1);
+    }; go();
+  }, "#run,#looking", "它自己上网查、找照片、写稿，再挑一遍错。真的要等几分钟，这里放快了。"],
+  [() => { jump(byId.haenyeo ? "haenyeo" : all[0].id); toCover(); }, "", "找到了。这条是早就写好的，只给你看效果，不是刚才现写的。"]
+];
+function demo() {
+  if (stopper) return;
+  if (!show) show = { my, n: 0, t: 0 };
+  my = { ai: "deepseek", level: "save", keys: {} };
+  $("demo").hidden = false; step(0);
+}
+function step(n) {
+  if (!show || n < 0) return;
+  if (n >= STEPS.length) return demoEnd(true);
+  clearTimeout(show.t); clearInterval(timer); show.n = n;
+  $("fake").hidden = $("fakekey").hidden = true;
+  const [go, , text] = STEPS[n], last = n === STEPS.length - 1;
+  go(); clearInterval(timer);
+  $("dt").textContent = T(text); $("dn").textContent = `${n + 1} / ${STEPS.length}`;
+  $("dback").textContent = T(last ? "再看一遍" : "上一步"); $("dback").style.visibility = n ? "" : "hidden";
+  $("dnext").textContent = T(last ? "我来设置" : "下一步"); $("dnext").focus({ preventScroll: true });
+  aim(true); setTimeout(aim, 380); // 等滑出来的动画走完，再对准一次
+}
+function aim(scroll) { // 把要看的地方照亮，说明放在不挡它的那一头
+  if (!show) return;
+  let es = STEPS[show.n][1] ? [...document.querySelectorAll(STEPS[show.n][1])] : [];
+  const ring = $("dring"), box = $("dbox");
+  const rect = () => { const a = es.map(e => e.getBoundingClientRect()); return { left: Math.min(...a.map(r => r.left)), top: Math.min(...a.map(r => r.top)), right: Math.max(...a.map(r => r.right)), bottom: Math.max(...a.map(r => r.bottom)) }; };
+  ring.hidden = !es.length; box.classList.toggle("up", !es.length && innerWidth < 900); // 最后一步别挡住大标题
+  if (!es.length) return;
+  let r = rect();
+  if (r.bottom - r.top > innerHeight - box.offsetHeight - 130) { es = es.slice(0, 1); r = rect(); } // 屏幕小，只圈最要紧的
+  if (scroll === true && $("ai").contains(es[0])) { $("ai").scrollTop += r.top - Math.max(84, Math.min(innerHeight * .2, innerHeight - box.offsetHeight - 40 - (r.bottom - r.top))); r = rect(); }
+  Object.assign(ring.style, { left: r.left - 10 + "px", top: r.top - 10 + "px", width: r.right - r.left + 20 + "px", height: r.bottom - r.top + 20 + "px" });
+  box.classList.toggle("up", r.bottom + 14 > innerHeight - box.offsetHeight - 16);
+}
+function demoEnd(set) {
+  if (!show) return;
+  clearTimeout(show.t); my = show.my; show = null;
+  $("demo").hidden = $("fake").hidden = true; $("run").hidden = true;
+  for (const k of ["say", "oops", "looking"]) $(k).textContent = "";
+  $("wish").value = ""; $("ai").hidden = true; fromPage = false;
+  if (set || !/^#my-ai$/.test(location.hash)) { if (set) jump("my-ai"); else route(); } else jump("my-ai");
+  drawAi();
+}
+$("dnext").onclick = () => step(show.n + 1);
+$("dback").onclick = () => step(show.n === STEPS.length - 1 ? 0 : show.n - 1);
+$("dquit").onclick = () => demoEnd();
+addEventListener("resize", aim);
+addEventListener("popstate", () => demoEnd()); // 按“返回”就退出演示
+
 let base = store.get(K_CARDS) || [];
 build(plus(base));
 drawAi();
+if (new URLSearchParams(location.search).has("demo")) setTimeout(demo, 600); // 网址后面加 ?demo 直接开始演示
 // 草稿预览：?draft=编号
 {
   const id = new URLSearchParams(location.search).get("draft");
