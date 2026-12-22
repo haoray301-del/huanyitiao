@@ -8,7 +8,7 @@ export const AIS = {
     models: { save: "deepseek-flash", smart: "deepseek-v4-pro" },
     headers: k => ({ ...json, "x-api-key": k }),
     search: [{ type: "deepseek_web_search", name: "deepseek_web_search" }, { type: "deepseek_read_url", name: "deepseek_read_url" }],
-    extra: { thinking: { type: "enabled" } },
+    extra: { thinking: { type: "enabled" } }, max: 128000, // 思考也算在长度里，给足；不用就不花钱
     keys: "https://platform.deepseek.com/api_keys", pay: "https://platform.deepseek.com/top_up"
   },
   openai: {
@@ -43,7 +43,7 @@ export function guess(key) {
   return "";
 }
 
-// why：key 钥匙不对 / money 没钱了 / busy 太忙 / net 连不上 / bad 内容不合格 / other
+// why：key 钥匙不对 / money 没钱了 / busy 太忙 / net 连不上 / cut 中途断了 / no 它不肯写 / bad 内容不合格 / other
 export class Trouble extends Error { constructor(why, msg) { super(msg || why); this.why = why; } }
 async function refuse(r) {
   let t = ""; try { t = await r.text(); } catch (e) {}
@@ -57,13 +57,17 @@ async function* events(r) { // 边写边收
   const rd = r.body.getReader(), dec = new TextDecoder();
   let buf = "";
   for (;;) {
-    const { done, value } = await rd.read();
+    let done, value;
+    try { ({ done, value } = await rd.read()); } catch (e) { if (e.name === "AbortError") throw e; throw new Trouble("cut", "传到一半断了：" + e.message); }
     buf += done ? "\n\n" : dec.decode(value, { stream: true }).replace(/\r/g, "");
     let i;
     while ((i = buf.indexOf("\n\n")) >= 0) {
       const d = buf.slice(0, i).split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("\n");
       buf = buf.slice(i + 2);
-      if (d && d !== "[DONE]") yield JSON.parse(d);
+      if (!d || d === "[DONE]") continue;
+      let o; try { o = JSON.parse(d); } catch (e) { continue; }
+      if (o.error && !/^response\./.test(o.type || "")) throw new Trouble(/refus|risk|safety/i.test(JSON.stringify(o.error)) ? "no" : "cut", JSON.stringify(o.error).slice(0, 300)); // 超时也是这样报的
+      yield o;
     }
     if (done) return;
   }
@@ -71,7 +75,8 @@ async function* events(r) { // 边写边收
 
 // 问一次 AI。返回 { text, urls 它真的查到过的网址 }，用量记在 me.used
 export async function ask(me, system, user, { search = false, max = 32000, on = () => {}, signal } = {}) {
-  const ai = AIS[me.ai], urls = new Map(), go = async body => {
+  const ai = AIS[me.ai]; max = ai.max || max;
+  const urls = new Map(), go = async body => {
     let r;
     try { r = await fetch(me.url || ai.url, { method: "POST", headers: ai.headers(me.key), body: JSON.stringify(body), signal }); }
     catch (e) { if (e.name === "AbortError") throw e; throw new Trouble("net", String(e.message)); }
@@ -89,9 +94,10 @@ export async function ask(me, system, user, { search = false, max = 32000, on = 
     for (let turn = 0; turn < 6; turn++) {
       const r = await go({ model, max_tokens: max, system, messages, stream: true, ...ai.extra, ...(search ? { tools: ai.search } : {}) });
       const blocks = [], part = {};
-      let stop = "", inn = 0, out = 0;
+      let stop = "", inn = 0, out = 0, whole = false;
       text = "";
       for await (const e of events(r)) {
+        if (e.type === "message_stop") whole = true;
         if (e.type === "message_start") inn = tokensIn(e.message.usage);
         if (e.type === "content_block_start") {
           const b = blocks[e.index] = { ...e.content_block };
@@ -107,13 +113,14 @@ export async function ask(me, system, user, { search = false, max = 32000, on = 
           if (d.type === "input_json_delta") part[e.index] = (part[e.index] || "") + d.partial_json;
           if (d.type === "citations_delta") { seen(d.citation.url, d.citation.title); (b.citations ||= []).push(d.citation); }
         }
-        if (e.type === "content_block_stop" && part[e.index]) { const b = blocks[e.index]; try { b.input = JSON.parse(part[e.index]); } catch (x) {} looking(b.input && (b.input.query || b.input.queries)); }
+        if (e.type === "content_block_stop" && part[e.index]) { const b = blocks[e.index]; try { b.input = JSON.parse(part[e.index]); } catch (x) {} looking(b.input && (b.input.query || b.input.queries || b.input.url)); }
         if (e.type === "message_delta") { stop = e.delta.stop_reason || stop; if (e.usage) { out = e.usage.output_tokens || out; if (e.usage.input_tokens) inn = tokensIn(e.usage); } }
-        if (e.type === "error") throw new Trouble("busy", JSON.stringify(e.error || e).slice(0, 300));
       }
       count(inn, out);
       text = blocks.filter(b => b && b.type === "text").map(b => b.text).join("");
-      if (stop === "max_tokens") throw new Trouble("bad", "写到一半长度用完了");
+      if (stop === "refusal") throw new Trouble("no", "refusal");
+      if (stop === "max_tokens") throw new Trouble("cut", "写到一半长度用完了");
+      if (!whole && !stop) throw new Trouble("cut", "没收完就断了");
       if (stop !== "pause_turn") break;
       messages.push({ role: "assistant", content: blocks.filter(Boolean) }); // 查到一半停下来了，让它接着查
     }
@@ -131,8 +138,8 @@ export async function ask(me, system, user, { search = false, max = 32000, on = 
       (end.output || []).forEach(o => (o.content || []).forEach(c => (c.annotations || []).forEach(a => seen(a.url, a.title))));
       if (end.usage) count(end.usage.input_tokens, end.usage.output_tokens);
       if (end.status === "failed") throw new Trouble("busy", JSON.stringify(end.error || {}));
-      if (end.status === "incomplete") throw new Trouble("bad", "写到一半长度用完了");
-    }
+      if (end.status === "incomplete") throw new Trouble("cut", "写到一半长度用完了");
+    } else throw new Trouble("cut", "没收完就断了");
   }
   return { text, urls };
 }
@@ -141,16 +148,23 @@ const tokensIn = u => u ? (u.input_tokens || 0) + (u.cache_read_input_tokens || 
 // 试一下钥匙通不通，几乎不花钱
 export const test = me => ask(me, "只回答一个字。", "通了就回答：通", { max: 2000 });
 
-async function askJson(me, system, user, opt, good) { // 要 JSON，不合格就告诉它哪里不对，再写一次
-  let last = "";
-  for (let i = 0; i < 3; i++) {
-    const r = await ask(me, system, user + (last ? `\n\n你上次的回答不能用，原因：${last}\n请重新给出完整的 JSON。` : ""), opt);
+const nap = (ms, signal) => new Promise((ok, no) => { const t = setTimeout(ok, ms); if (signal) signal.addEventListener("abort", () => { clearTimeout(t); no(signal.reason); }, { once: true }); });
+async function sure(me, system, user, opt) { // 断了或太忙，歇一下再试两次
+  for (let i = 0; ; i++) try { return await ask(me, system, user, opt); }
+  catch (e) { if (i > 1 || !["cut", "busy", "net"].includes(e.why)) throw e; if (opt.on) opt.on("again", e.why); await nap((me.nap || 8000) * (i + 1), opt.signal); }
+}
+async function askJson(me, system, user, opt, good) { // 要 JSON。不合格就告诉它哪里不对，让它照着改；改的时候不用再上网查一遍
+  let last = "", old = "";
+  const urls = new Map();
+  for (let i = 0; i < 4; i++) {
+    const r = await sure(me, system, user + (old ? `\n\n你上次的回答：\n${old.slice(0, 40000)}\n\n不能用，原因：${last}\n请只改这些地方，重新给出完整的 JSON，不用再上网查。` : ""), old ? { ...opt, search: false } : opt);
+    r.urls.forEach((t, u) => urls.set(u, t));
     try {
       const a = r.text.indexOf("{"), b = r.text.lastIndexOf("}");
       if (a < 0) throw new Error("没有 JSON");
       const o = JSON.parse(r.text.slice(a, b + 1));
-      return { o: good ? good(o, r.urls) : o, urls: r.urls };
-    } catch (e) { if (e instanceof Trouble) throw e; last = e.message.slice(0, 600); }
+      return { o: good ? good(o, urls, i) : o, urls };
+    } catch (e) { if (e instanceof Trouble) throw e; last = e.message.slice(0, 600); old = r.text; }
   }
   throw new Trouble("bad", last);
 }
@@ -251,8 +265,9 @@ ${RULES}
 
 const REG = /^(h|p|w|q|nums|time|sides|img)$/, cjk = s => (String(s).match(/[\u4e00-\u9fff]/g) || []).length;
 // 把 AI 交的稿整理成卡片；不合格的地方一次说清楚
-function shape(o, n, ph, ctx, urls) {
-  const bad = [], s = (v, k, max) => { v = typeof v === "string" ? v.trim() : ""; if (!v) bad.push(k + " 是空的"); else if ([...v].length > max) bad.push(`${k} 太长，最多 ${max} 个字`); return v; };
+function shape(o, n, ph, ctx, urls, round = 0) {
+  const bad = [], easy = round > 1, // 改了两回还差一点点，小毛病就算了
+     s = (v, k, max) => { v = typeof v === "string" ? v.trim() : ""; if (!v) bad.push(k + " 是空的"); else if ([...v].length > max * (easy ? 1.4 : 1)) bad.push(`${k} 太长，最多 ${max} 个字`); return v; };
   const pic = (x, k) => { const p = ph[x && x.n]; if (!p) bad.push(k + " 的照片编号不对"); return p; };
   const hero = ["word", "num", "title"].includes(o.hero) ? o.hero : "title";
   const title = s(o.title, "title", hero === "word" ? 14 : hero === "num" ? 11 : 13), wide = [...title].reduce((a, c) => a + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(c) ? 1 : .56), 0);
@@ -270,7 +285,8 @@ function shape(o, n, ph, ctx, urls) {
   c.credit = c.shots.length ? c.shots[0].by : "";
   c.long = (Array.isArray(o.long) ? o.long : []).map((b, i) => {
     const k = `long 第 ${i + 1} 块`;
-    if (!b || !REG.test(b.t)) { bad.push(k + " 的 t 不对"); return null; }
+    if (!b || !REG.test(b.t)) { if (!easy) bad.push(k + " 的 t 不对"); return null; }
+    if (easy && b.t === "img" && !ph[b.n]) return null;
     if (b.t === "h") return { t: "h", x: s(b.x, k, 26) };
     if (b.t === "p") return { t: "p", x: s(b.x, k, 220) };
     if (b.t === "w") return { t: "w", lang: String(b.lang || "").slice(0, 8), w: s(b.w, k, 40), say: s(b.say, k, 50), x: s(b.x, k, 140) };
@@ -280,11 +296,14 @@ function shape(o, n, ph, ctx, urls) {
     return { t: b.t, x: b.x.slice(0, 8).map(r => [s(r[0], k, 40), s(r[1], k, 160)]) };
   }).filter(Boolean);
   const len = cjk(JSON.stringify(c.long.map(b => b.x || b.zh || "")));
-  if (len < 650) bad.push(`正文只有 ${len} 个汉字，太短`); if (len > 1700) bad.push(`正文有 ${len} 个汉字，太长`);
-  for (const [t, w] of [["h", "小标题"], ["q", "原话"], ["w", "当地词"]]) if (!c.long.some(b => b.t === t)) bad.push("正文缺" + w);
+  if (len < (easy ? 500 : 650)) bad.push(`正文只有 ${len} 个汉字，太短`); if (len > (easy ? 2400 : 1700)) bad.push(`正文有 ${len} 个汉字，太长`);
+  for (const [t, w] of [["h", "小标题"], ["q", "原话"], ["w", "当地词"]]) if (!c.long.some(b => b.t === t) && !(easy && t !== "h")) bad.push("正文缺" + w);
   // 网址必须是它真的查到过的，编的一律不收
-  c.links = (Array.isArray(o.links) ? o.links : []).filter(l => Array.isArray(l) && /^https:\/\//.test(l[1]) && urls.has(l[1].split("#")[0])).slice(0, 8).map(l => [s(l[0], "links", 50), l[1]]);
-  if (new Set(c.links.map(l => new URL(l[1]).hostname)).size < 3) bad.push("links 里真的查到过的网站不到三家，可用的有：" + [...urls.keys()].slice(0, 14).join(" "));
+  const same = u => String(u || "").split("#")[0].replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), real = new Map([...urls.keys()].map(u => [same(u), u.replace(/^http:/, "https:")]));
+  const links = new Map();
+  for (const [t, u] of [...(Array.isArray(o.links) ? o.links : []).filter(Array.isArray), ...(n.links || []).map(l => [l.t, l.u])]) if (real.has(same(u)) && !links.has(same(u)) && links.size < 8 && typeof t === "string" && t.trim()) links.set(same(u), [t.trim().slice(0, 60), real.get(same(u))]);
+  c.links = [...links.values()];
+  if (new Set(c.links.map(l => new URL(l[1]).hostname)).size < (easy ? 2 : 3)) bad.push("links 里真的查到过的网站不到三家，可用的有：" + [...urls.keys()].slice(0, 14).join(" "));
   if (bad.length) throw new Error([...new Set(bad)].slice(0, 12).join("；"));
   c.links.push(["原照片和授权", c.shots[0].page]);
   return c;
@@ -330,28 +349,42 @@ const enShape = c => o => {
   return e;
 };
 
-// 从头做一条。on(步骤, 细节) 用来显示进度
-export async function make(me, { seen = [], wish = "", english = true, today = new Date().toISOString().slice(0, 10), on = () => {}, signal, headers } = {}) {
+// 从头做一条。on(步骤, 细节) 用来显示进度；save(st) 每做完一步存一次，下次把 st 传回来就接着做
+export async function make(me, { seen = [], wish = "", english = true, today = new Date().toISOString().slice(0, 10), on = () => {}, signal, headers, st = {}, save = () => {} } = {}) {
   const ctx = { today, seen, wish: String(wish).slice(0, 200), ai: AIS[me.ai].name };
-  on("pick");
-  const a = await askJson(me, TASTE, pickPrompt(ctx), { search: true, on, signal }, o => {
-    if (!o.topic || !Array.isArray(o.facts) || o.facts.length < 8) throw new Error("facts 至少 8 条");
-    if (!Array.isArray(o.photos) || !o.photos.length) throw new Error("photos 要给搜索词");
-    return o;
-  });
-  const n = a.o, urls = new Map(a.urls);
-  on("photo", n.topic);
-  const ph = await photos(n.photos.map(String), { signal, headers });
-  if (!ph.length) throw new Trouble("bad", "这个题目没找到能免费用的照片");
-  on("write", n.topic);
-  let { o: card } = await askJson(me, TASTE, writePrompt(n, ph), { on, signal }, o => shape(o, n, ph, ctx, urls));
-  on("check", n.topic);
-  const { o: v } = await askJson(me, "你是严格的事实核对员。", checkPrompt(card), { search: true, on, signal }, o => { if (typeof o.ok !== "boolean") throw new Error("ok 要是 true 或 false"); return o; });
-  if (!v.ok) throw new Trouble("bad", "核对没通过：" + String(v.why || "").slice(0, 200));
-  const m = mend(card, v.fixes); card = m.card;
+  if (st.used) me.used = { ...st.used };
+  const keep = o => { Object.assign(st, o, { used: me.used }); save(st); };
+  if (!st.n) {
+    on("pick");
+    const a = await askJson(me, TASTE, pickPrompt(ctx), { search: true, on, signal }, o => {
+      if (!o.topic || !Array.isArray(o.facts) || o.facts.length < 8) throw new Error("facts 至少 8 条");
+      if (!Array.isArray(o.photos) || !o.photos.length) throw new Error("photos 要给搜索词");
+      return o;
+    });
+    keep({ n: a.o, urls: [...a.urls].slice(0, 300) });
+  }
+  const n = st.n, urls = new Map(st.urls);
+  if (!st.ph) {
+    on("photo", n.topic);
+    const ph = await photos(n.photos.map(String), { signal, headers });
+    if (!ph.length) { delete st.n; save(st); throw new Trouble("bad", "这个题目没找到能免费用的照片"); }
+    keep({ ph });
+  }
+  if (!st.card) {
+    on("write", n.topic);
+    keep({ card: (await askJson(me, TASTE, writePrompt(n, st.ph), { on, signal }, (o, _, i) => shape(o, n, st.ph, ctx, urls, i))).o });
+  }
+  if (!st.v) {
+    on("check", n.topic);
+    const { o: v } = await askJson(me, "你是严格的事实核对员。", checkPrompt(st.card), { search: true, on, signal }, o => { if (typeof o.ok !== "boolean") throw new Error("ok 要是 true 或 false"); return o; });
+    if (!v.ok) { for (const k of ["n", "ph", "card"]) delete st[k]; save(st); throw new Trouble("bad", "核对没通过：" + String(v.why || "").slice(0, 200)); }
+    const m = mend(st.card, v.fixes);
+    keep({ v: { fixed: m.done, unfixed: m.left, unsure: (v.unsure || []).map(String) }, card: m.card });
+  }
+  const card = st.card;
   if (english) { on("english"); card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal }, enShape(card))).o; }
   on("done");
-  return { card, notes: { topic: n.topic, fixed: m.done, unfixed: m.left, unsure: (v.unsure || []).map(String), unknown: (n.unknown || []).map(String) } };
+  return { card, notes: { topic: n.topic, ...st.v, unknown: (n.unknown || []).map(String) } };
 }
 
 // 按一句话的要求改稿

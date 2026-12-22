@@ -374,7 +374,8 @@ details a{display:block;padding:10px 0}
 #run li.now{color:var(--ink);font-weight:700}#run li.now::before{border-color:var(--hot);border-right-color:transparent;animation:spin 1s linear infinite}
 #run li.did::before{background:var(--hot);border-color:var(--hot)}
 @keyframes spin{to{transform:rotate(1turn)}}
-#looking{min-height:3.4em;overflow-wrap:anywhere}
+#last{padding:16px 18px;border-radius:18px;background:var(--sheet);border:2px solid var(--rule)}#ai #last{margin-top:14px}#last b{color:var(--ink)}#lastd{overflow-wrap:anywhere}#lastd:empty{display:none}
+#looking{min-height:3.4em;white-space:pre-line;overflow-wrap:anywhere}
 #mine{margin-top:12px}#mine div{display:flex;gap:10px;align-items:center;border-top:1px solid var(--rule)}
 #mine a{flex:1;padding:14px 0;color:var(--ink);text-decoration:none;font-weight:700}#mine button{flex:none;min-height:44px;padding:0 12px;background:none;color:var(--dim);font-size:15px}
 #demo1{margin-top:18px}#demo1 span{display:grid;line-height:1.4}#demo1 small{font-size:14px;font-weight:400;color:var(--soft)}
@@ -415,6 +416,7 @@ details a{display:block;padding:10px 0}
 <p class="dimmed" style="margin-top:14px">钥匙只存在这台设备上，只发给你选的那家 AI，不会传给别人，也不会传给做这个软件的人。别在别人的手机上填。钥匙要是不小心给人看到了，去第 2 步那个页面删掉，再领一把就行。</p></section>
 </div>
 <div id="ready" hidden>
+<section id="last" hidden><b id="lastt"></b><p id="lastm" role="status"></p><p id="lastd" class="dimmed"></p><button id="goon" class="go" type="button"></button></section>
 <section style="margin-top:14px"><h3><span>想看什么？</span></h3>
 <p style="margin-top:6px">不填也行，让它自己挑一件你没看过的。</p>
 <div class="keybox"><input id="wish" type="text" maxlength="100" placeholder="比如：南美洲的音乐" aria-label="想看什么"></div>
@@ -976,8 +978,10 @@ Object.assign(UI, {
   "登录 OpenAI 的开发者平台。ChatGPT 会员的钱不能用在这里": "Log in to OpenAI's developer platform. A ChatGPT subscription doesn't cover this", "登录 Claude 的开发者平台。Claude 会员的钱不能用在这里": "Log in to Claude's developer platform. A Claude subscription doesn't cover this", "在 Billing 里充值，最少的那档就行": "Add credit under Billing. The smallest amount will do", "点 Create new secret key，名字随便填": "Tap Create new secret key and give it any name", "点 Create Key，名字随便填": "Tap Create Key and give it any name", "复制 sk- 开头的那一长串。只显示这一次": "Copy the long text starting with sk-. It is shown only once", "复制 sk-ant- 开头的那一长串。只显示这一次": "Copy the long text starting with sk-ant-. It is shown only once",
   "正在看能不能连…": "Checking…", "能连上": "Reachable", "你的网络连不上": "Not reachable from here", "暂时用不了": "Not available", "先把钥匙贴进来": "Paste the key first", "正在试…": "Testing…", "通了，可以用了。": "It works.",
   "没读到剪贴板，请长按左边的框粘贴。": "Couldn't read the clipboard. Press and hold the box to paste.",
-  "钥匙不对。多半是没复制全，回第 2 步重新复制一次。": "That key was refused. It may not have copied fully. Go back to step 2 and copy it again.", "钥匙没问题，但账户里没钱了。": "The key is fine, but the account is out of credit.", "去充值": "Add credit", "它那边太忙，过几分钟再试。": "It's too busy. Try again in a few minutes.", "你的网络连不上它。换个网络，或者换一家 AI。": "Your network can't reach it. Try another network or another AI.", "这次写得不合格，没有采用。再点一次试试。": "This one wasn't good enough, so it was thrown away. Try again.", "它不接受这次请求。": "It didn't accept the request.",
-  "停下": "Stop", "大约要几分钟。开着这个页面，别锁屏。": "This takes a few minutes. Keep this page open and the screen on.", "正在查：": "Looking up: ", "正在看：": "Reading: ", "删掉": "Delete", "已经停下了。": "Stopped.", "没联网，连上网再试。": "You're offline. Connect and try again.", "这是草稿预览，还没上线": "Draft preview, not live yet"
+  "钥匙不对。多半是没复制全，回第 2 步重新复制一次。": "That key was refused. It may not have copied fully. Go back to step 2 and copy it again.", "钥匙没问题，但账户里没钱了。": "The key is fine, but the account is out of credit.", "去充值": "Add credit", "它那边太忙，过几分钟再试。": "It's too busy. Try again in a few minutes.", "你的网络连不上它。换个网络，或者换一家 AI。": "Your network can't reach it. Try another network or another AI.", "写出来的不合格，没有采用。": "The result wasn't good enough, so it was thrown away.", "写到一半断了，自动重试也没成。": "The connection broke partway and retrying didn't help.", "这个题目它不肯写，换个题目再试。": "It declined this topic. Try another.",
+  "另一个窗口正在写这一条，写好了会出现在这里。别关那个窗口。": "Another window is writing this one. It will show up here. Don't close that window.", "写好了：": "Done: ", "你按了停下，没写完。": "You stopped it before it finished. ", "没写完，页面被刷新或者关掉了。": "Not finished: the page was refreshed or closed. ", "查到的资料还在，可以接着写，不用从头来。": " The research is saved, so it can continue from there.", "还没查完，要重新开始。": " It hadn't finished researching, so it has to start over.", "详细原因：": "Details: ", "打开看": "Open it", "接着写": "Continue",
+  "要好几分钟。可以先去看别的，但别刷新、别关掉，手机别锁屏。": "It takes several minutes. You can read other stories meanwhile, but don't refresh or close this, or lock the phone.", "刚才断了一下，正在自动重试…": "Connection dropped, retrying…", "AI 找到了一条，在“我的 AI”里": "Your AI found one. It's in My AI", "AI 这次没写成，去“我的 AI”里看原因": "Your AI couldn't finish. See why in My AI", "找到了": "Here it is", "它不接受这次请求。": "It didn't accept the request.",
+  "停下": "Stop", "正在查：": "Looking up: ", "正在看：": "Reading: ", "删掉": "Delete", "已经停下了。": "Stopped.", "没联网，连上网再试。": "You're offline. Connect and try again.", "这是草稿预览，还没上线": "Draft preview, not live yet"
 });
 const lib = () => import("./maker.js"), page = { past: 0 };
 const mask = k => k.slice(0, 6) + "…" + k.slice(-4);
@@ -991,8 +995,9 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") step(show.n - 1);
 }, true);
 
+const WHY = { key: "钥匙不对。多半是没复制全，回第 2 步重新复制一次。", money: "钥匙没问题，但账户里没钱了。", busy: "它那边太忙，过几分钟再试。", net: "你的网络连不上它。换个网络，或者换一家 AI。", cut: "写到一半断了，自动重试也没成。", no: "这个题目它不肯写，换个题目再试。", bad: "写出来的不合格，没有采用。", other: "它不接受这次请求。" };
 function tellAi(why, el, cls = "no") { // 出错时说人话，能点的直接给链接
-  const t = { key: "钥匙不对。多半是没复制全，回第 2 步重新复制一次。", money: "钥匙没问题，但账户里没钱了。", busy: "它那边太忙，过几分钟再试。", net: navigator.onLine ? "你的网络连不上它。换个网络，或者换一家 AI。" : "没联网，连上网再试。", bad: "这次写得不合格，没有采用。再点一次试试。" }[why] || "它不接受这次请求。";
+  const t = why === "net" && !navigator.onLine ? "没联网，连上网再试。" : WHY[why] || WHY.other;
   el.className = cls; el.textContent = T(t) + " ";
   if (why === "money" && M) { const a = document.createElement("a"); a.href = M.AIS[my.ai].pay; a.target = "_blank"; a.rel = "noopener"; a.textContent = T("去充值") + " ↗"; el.append(a); }
 }
@@ -1008,6 +1013,7 @@ function drawAi() {
   levels();
   $("minebox").hidden = !mine2.length;
   $("mine").innerHTML = [...mine2].reverse().map(c => `<div><a href="#${esc(c.id)}">${esc(byId[c.id] ? byId[c.id].name : c.name)}</a><button type="button" data-id="${esc(c.id)}">${T("删掉")}</button></div>`).join("");
+  lastRun();
   $("goai").textContent = T(my.keys[my.ai] ? "用我的 AI 找一条" : "设置我的 AI");
 }
 function levels() { // 省钱还是更聪明：只是个开关，不会自己开始；跑着的时候锁住
@@ -1028,8 +1034,8 @@ panel = open => {
   if (open === !$("ai").hidden) return;
   $("ai").hidden = !open;
   if (!open) return;
-  clearInterval(timer); page.edit = false; $("say").textContent = ""; $("oops").textContent = "";
-  drawAi(); $("ai").scrollTop = 0; $("aih").focus({ preventScroll: true });
+  clearInterval(timer); page.edit = false; $("say").textContent = ""; if (!stopper) { run = store.get(K_RUN); $("oops").textContent = ""; }
+  peek(); drawAi(); $("ai").scrollTop = 0; $("aih").focus({ preventScroll: true });
   lib().then(m => { M = m; drawAi(); if (!$("setup").hidden) knock(); }).catch(() => tellAi("net", $("say")));
 };
 $("goai").onclick = () => { fromPage = true; location.hash = "my-ai"; };
@@ -1061,36 +1067,79 @@ $("change").onclick = () => { page.edit = true; drawAi(); knock(); $("ai").scrol
 $("forget").onclick = () => { delete my.keys[my.ai]; saveMy(); page.edit = false; $("oops").textContent = ""; drawAi(); knock(); $("ai").scrollTop = 0; };
 $("mine").onclick = e => {
   const id = e.target.dataset.id;
-  if (id) { mine2 = mine2.filter(c => c.id !== id); saveMine(); build(plus(base)); drawAi(); }
+  if (id) { loadMine(); mine2 = mine2.filter(c => c.id !== id); saveMine(); build(plus(base)); drawAi(); }
   const a = e.target.closest("a"); if (a) fromPage = false;
 };
-$("make").onclick = async () => {
-  if (stopper) { stopper.abort(); return; }
-  if (!M) M = await lib();
+// 每次运行都记下来：刷新、关掉、失败，回来都能看到上次怎么样了，还能接着写
+const K_RUN = "huanyitiao-run-v1", locks = navigator.locks;
+let run = store.get(K_RUN);
+const saveRun = o => { run = { ...run, ...o }; store.set(K_RUN, run); };
+const hm = t => new Date(t).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+const spent = ms => { const m = Math.floor(ms / 6e4), x = Math.floor(ms / 1e3) % 60; return EN ? `${m}m ${x}s` : `${m} 分 ${x} 秒`; };
+let away = false; // 别的窗口正在写。写的时候占着一把锁，那个窗口一关，锁自己就松开
+async function peek() { if (!locks || stopper) return; const q = await locks.query(); if (stopper) return; away = q.held.some(l => l.name === K_RUN); lastRun(); }
+const loadMine = () => { mine2 = (store.get(K_MINE) || []).filter(Boolean); };
+function lastRun() {
+  const box = $("last"); box.hidden = !run || !!stopper || !!show || run.end === "done" && !byId[run.id];
+  if (box.hidden) return;
+  const left = !away && run.end !== "done", deep = !!(run.st && run.st.n);
+  $("lastt").textContent = EN ? `Last run, started ${hm(run.start)}` : T(`上次运行，${hm(run.start)} 开始`);
+  $("lastm").textContent = away ? T("另一个窗口正在写这一条，写好了会出现在这里。别关那个窗口。")
+    : run.end === "done" ? T("写好了：") + byId[run.id].name
+    : (run.end === "stop" ? T("你按了停下，没写完。") : run.end ? T(WHY[run.end] || WHY.other) : T("没写完，页面被刷新或者关掉了。")) + (deep ? T("查到的资料还在，可以接着写，不用从头来。") : T("还没查完，要重新开始。"));
+  $("lastd").textContent = run.end && run.msg ? T("详细原因：") + run.msg : "";
+  $("goon").hidden = !(left && deep || run.end === "done"); $("goon").textContent = T(run.end === "done" ? "打开看" : "接着写");
+  $("make").disabled = away;
+}
+$("goon").onclick = () => { if (run.end === "done") { fromPage = false; location.hash = run.id; } else go(run.st); };
+$("make").onclick = () => { if (stopper) stopper.abort(); else go(); };
+async function go(st) {
+  if (!M) try { M = await lib(); } catch (e) { return tellAi("net", $("oops")); }
   stopper = new AbortController();
   const me = { ai: my.ai, key: my.keys[my.ai], level: my.level }, li = [...$("run").children], order = { pick: 0, photo: 1, write: 2, check: 3 };
   let awake = null; try { awake = await navigator.wakeLock.request("screen"); } catch (e) {}
   const at2 = i => li.forEach((x, k) => { x.className = k < i ? "did" : k === i ? "now" : ""; });
+  const wish = st ? run.wish || "" : $("wish").value, t0 = Date.now(); at2(0);
+  let doing = "";
+  run = null; saveRun({ start: t0, wish, st: st || {} });
+  const tick = () => { $("looking").textContent = (doing ? doing + "\n" : "") + (EN ? `${spent(Date.now() - t0)} so far. ` : T(`已经跑了 ${spent(Date.now() - t0)}。`)) + T("要好几分钟。可以先去看别的，但别刷新、别关掉，手机别锁屏。"); };
+  const clock = setInterval(tick, 1000);
+  let free = () => {}; if (locks) locks.request(K_RUN, () => new Promise(ok => { free = ok; if (!stopper) ok(); }));
   $("run").hidden = false; $("make").textContent = T("停下"); $("make").classList.add("soft"); $("oops").textContent = "";
-  $("looking").textContent = T("大约要几分钟。开着这个页面，别锁屏。");
-  $("wish").disabled = true; levels();
+  $("wish").value = wish; $("wish").disabled = true; tick(); levels(); lastRun();
   try {
     const { card } = await M.make(me, {
-      seen: all.slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region })), wish: $("wish").value, english: !!EN, signal: stopper.signal,
+      seen: all.slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region })), wish, english: !!EN, signal: stopper.signal, st: run.st, save: s => saveRun({ st: s }),
       today: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),
-      on: (s, d) => { if (s in order) { at2(order[s]); $("looking").textContent = T("大约要几分钟。开着这个页面，别锁屏。"); } if (s === "look") $("looking").textContent = /^https?:/.test(d) ? T("正在看：") + d.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : T("正在查：") + d; }
+      on: (s, d) => {
+        if (s in order) { at2(order[s]); doing = ""; }
+        if (s === "look") doing = /^https?:/.test(d) ? T("正在看：") + d.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : T("正在查：") + d;
+        if (s === "again") doing = T("刚才断了一下，正在自动重试…");
+        tick();
+      }
     });
-    card.mine = true; mine2.push(card); saveMine(); build(plus(base));
-    $("wish").value = "";
-    const used = me.used || { in: 0, out: 0 }; page.used = used;
-    if (!$("ai").hidden) { fromPage = false; location.hash = card.id; } else drawAi();
-    toast(EN ? "Here it is" : T("找到了"));
+    card.mine = true; loadMine(); mine2.push(card); saveMine(); build(plus(base));
+    saveRun({ end: "done", id: card.id, st: null, msg: "" });
+    $("wish").value = ""; page.used = me.used || { in: 0, out: 0 };
+    if (!$("ai").hidden) { fromPage = false; location.hash = card.id; }
+    toast($("ai").hidden ? T("AI 找到了一条，在“我的 AI”里") : T("找到了"));
     keep();
-  } catch (e) { if (e.name === "AbortError") { $("oops").className = "ok"; $("oops").textContent = T("已经停下了。"); } else tellAi(e.why, $("oops")); }
-  stopper = null; if (awake) awake.release().catch(() => {});
+  } catch (e) {
+    const why = e.name === "AbortError" ? "stop" : e.why || "other";
+    saveRun({ end: why, msg: why === "stop" ? "" : String(e.message).split(me.key).join("***").replace(/sk-[\w*-]{6,}/g, "***").slice(0, 220) });
+    if (why === "money") tellAi(why, $("oops"));
+    if ($("ai").hidden && why !== "stop") toast(T("AI 这次没写成，去“我的 AI”里看原因"));
+  }
+  clearInterval(clock); stopper = null; free(); away = false; if (awake) awake.release().catch(() => {});
   $("run").hidden = true; $("looking").textContent = page.used ? (EN ? `Last one used ${page.used.in.toLocaleString()} tokens in, ${page.used.out.toLocaleString()} out` : T(`上一条的用量：读 ${page.used.in.toLocaleString()}，写 ${page.used.out.toLocaleString()} token`)) : "";
   $("make").textContent = T("让 AI 去找一条"); $("make").classList.remove("soft"); $("wish").disabled = false; drawAi();
-};
+}
+addEventListener("beforeunload", e => { if (stopper) e.preventDefault(); }); // 正在写的时候刷新或关页面，浏览器会先问一句
+addEventListener("storage", e => { // 别的窗口写好了，这边也跟着变
+  if (e.key === K_MINE) { loadMine(); build(plus(base)); drawAi(); }
+  if (e.key === K_RUN && !stopper) { run = store.get(K_RUN); peek(); }
+});
+setInterval(() => { if (!$("ai").hidden) peek(); }, 4000);
 FIXED.push(() => { page["net-deepseek"] = page["net-openai"] = page["net-claude"] = ""; drawAi(); });
 // ---- 演示：用真的页面走一遍，不用钥匙，不上网，不花钱，也不动他已经存好的设置 ----
 Object.assign(UI, {
