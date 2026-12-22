@@ -7,6 +7,10 @@ on:
       wish:
         description: 想看什么（可以不填）
         required: false
+      level:
+        description: 用哪种 AI 写
+        type: choice
+        options: [省钱, 更聪明]
 permissions:
   contents: write
   issues: write
@@ -21,7 +25,7 @@ jobs:
       - name: 写稿
         env:
           AI: ${{ vars.AI || 'deepseek' }}
-          AI_LEVEL: ${{ vars.AI_LEVEL || 'smart' }}
+          AI_LEVEL: ${{ inputs.level == '更聪明' && 'smart' || inputs.level == '省钱' && 'save' || vars.AI_LEVEL || 'save' }}
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_KEY: ${{ secrets.AI_KEY }}
           WISH: ${{ inputs.wish }}

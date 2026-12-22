@@ -15,10 +15,16 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: 先应一声
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+        run: node bot/run.mjs hello
       - name: 照着做
         env:
           AI: ${{ vars.AI || 'deepseek' }}
-          AI_LEVEL: ${{ vars.AI_LEVEL || 'smart' }}
+          AI_LEVEL: ${{ vars.AI_LEVEL || 'save' }}
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_KEY: ${{ secrets.AI_KEY }}
           GITHUB_TOKEN: ${{ github.token }}

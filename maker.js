@@ -5,7 +5,8 @@ const json = { "content-type": "application/json" };
 export const AIS = {
   deepseek: {
     name: "DeepSeek", kind: "messages", url: "https://api.deepseek.com/anthropic/v1/messages", direct: true,
-    models: { save: "deepseek-flash", smart: "deepseek-v4-pro" }, finder: "deepseek-flash", // 只有 flash 能上网查，pro 只用来写
+    models: { save: "deepseek-flash", smart: "deepseek-v4-pro" }, finder: "deepseek-flash", price: { "deepseek-flash": [.003, .15, .6], "deepseek-v4-pro": [.022, .66, 1.98] }, // 每百万 token 的美元价：读过的、新读的、写的；高峰加倍
+    // 只有 flash 能上网查，pro 只用来写
     headers: k => ({ ...json, "x-api-key": k }),
     search: [{ type: "deepseek_web_search", name: "deepseek_web_search" }, { type: "deepseek_read_url", name: "deepseek_read_url" }],
     extra: { thinking: { type: "enabled" } }, max: 128000, // 思考也算在长度里，给足；不用就不花钱
@@ -74,7 +75,7 @@ async function* events(r) { // 边写边收
 }
 
 // 问一次 AI。返回 { text, urls 它真的查到过的网址 }，用量记在 me.used
-export async function ask(me, system, user, { search = false, max = 32000, on = () => {}, signal } = {}) {
+export async function ask(me, system, user, { search = false, cheap = false, think = true, max = 32000, on = () => {}, signal } = {}) {
   const ai = AIS[me.ai]; max = ai.max || max;
   const urls = new Map(), go = async body => {
     let r;
@@ -83,22 +84,27 @@ export async function ask(me, system, user, { search = false, max = 32000, on = 
     if (!r.ok) await refuse(r);
     return r;
   };
-  const model = search && ai.finder || me.model || ai.models[me.level || "save"];
+  const model = (search || cheap) && ai.finder || me.model || ai.models[me.level || "save"];
   const seen = (u, t) => { if (/^https?:\/\//.test(u || "")) urls.set(u.split("#")[0], t || ""); };
   const looking = q => { q = [].concat(q || []).filter(Boolean)[0]; if (q) on("look", String(q)); };
-  const count = (a, b) => { me.used ||= { in: 0, out: 0 }; me.used.in += a || 0; me.used.out += b || 0; };
+  const count = (a, b, hit = 0) => {
+    me.used ||= { in: 0, out: 0, usd: 0 }; me.used.in += a || 0; me.used.out += b || 0;
+    const p = ai.price && ai.price[model]; if (!p) return;
+    const d = new Date(), h = d.getUTCHours(), busy = d.getUTCDay() % 6 && (h >= 1 && h < 4 || h >= 6 && h < 10); // DeepSeek 的高峰时段
+    me.used.usd = (me.used.usd || 0) + (hit * p[0] + ((a || 0) - hit) * p[1] + (b || 0) * p[2]) / 1e6 * (busy ? 2 : 1);
+  };
   let text = "";
 
   if (ai.kind === "messages") {
     const messages = [{ role: "user", content: user }];
     for (let turn = 0; turn < 6; turn++) {
-      const r = await go({ model, max_tokens: max, system, messages, stream: true, ...ai.extra, ...(search ? { tools: ai.search } : {}) });
+      const r = await go({ model, max_tokens: max, system, messages, stream: true, ...ai.extra, ...(ai.extra && !think ? { thinking: { type: "disabled" } } : {}), ...(search ? { tools: ai.search } : {}) });
       const blocks = [], part = {};
-      let stop = "", inn = 0, out = 0, whole = false;
+      let stop = "", inn = 0, out = 0, hit = 0, whole = false;
       text = "";
       for await (const e of events(r)) {
         if (e.type === "message_stop") whole = true;
-        if (e.type === "message_start") inn = tokensIn(e.message.usage);
+        if (e.type === "message_start") { inn = tokensIn(e.message.usage); hit = (e.message.usage || {}).cache_read_input_tokens || 0; }
         if (e.type === "content_block_start") {
           const b = blocks[e.index] = { ...e.content_block };
           if (b.type === "text") b.text ||= "";
@@ -114,9 +120,9 @@ export async function ask(me, system, user, { search = false, max = 32000, on = 
           if (d.type === "citations_delta") { seen(d.citation.url, d.citation.title); (b.citations ||= []).push(d.citation); }
         }
         if (e.type === "content_block_stop" && part[e.index]) { const b = blocks[e.index]; try { b.input = JSON.parse(part[e.index]); } catch (x) {} looking(b.input && (b.input.query || b.input.queries || b.input.url)); }
-        if (e.type === "message_delta") { stop = e.delta.stop_reason || stop; if (e.usage) { out = e.usage.output_tokens || out; if (e.usage.input_tokens) inn = tokensIn(e.usage); } }
+        if (e.type === "message_delta") { stop = e.delta.stop_reason || stop; if (e.usage) { out = e.usage.output_tokens || out; if (e.usage.input_tokens) { inn = tokensIn(e.usage); hit = e.usage.cache_read_input_tokens || 0; } } }
       }
-      count(inn, out);
+      count(inn, out, hit);
       text = blocks.filter(b => b && b.type === "text").map(b => b.text).join("");
       if (stop === "refusal") throw new Trouble("no", "refusal");
       if (stop === "max_tokens") throw new Trouble("cut", "写到一半长度用完了");
@@ -157,7 +163,7 @@ async function askJson(me, system, user, opt, good) { // 要 JSON。不合格就
   let last = "", old = "";
   const urls = new Map();
   for (let i = 0; i < 4; i++) {
-    const r = await sure(me, system, user + (old ? `\n\n你上次的回答：\n${old.slice(0, 40000)}\n\n不能用，原因：${last}\n请只改这些地方，重新给出完整的 JSON，不用再上网查。` : ""), old ? { ...opt, search: false } : opt);
+    const r = await sure(me, system, user + (old ? `\n\n你上次的回答：\n${old.slice(0, 40000)}\n\n不能用，原因：${last}\n请只改这些地方，重新给出完整的 JSON，不用再上网查。` : ""), old ? { ...opt, search: false, cheap: opt.cheap || opt.search } : opt);
     r.urls.forEach((t, u) => urls.set(u, t));
     try {
       const a = r.text.indexOf("{"), b = r.text.lastIndexOf("}");
@@ -345,7 +351,7 @@ ${JSON.stringify(v.fixes || [])}
 - 事实、数字、日期、引文一个都不许变，也不许加新的。`}
 按上面同样的格式，输出改好的完整 JSON。`;
 const walk = (v, f) => typeof v === "string" ? f(v) : Array.isArray(v) ? v.map(x => walk(x, f)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "src" || k === "page" || k === "id" ? x : walk(x, f)])) : v;
-export function mend(card, fixes) {
+export function mend(card, fixes, pair = false) {
   const done = [], left = [];
   for (const x of fixes || []) {
     if (!x || typeof x.old !== "string" || x.old.length < 2 || typeof x.new !== "string") continue;
@@ -354,8 +360,9 @@ export function mend(card, fixes) {
     const { links, ...rest } = card, next = walk(rest, t => t.replace(like, () => (hit++, x.new)));
     if (hit && next.title && next.line) { card = { ...next, links }; done.push(x); } else left.push(x);
   }
-  card.long = card.long.map(b => ["nums", "time", "sides"].includes(b.t) ? { ...b, x: b.x.filter(([a, t]) => a.trim() && t.trim()) } : b) // 删空了的行和段落一起去掉
-    .filter(b => Array.isArray(b.x) ? b.x.length : typeof b.x !== "string" || b.x.trim());
+  card.long = card.long.map(b => ["nums", "time", "sides"].includes(b.t) && !pair ? { ...b, x: b.x.filter(([a, t]) => a.trim() && t.trim()) } : b) // 删空了的行和段落一起去掉
+    .map((b, i) => [b, i]).filter(([b, i]) => { const ok = Array.isArray(b.x) ? b.x.length : typeof b.x !== "string" || b.x.trim(); if (!ok && pair && card.en) card.en.long[i] = null; return ok; }).map(([b]) => b);
+  if (pair && card.en) card.en.long = card.en.long.filter(x => x !== null);
   return { card, done, left };
 }
 
@@ -422,16 +429,37 @@ export async function make(me, { seen = [], wish = "", english = true, today = n
   }
   const n = st.n;
   const card = st.card;
-  if (english) { on("english"); try { card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal }, enShape(card))).o; } catch (e) { if (e.why !== "bad") throw e; } } // 英文没写好，中文照样能用
+  if (english) { on("english"); try { card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal, cheap: true, think: false }, enShape(card))).o; } catch (e) { if (e.why !== "bad") throw e; } } // 英文没写好，中文照样能用
   on("done");
   return { card, notes: { topic: n.topic, ...st.v, unknown: (n.unknown || []).map(String) } };
 }
 
-// 按一句话的要求改稿
+// 按一句话的要求改稿。中文英文一起改，只改提到的地方
 export async function revise(me, card, want, opt = {}) {
-  const old = JSON.stringify({ name: card.name, title: card.title, gloss: card.gloss, line: card.line, head: card.head, long: card.long });
-  const { o } = await askJson(me, TASTE + "\n" + RULES, `这篇稿子要改。读者的要求：${String(want).slice(0, 500)}\n\n稿子：${old}\n\n只改要求涉及的地方，不要加材料里没有的新事实。要删掉时间线或数字栏的一行，就把那一行的两格都改成空。只输出 JSON：{"fixes":[{"old":"原来的一小段，一字不差","new":"改成什么","why":""}]}`, opt, o => { if (!Array.isArray(o.fixes) || !o.fixes.length) throw new Error("fixes 是空的"); return o; });
-  const m = mend(card, o.fixes);
-  if (m.card.en) { try { m.card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(m.card), opt, enShape(m.card))).o; } catch (e) { delete m.card.en; } }
-  return m;
+  const text = c => ({ name: c.name, title: c.title, gloss: c.gloss, line: c.line, head: c.head, long: c.long });
+  const { o } = await askJson(me, TASTE + "\n" + RULES, `这篇稿子要改。主编的要求：${String(want).slice(0, 800)}
+
+中文稿：${JSON.stringify(text(card))}
+${card.en ? `英文稿：${JSON.stringify(text(card.en))}` : ""}
+
+主编说的每一条都要做到，一条都不能漏。只改要求涉及的地方，不要加稿子里没有的新事实。中文改了的，英文对应的地方也改。
+只输出 JSON：
+{"fixes":[{"old":"原来的一小段，一字不差","new":"改成什么，删掉就填空"}],
+"drop":[要整块删掉的 long 块编号，从 0 数起],
+"rows":[[long 块编号, 要删掉的行编号，从 0 数起]]，用来删时间线、数字栏里的一行,
+"missed":["做不到的要求和原因"]}`, { ...opt, cheap: true }, o => {
+    for (const k of ["fixes", "drop", "rows", "missed"]) if (!Array.isArray(o[k])) o[k] = [];
+    if (!o.fixes.length && !o.drop.length && !o.rows.length && !o.missed.length) throw new Error("什么都没改");
+    for (const [b, i] of o.rows) if (!card.long[b] || !Array.isArray(card.long[b].x) || !card.long[b].x[i]) throw new Error(`rows 里的 [${b},${i}] 不存在`);
+    if (o.drop.length > card.long.length / 2) throw new Error("删得太多");
+    return o;
+  });
+  const cut = [], c = JSON.parse(JSON.stringify(card));
+  for (const [b, i] of o.rows) { cut.push(c.long[b].x[i].join("，")); c.long[b].x[i] = null; if (c.en && c.en.long[b]) c.en.long[b][i] = null; }
+  c.long.forEach((b, i) => { if (Array.isArray(b.x)) { b.x = b.x.filter(Boolean); if (c.en) c.en.long[i] = c.en.long[i].filter(Boolean); } });
+  const gone = new Set(o.drop); c.long.forEach((b, i) => { if (Array.isArray(b.x) && !b.x.length) gone.add(i); });
+  o.drop.forEach(i => { if (c.long[i]) cut.push(c.long[i].x && typeof c.long[i].x === "string" ? c.long[i].x : "第 " + (i + 1) + " 块"); });
+  c.long = c.long.filter((_, i) => !gone.has(i)); if (c.en) c.en.long = c.en.long.filter((_, i) => !gone.has(i));
+  const m = mend(c, o.fixes, true);
+  return { card: m.card, done: [...m.done, ...cut.map(x => ({ old: x, new: "" }))], left: m.left, missed: o.missed.map(String) };
 }

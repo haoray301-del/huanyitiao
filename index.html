@@ -1166,7 +1166,7 @@ async function go(st) {
     if ($("ai").hidden && why !== "stop") toast(T("AI 这次没写成，去“我的 AI”里看原因"));
   }
   clearInterval(clock); stopper = null; free(); away = false; if (awake) awake.release().catch(() => {});
-  $("run").hidden = true; $("looking").textContent = page.used ? (EN ? `Last one used ${page.used.in.toLocaleString()} tokens in, ${page.used.out.toLocaleString()} out` : T(`上一条的用量：读 ${page.used.in.toLocaleString()}，写 ${page.used.out.toLocaleString()} token`)) : "";
+  $("run").hidden = true; $("looking").textContent = page.used ? (page.used.usd ? (EN ? `The last one cost about $${page.used.usd.toFixed(2)}` : T(`上一条大约花了 ${page.used.usd.toFixed(2)} 美元，约 ${(page.used.usd * 7).toFixed(1)} 元人民币`)) : EN ? `Last one used ${page.used.in.toLocaleString()} tokens in, ${page.used.out.toLocaleString()} out` : T(`上一条的用量：读 ${page.used.in.toLocaleString()}，写 ${page.used.out.toLocaleString()} token`)) : "";
   $("make").textContent = T("让 AI 去找一条"); $("make").classList.remove("soft"); $("wish").disabled = false; drawAi();
 }
 addEventListener("beforeunload", e => { if (stopper) e.preventDefault(); }); // 正在写的时候刷新或关页面，浏览器会先问一句
