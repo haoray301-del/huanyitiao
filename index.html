@@ -174,7 +174,7 @@ daylight();
 blockquote{margin:0;font:italic 27px/1.35 Georgia,"Noto Serif SC",serif;color:var(--link)}
 blockquote[lang=ja]{font-style:normal;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif SC",serif}
 blockquote[lang=ar]{font-style:normal;line-height:1.6;font-family:"Noto Naskh Arabic","Geeza Pro",Georgia,serif}
-#app[hidden]{display:none}#app #install{background:var(--hot);color:var(--onhot)}#tip{color:var(--ink)}#off[hidden],#offgo[hidden]{display:none}#offgo{width:100%;min-height:48px;margin-top:10px;border-radius:16px;background:var(--btn);font-weight:700}#gear.dot::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:#FF8A3D}
+#app[hidden]{display:none}#app #install{background:var(--hot);color:var(--onhot)}#tip{color:var(--ink)}#off[hidden],#offgo[hidden]{display:none}#goai{width:100%;min-height:52px;border-radius:16px;background:var(--btn);font-weight:700}#offgo{width:100%;min-height:48px;margin-top:10px;border-radius:16px;background:var(--btn);font-weight:700}#gear.dot::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:#FF8A3D}
 #install{width:100%;min-height:52px;border-radius:16px;background:var(--btn);font-weight:700}
 html:lang(en) .scene h1:not(.sign){padding-bottom:.08em}html:lang(en) .body{line-height:1.7}html:lang(en) .object h1{line-height:1.15}
 .q figcaption{margin-top:8px;font-size:16px;line-height:1.6}.q span{color:var(--dim);font-size:14px}
@@ -249,6 +249,7 @@ details a{display:block;padding:10px 0}
 <form>
 <header><h2 id="oh" tabindex="-1">设置</h2><button id="done" type="button">好了</button></header>
 <fieldset id="app" hidden><legend>软件</legend><button id="install" type="button">装到桌面</button><p id="tip"></p></fieldset>
+<fieldset><legend>让 AI 单独给你找一条</legend><button id="goai" type="button">设置我的 AI</button></fieldset>
 <fieldset><legend>白天还是夜晚</legend><div>
 <label><input type="radio" name="mode" value="auto"><span>跟随系统</span></label>
 <label><input type="radio" name="mode" value="day"><span>白天</span></label>
@@ -331,6 +332,84 @@ details a{display:block;padding:10px 0}
 @media (min-width:1250px) and (min-height:640px){:root{--k:1.6}.bar.big b{font-size:60px}}
 @media (min-width:1700px) and (min-height:820px){:root{--k:2.05}.line{font-size:calc(23px*var(--zc))!important}}
 </style>
+<style>
+#ai{position:fixed;inset:0;z-index:7;background:var(--bg);overflow:hidden auto;overscroll-behavior:contain;animation:rise .35s var(--ease)}
+#ai[hidden],#ai [hidden]{display:none!important}
+#ai>div{max-width:560px;margin:0 auto;padding:0 20px 64px;font-size:calc(16px*var(--z));line-height:1.7}
+#ai header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;margin:0 -20px;padding:18px 20px 14px;background:var(--bg)}
+#ai h2{font-size:26px}#ai h2:focus{outline:none}
+#aiquit{width:44px;height:44px;padding:0;border-radius:50%;background:var(--btn);display:grid;place-items:center}
+#ai p{color:var(--soft)}#ai .dimmed{color:var(--dim);font-size:.9em}
+#ai section{margin-top:34px}
+#ai h3{display:flex;gap:12px;align-items:baseline;font-size:20px;line-height:1.4;color:var(--ink)}
+#ai h3 i{flex:none;font:900 34px/1 "Barlow Condensed","Arial Narrow",Impact,sans-serif;color:var(--hot)}
+#who{display:grid;gap:10px;margin-top:14px}
+#who label{position:relative;display:block;cursor:pointer}
+#who input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+#who label>span{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 18px;border-radius:18px;background:var(--btn);border:2px solid transparent}
+#who input:checked+span{border-color:var(--hot);background:var(--sheet)}
+#who input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+#who b{font-size:18px;color:var(--ink)}#who em{font-style:normal;font-size:14px;color:var(--dim)}#who em.no{color:var(--ink);font-weight:700}
+#who small{grid-column:1/-1;font-size:14px;line-height:1.55;color:var(--soft)}
+#who input:disabled+span{opacity:.62;cursor:default}
+#how{margin:14px 0 0;padding:0;list-style:none;counter-reset:n}
+#how li{counter-increment:n;position:relative;padding:0 0 12px 34px}
+#how li::before{content:counter(n);position:absolute;left:0;top:.2em;width:23px;height:23px;border-radius:50%;background:var(--btn);color:var(--ink);font-size:13px;font-weight:700;line-height:23px;text-align:center}
+#ai .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:10px;padding:8px 20px;border-radius:28px;background:var(--hot);color:var(--onhot);font-size:17px;font-weight:700;text-decoration:none}
+#ai .go.soft{background:var(--btn);color:var(--ink)}#ai .go:disabled{opacity:.6}
+.keybox{display:flex;gap:10px;margin-top:14px}
+#ai input[type=password],#ai input[type=text]{flex:1;width:100%;height:54px;padding:0 18px;border:2px solid transparent;border-radius:27px;background:var(--btn);color:var(--ink);font:inherit}
+#ai input::placeholder{color:var(--dim);opacity:1}
+#ai input[type=password]:focus-visible,#ai input[type=text]:focus-visible{outline:none;border-color:var(--hot)}
+#paste{flex:none;padding:0 22px;border-radius:27px;background:var(--btn);font-weight:700}
+#say{min-height:1.7em;margin-top:12px;font-weight:700}#say.ok{color:var(--ink)}#say.no{color:var(--hot)}#say a{display:inline-block;padding:4px 0}
+#lvl{display:flex;gap:4px;margin-top:14px;padding:4px;border-radius:16px;background:var(--btn)}
+#lvl label{flex:1;position:relative;cursor:pointer}#lvl input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+#lvl span{display:grid;place-items:center;min-height:44px;border-radius:12px;font-size:16px}
+#lvl input:checked+span{background:var(--sheet);color:var(--hot);font-weight:700}#lvl input:focus-visible+span{outline:3px solid var(--ink)}
+#run{margin:18px 0 0;padding:0;list-style:none}
+#run li{display:flex;gap:12px;align-items:center;padding:9px 0;color:var(--dim)}
+#run li::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--mute)}
+#run li.now{color:var(--ink);font-weight:700}#run li.now::before{border-color:var(--hot);border-right-color:transparent;animation:spin 1s linear infinite}
+#run li.did::before{background:var(--hot);border-color:var(--hot)}
+@keyframes spin{to{transform:rotate(1turn)}}
+#looking{min-height:3.4em;overflow-wrap:anywhere}
+#mine{margin-top:12px}#mine div{display:flex;gap:10px;align-items:center;border-top:1px solid var(--rule)}
+#mine a{flex:1;padding:14px 0;color:var(--ink);text-decoration:none;font-weight:700}#mine button{flex:none;min-height:44px;padding:0 12px;background:none;color:var(--dim);font-size:15px}
+</style>
+<section id="ai" role="dialog" aria-modal="true" aria-labelledby="aih" hidden>
+<div>
+<header><h2 id="aih" tabindex="-1">我的 AI</h2><button id="aiquit" type="button" aria-label="关闭"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
+<div id="setup">
+<p>软件里的内容不用设置就能看。想让 AI 随时单独给你找一条，才需要做下面三步，大约五分钟。</p>
+<section><h3><i>1</i><span>选一家 AI</span></h3>
+<div id="who"></div></section>
+<section><h3><i>2</i><span>去它那里领一把“钥匙”</span></h3>
+<p style="margin-top:8px">钥匙的正式名字叫 API key。软件用它替你去问 AI，花的是你自己账户里的钱，和聊天会员分开算。</p>
+<ol id="how"></ol>
+<a id="keys" class="go" target="_blank" rel="noopener"></a></section>
+<section><h3><i>3</i><span>把钥匙贴到这里</span></h3>
+<div class="keybox"><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="长按这里粘贴" aria-label="钥匙"><button id="paste" type="button">粘贴</button></div>
+<p id="say" role="status"></p>
+<button id="try" class="go" type="button">试一下通不通</button>
+<p class="dimmed" style="margin-top:14px">钥匙只存在这台设备上，只发给你选的那家 AI，不会传给别人，也不会传给做这个软件的人。别在别人的手机上填。钥匙要是不小心给人看到了，去第 2 步那个页面删掉，再领一把就行。</p></section>
+</div>
+<div id="ready" hidden>
+<section style="margin-top:14px"><h3><span>想看什么？</span></h3>
+<p style="margin-top:6px">不填也行，让它自己挑一件你没看过的。</p>
+<div class="keybox"><input id="wish" type="text" maxlength="100" placeholder="比如：南美洲的音乐" aria-label="想看什么"></div>
+<div id="lvl" role="radiogroup" aria-label="档次"><label><input type="radio" name="lvl" value="save"><span>省钱</span></label><label><input type="radio" name="lvl" value="smart"><span>更聪明，更贵</span></label></div>
+<button id="make" class="go" type="button">让 AI 去找一条</button>
+<ol id="run" hidden><li>选题目，上网查</li><li>找照片</li><li>写稿</li><li>重新查一遍，挑错</li></ol>
+<p id="looking" class="dimmed" role="status"></p>
+<p id="oops" role="status"></p></section>
+<section id="minebox"><h3><span>它给你找过的</span></h3><div id="mine"></div></section>
+<section><h3><span>钥匙</span></h3><p id="which" style="margin-top:6px"></p>
+<button id="change" class="go soft" type="button">换一家，或者换钥匙</button><button id="forget" class="go soft" type="button">从这台设备上删掉钥匙</button></section>
+</div>
+</div>
+</section>
+
 <script src="cards.js"></script>
 <script>
 {
@@ -343,7 +422,7 @@ const store = {
 
 // ---- 卡片库：随页面带的 10 条，加上数据库里后来加的 ----
 // 数据库的内容当外来数据看：缺了关键字段、图片地址不对的，整条跳过，不让页面坏掉
-const okSrc = u => typeof u === "string" && /^(img\/|\/_blob\/)[\w.\/-]+$/.test(u);
+const okSrc = u => typeof u === "string" && (/^(img\/|\/_blob\/)[\w.\/-]+$/.test(u) || /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^\s"'<>\\]+$/.test(u));
 const BLOCKS = { h: "x", p: "x", q: "text", w: "w", img: "src", time: "x", nums: "x", sides: "x" };
 function clean(c) {
   if (!c || c.hidden || !["scene", "object"].includes(c.type)) return null;
@@ -598,7 +677,7 @@ function drawDeep(c) {
   const count = EN && JSON.stringify(blocks.map(b => b.x || b.cap || "")).split(/\s+/).length;
   box.innerHTML =
     `<header><h2 id="dh">${esc(c.head)}</h2><button id="shut" type="button" aria-label="${T("收起")}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M4 11l6 6 6-6"/></svg></button><i id="prog"></i></header>
-     <p class="mins">${esc(c.field)}${EN ? `, about ${Math.max(1, Math.round(count / 220))} min read` : T(`，约 ${Math.max(1, Math.round(words / 300))} 分钟读完`)}</p>
+     <p class="mins">${esc(c.field)}${EN ? `, about ${Math.max(1, Math.round(count / 220))} min read` : T(`，约 ${Math.max(1, Math.round(words / 300))} 分钟读完`)}${c.ai ? esc(EN ? `. Written by ${c.ai}${c.mine ? ", not checked by a person" : ""}` : T(`。${c.ai} 写的${c.mine ? "，没有人核对过" : ""}`)) : ""}</p>
      <div class="body">${blocks.map(b => draw[b.t](b)).join("")}</div>
      <button id="more" type="button">${T("读完了，换一条")}</button>
      <details><summary>${T("资料来源")}</summary><p>${T("正文是根据这些报道写成中文的，不用点开也能看全。")}</p>${c.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</details>`;
@@ -737,7 +816,7 @@ function options(open) {
   else $("gear").focus({ preventScroll: true });
 }
 
-let fromPage = false;
+let fromPage = false, panel = null; // 独立版多一个“我的 AI”的页面
 function past(open) {
   if (open === !$("past").hidden) return;
   $("past").hidden = !open;
@@ -748,12 +827,13 @@ function past(open) {
 const quitPast = () => { if (fromPage) history.back(); else location.hash = cur ? cur.id : ""; };
 
 function route() {
-  const list = location.hash === "#seen-list", set = location.hash === "#options"; // 走地址栏，手机的“返回”就能关掉
-  if ((list || set) && !cur) render(pick());
+  const list = location.hash === "#seen-list", set = location.hash === "#options", own = !!panel && location.hash === "#my-ai"; // 走地址栏，手机的“返回”就能关掉
+  if ((list || set || own) && !cur) render(pick());
   past(list);
   options(set);
-  stage.inert = list || set;
-  if (list || set) return;
+  if (panel) panel(own);
+  stage.inert = list || set || own;
+  if (list || set || own) return;
   fromPage = false;
   const c = byId[location.hash.slice(1)];
   if (c && (!cur || c.id !== cur.id)) render(c); else if (!cur) render(pick());
@@ -843,6 +923,145 @@ function fetchAhead() {
   [...all].sort((a, b) => weight(b, seen) - weight(a, seen)).slice(0, 8).forEach(c => { new Image().src = c.shots[0].src; });
 }
 
+// ---- 我的 AI：用户自己选一家，自己领钥匙，让它单独找一条 ----
+const K_AI = "huanyitiao-ai-v1", K_MINE = "huanyitiao-mine-v1";
+const my = Object.assign({ ai: "deepseek", level: "save", keys: {} }, store.get(K_AI));
+let mine2 = (store.get(K_MINE) || []).filter(Boolean), draft = null;
+const saveMy = () => store.set(K_AI, my), saveMine = () => store.set(K_MINE, mine2 = mine2.slice(-60));
+const plus = extra => [...(extra || []).filter(c => c && !mine2.some(m => m.id === c.id)), ...mine2, ...(draft ? [draft] : [])];
+const WHO = [
+  ["deepseek", "DeepSeek", "推荐。最便宜，国内也能直接用，搜索不另外收费。", ["用手机号或邮箱注册，登录", "先充一点钱，最少的那档就行", "点“创建 API key”，名字随便填，比如：换一条", "它会显示一长串 sk- 开头的字，点复制。只显示这一次"]],
+  ["openai", "ChatGPT", "OpenAI 的。要用国外的银行卡，有的地区不能用。", ["登录 OpenAI 的开发者平台。ChatGPT 会员的钱不能用在这里", "在 Billing 里充值，最少的那档就行", "点 Create new secret key，名字随便填", "复制 sk- 开头的那一长串。只显示这一次"]],
+  ["claude", "Claude", "Anthropic 的。文字比较细，价格也高一些，有的地区不能用。", ["登录 Claude 的开发者平台。Claude 会员的钱不能用在这里", "在 Billing 里充值，最少的那档就行", "点 Create Key，名字随便填", "复制 sk-ant- 开头的那一长串。只显示这一次"]],
+  ["doubao", "豆包", "它的服务器不让手机软件直接连，暂时用不了。等它开放了就会加上。", []]
+];
+Object.assign(UI, {
+  "我的 AI": "My AI", "让 AI 单独给你找一条": "Have an AI find one just for you", "设置我的 AI": "Set up my AI", "用我的 AI 找一条": "Find one with my AI",
+  "软件里的内容不用设置就能看。想让 AI 随时单独给你找一条，才需要做下面三步，大约五分钟。": "You can read everything here without any setup. These three steps, about five minutes, are only for having an AI find stories just for you.",
+  "选一家 AI": "Pick an AI", "去它那里领一把“钥匙”": "Get a “key” from it", "把钥匙贴到这里": "Paste the key here",
+  "钥匙的正式名字叫 API key。软件用它替你去问 AI，花的是你自己账户里的钱，和聊天会员分开算。": "Its proper name is an API key. The app uses it to ask the AI for you. It spends money from your own account, separate from any chat subscription.",
+  "长按这里粘贴": "Press and hold to paste", "钥匙": "Key", "粘贴": "Paste", "试一下通不通": "Test it",
+  "钥匙只存在这台设备上，只发给你选的那家 AI，不会传给别人，也不会传给做这个软件的人。别在别人的手机上填。钥匙要是不小心给人看到了，去第 2 步那个页面删掉，再领一把就行。": "The key stays on this device and is sent only to the AI you picked, never to anyone else, including whoever made this app. Don't enter it on someone else's phone. If anyone sees it, delete it on the page from step 2 and make a new one.",
+  "想看什么？": "What would you like to read about?", "想看什么": "What to read about", "不填也行，让它自己挑一件你没看过的。": "Leave it empty and it picks something you haven't seen.", "比如：南美洲的音乐": "Such as: music in South America", "档次": "Level", "省钱": "Cheaper", "更聪明，更贵": "Smarter, costs more",
+  "让 AI 去找一条": "Find me one", "选题目，上网查": "Choosing a story and researching", "找照片": "Finding photos", "写稿": "Writing", "重新查一遍，挑错": "Checking it again", "它给你找过的": "Found for you", "换一家，或者换钥匙": "Change the AI or the key", "从这台设备上删掉钥匙": "Delete the key from this device",
+  "推荐。最便宜，国内也能直接用，搜索不另外收费。": "Recommended. Cheapest, works in mainland China, no extra charge for searching.", "OpenAI 的。要用国外的银行卡，有的地区不能用。": "By OpenAI. Not available in some regions.", "Anthropic 的。文字比较细，价格也高一些，有的地区不能用。": "By Anthropic. Careful writing, costs more, not available in some regions.", "豆包": "Doubao", "它的服务器不让手机软件直接连，暂时用不了。等它开放了就会加上。": "Its server doesn't accept direct connections from an app like this, so it can't be used for now.",
+  "用手机号或邮箱注册，登录": "Sign up with a phone number or email and log in", "先充一点钱，最少的那档就行": "Add a little money. The smallest amount will do", "点“创建 API key”，名字随便填，比如：换一条": "Tap “Create API key” and give it any name", "它会显示一长串 sk- 开头的字，点复制。只显示这一次": "Copy the long text starting with sk-. It is shown only once",
+  "登录 OpenAI 的开发者平台。ChatGPT 会员的钱不能用在这里": "Log in to OpenAI's developer platform. A ChatGPT subscription doesn't cover this", "登录 Claude 的开发者平台。Claude 会员的钱不能用在这里": "Log in to Claude's developer platform. A Claude subscription doesn't cover this", "在 Billing 里充值，最少的那档就行": "Add credit under Billing. The smallest amount will do", "点 Create new secret key，名字随便填": "Tap Create new secret key and give it any name", "点 Create Key，名字随便填": "Tap Create Key and give it any name", "复制 sk- 开头的那一长串。只显示这一次": "Copy the long text starting with sk-. It is shown only once", "复制 sk-ant- 开头的那一长串。只显示这一次": "Copy the long text starting with sk-ant-. It is shown only once",
+  "正在看能不能连…": "Checking…", "能连上": "Reachable", "你的网络连不上": "Not reachable from here", "暂时用不了": "Not available", "先把钥匙贴进来": "Paste the key first", "正在试…": "Testing…", "通了，可以用了。": "It works.",
+  "没读到剪贴板，请长按左边的框粘贴。": "Couldn't read the clipboard. Press and hold the box to paste.",
+  "钥匙不对。多半是没复制全，回第 2 步重新复制一次。": "That key was refused. It may not have copied fully. Go back to step 2 and copy it again.", "钥匙没问题，但账户里没钱了。": "The key is fine, but the account is out of credit.", "去充值": "Add credit", "它那边太忙，过几分钟再试。": "It's too busy. Try again in a few minutes.", "你的网络连不上它。换个网络，或者换一家 AI。": "Your network can't reach it. Try another network or another AI.", "这次写得不合格，没有采用。再点一次试试。": "This one wasn't good enough, so it was thrown away. Try again.", "它不接受这次请求。": "It didn't accept the request.",
+  "停下": "Stop", "大约要几分钟。开着这个页面，别锁屏。": "This takes a few minutes. Keep this page open and the screen on.", "正在查：": "Looking up: ", "删掉": "Delete", "已经停下了。": "Stopped.", "没联网，连上网再试。": "You're offline. Connect and try again.", "这是草稿预览，还没上线": "Draft preview, not live yet"
+});
+const lib = () => import("./maker.js"), page = { past: 0 };
+const mask = k => k.slice(0, 6) + "…" + k.slice(-4);
+let M = null, stopper = null;
+
+function tellAi(why, el, cls = "no") { // 出错时说人话，能点的直接给链接
+  const t = { key: "钥匙不对。多半是没复制全，回第 2 步重新复制一次。", money: "钥匙没问题，但账户里没钱了。", busy: "它那边太忙，过几分钟再试。", net: navigator.onLine ? "你的网络连不上它。换个网络，或者换一家 AI。" : "没联网，连上网再试。", bad: "这次写得不合格，没有采用。再点一次试试。" }[why] || "它不接受这次请求。";
+  el.className = cls; el.textContent = T(t) + " ";
+  if (why === "money" && M) { const a = document.createElement("a"); a.href = M.AIS[my.ai].pay; a.target = "_blank"; a.rel = "noopener"; a.textContent = T("去充值") + " ↗"; el.append(a); }
+}
+function drawAi() {
+  const has = !!my.keys[my.ai] && !page.edit, w = WHO.find(x => x[0] === my.ai);
+  $("setup").hidden = has; $("ready").hidden = !has;
+  $("who").innerHTML = WHO.map(([id, n, d]) => `<label><input type="radio" name="who" value="${id}"${id === my.ai ? " checked" : ""}${id === "doubao" ? " disabled" : ""}><span><b>${T(n)}</b><em id="net-${id}">${id === "doubao" ? T("暂时用不了") : page["net-" + id] || T("正在看能不能连…")}</em><small>${T(d)}</small></span></label>`).join("");
+  $("how").innerHTML = w[3].map(t => `<li>${esc(T(t))}</li>`).join("");
+  $("keys").textContent = (EN ? `Open the ${w[1]} key page` : T(`打开 ${w[1]} 的钥匙页面`)) + " ↗";
+  if (M) $("keys").href = M.AIS[my.ai].keys;
+  $("key").value = my.keys[my.ai] || "";
+  $("which").textContent = has ? (EN ? `Using ${w[1]}, key ${mask(my.keys[my.ai])}` : T(`正在用 ${w[1]}，钥匙是 ${mask(my.keys[my.ai])}`)) : "";
+  document.querySelectorAll("#lvl input").forEach(i => { i.checked = i.value === my.level; });
+  $("minebox").hidden = !mine2.length;
+  $("mine").innerHTML = [...mine2].reverse().map(c => `<div><a href="#${esc(c.id)}">${esc(byId[c.id] ? byId[c.id].name : c.name)}</a><button type="button" data-id="${esc(c.id)}">${T("删掉")}</button></div>`).join("");
+  $("goai").textContent = T(my.keys[my.ai] ? "用我的 AI 找一条" : "设置我的 AI");
+}
+async function knock() { // 不带钥匙敲一下门，看这个网络能连上哪几家
+  for (const id of ["deepseek", "openai", "claude"]) (async () => {
+    let ok = true;
+    try { const h = M.AIS[id].headers("none"); await fetch(M.AIS[id].url, { method: "POST", headers: h, body: "{}" }); } catch (e) { ok = false; }
+    page["net-" + id] = T(ok ? "能连上" : "你的网络连不上");
+    const e = $("net-" + id); if (e) { e.textContent = page["net-" + id]; e.classList.toggle("no", !ok); }
+  })();
+}
+panel = open => {
+  if (open === !$("ai").hidden) return;
+  $("ai").hidden = !open;
+  if (!open) return;
+  clearInterval(timer); page.edit = false; $("say").textContent = ""; $("oops").textContent = "";
+  drawAi(); $("ai").scrollTop = 0; $("aih").focus({ preventScroll: true });
+  lib().then(m => { M = m; drawAi(); if (!$("setup").hidden) knock(); }).catch(() => tellAi("net", $("say")));
+};
+$("goai").onclick = () => { fromPage = true; location.hash = "my-ai"; };
+$("aiquit").onclick = quitPast;
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("ai").hidden) { e.stopImmediatePropagation(); quitPast(); } }, true);
+$("who").onchange = e => { my.ai = e.target.value; $("say").textContent = ""; saveMy(); drawAi(); $("who").querySelector(":checked").focus(); };
+$("lvl").onchange = e => { my.level = e.target.value; saveMy(); };
+async function tryKey() {
+  const k = $("key").value.replace(/\s+/g, "");
+  if (!k) { $("say").className = "no"; $("say").textContent = T("先把钥匙贴进来"); return; }
+  if (!M) M = await lib();
+  const g = M.guess(k);
+  if (g && g !== my.ai && M.AIS[g].direct) { my.ai = g; drawAi(); $("key").value = k; toast(EN ? `That's a ${M.AIS[g].name} key, switched for you` : T(`这是 ${M.AIS[g].name} 的钥匙，已经帮你换过去了`)); }
+  $("say").className = "ok"; $("say").textContent = T("正在试…"); $("try").disabled = true;
+  try {
+    await M.test({ ai: my.ai, key: k, level: my.level });
+    my.keys[my.ai] = k; saveMy(); page.edit = false; drawAi(); $("ai").scrollTop = 0;
+    $("oops").className = "ok"; $("oops").textContent = T("通了，可以用了。");
+  } catch (e) { tellAi(e.why, $("say")); }
+  $("try").disabled = false;
+}
+$("try").onclick = tryKey;
+$("key").onkeydown = e => { if (e.key === "Enter") tryKey(); };
+$("paste").onclick = async () => {
+  try { const t = (await navigator.clipboard.readText()).trim(); if (!t) throw 0; $("key").value = t; tryKey(); }
+  catch (e) { $("say").className = "no"; $("say").textContent = T("没读到剪贴板，请长按左边的框粘贴。"); $("key").focus(); }
+};
+$("change").onclick = () => { page.edit = true; drawAi(); knock(); $("ai").scrollTop = 0; };
+$("forget").onclick = () => { delete my.keys[my.ai]; saveMy(); page.edit = false; $("oops").textContent = ""; drawAi(); knock(); $("ai").scrollTop = 0; };
+$("mine").onclick = e => {
+  const id = e.target.dataset.id;
+  if (id) { mine2 = mine2.filter(c => c.id !== id); saveMine(); build(plus(base)); drawAi(); }
+  const a = e.target.closest("a"); if (a) fromPage = false;
+};
+$("make").onclick = async () => {
+  if (stopper) { stopper.abort(); return; }
+  if (!M) M = await lib();
+  stopper = new AbortController();
+  const me = { ai: my.ai, key: my.keys[my.ai], level: my.level }, li = [...$("run").children], order = { pick: 0, photo: 1, write: 2, check: 3 };
+  let awake = null; try { awake = await navigator.wakeLock.request("screen"); } catch (e) {}
+  const at2 = i => li.forEach((x, k) => { x.className = k < i ? "did" : k === i ? "now" : ""; });
+  $("run").hidden = false; $("make").textContent = T("停下"); $("make").classList.add("soft"); $("oops").textContent = "";
+  $("looking").textContent = T("大约要几分钟。开着这个页面，别锁屏。");
+  $("wish").disabled = true;
+  try {
+    const { card } = await M.make(me, {
+      seen: all.slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region })), wish: $("wish").value, english: !!EN, signal: stopper.signal,
+      today: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),
+      on: (s, d) => { if (s in order) { at2(order[s]); $("looking").textContent = T("大约要几分钟。开着这个页面，别锁屏。"); } if (s === "look") $("looking").textContent = T("正在查：") + d; }
+    });
+    card.mine = true; mine2.push(card); saveMine(); build(plus(base));
+    $("wish").value = "";
+    const used = me.used || { in: 0, out: 0 }; page.used = used;
+    if (!$("ai").hidden) { fromPage = false; location.hash = card.id; } else drawAi();
+    toast(EN ? "Here it is" : T("找到了"));
+    keep();
+  } catch (e) { if (e.name === "AbortError") { $("oops").className = "ok"; $("oops").textContent = T("已经停下了。"); } else tellAi(e.why, $("oops")); }
+  stopper = null; if (awake) awake.release().catch(() => {});
+  $("run").hidden = true; $("looking").textContent = page.used ? (EN ? `Last one used ${page.used.in.toLocaleString()} tokens in, ${page.used.out.toLocaleString()} out` : T(`上一条的用量：读 ${page.used.in.toLocaleString()}，写 ${page.used.out.toLocaleString()} token`)) : "";
+  $("make").textContent = T("让 AI 去找一条"); $("make").classList.remove("soft"); $("wish").disabled = false; drawAi();
+};
+FIXED.push(() => { page["net-deepseek"] = page["net-openai"] = page["net-claude"] = ""; drawAi(); });
+let base = store.get(K_CARDS) || [];
+build(plus(base));
+drawAi();
+// 草稿预览：?draft=编号
+{
+  const id = new URLSearchParams(location.search).get("draft");
+  if (/^[\w-]+$/.test(id || "")) fetch("drafts/" + id + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()).then(c => {
+    draft = c; build(plus(base)); location.hash = c.id; route(); toast(T("这是草稿预览，还没上线"));
+  }).catch(() => toast(T("草稿还没准备好，等一两分钟再打开")));
+}
+
 // ---- 独立版才有的部分：新内容、离线、装到手机 ----
 // 记录只留在这台设备上，不往外传
 let mine = null;
@@ -858,7 +1077,7 @@ async function refresh() {
     if (!r.ok) throw 0;
     const extra = await r.json();
     if (!Array.isArray(extra)) throw 0;
-    build(extra);
+    base = extra; build(plus(extra));
     store.set(K_CARDS, extra.slice(-80));
     route();
     if ("serviceWorker" in navigator) keep();

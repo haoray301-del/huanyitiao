@@ -1,0 +1,35 @@
+name: 每天写一条草稿
+on:
+  schedule:
+    - cron: "47 18 * * *" # 北京时间凌晨 2:47，避开 DeepSeek 的高峰价
+  workflow_dispatch:
+    inputs:
+      wish:
+        description: 想看什么（可以不填）
+        required: false
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency: huanyitiao
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 写稿
+        env:
+          AI: ${{ vars.AI || 'deepseek' }}
+          AI_LEVEL: ${{ vars.AI_LEVEL || 'save' }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_KEY: ${{ secrets.AI_KEY }}
+          WISH: ${{ inputs.wish }}
+        run: node bot/run.mjs make
+      - name: 存草稿，通知
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [ -f /tmp/issue.json ] || exit 0
+          bash bot/save.sh "新草稿"
+          node bot/run.mjs issue

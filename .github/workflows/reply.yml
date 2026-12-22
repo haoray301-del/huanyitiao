@@ -1,0 +1,34 @@
+name: 处理回复
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency: huanyitiao
+jobs:
+  reply:
+    # 只听仓库主人的，别人回复没用
+    if: ${{ !github.event.issue.pull_request && github.event.comment.author_association == 'OWNER' && contains(github.event.issue.labels.*.name, '草稿') && github.event.issue.user.login == 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 照着做
+        env:
+          AI: ${{ vars.AI || 'deepseek' }}
+          AI_LEVEL: ${{ vars.AI_LEVEL || 'save' }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_KEY: ${{ secrets.AI_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+        run: node bot/run.mjs reply
+      - name: 保存，回话
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          bash bot/save.sh "处理草稿"
+          node bot/run.mjs answer

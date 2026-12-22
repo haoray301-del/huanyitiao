@@ -1,0 +1,364 @@
+// 写稿引擎：选题 → 找照片 → 写稿 → 核对。GitHub 上的机器人和手机软件用的是同一份。
+// 换 AI 只改 AIS 这张表，别处不用动。
+
+const json = { "content-type": "application/json" };
+export const AIS = {
+  deepseek: {
+    name: "DeepSeek", kind: "messages", url: "https://api.deepseek.com/anthropic/v1/messages", direct: true,
+    models: { save: "deepseek-flash", smart: "deepseek-v4-pro" },
+    headers: k => ({ ...json, "x-api-key": k }),
+    search: [{ type: "deepseek_web_search", name: "deepseek_web_search" }, { type: "deepseek_read_url", name: "deepseek_read_url" }],
+    extra: { thinking: { type: "enabled" } },
+    keys: "https://platform.deepseek.com/api_keys", pay: "https://platform.deepseek.com/top_up"
+  },
+  openai: {
+    name: "ChatGPT", kind: "responses", url: "https://api.openai.com/v1/responses", direct: true,
+    models: { save: "gpt-6-luna", smart: "gpt-6.2-sol" },
+    headers: k => ({ ...json, authorization: "Bearer " + k }),
+    search: [{ type: "web_search" }],
+    keys: "https://platform.openai.com/api-keys", pay: "https://platform.openai.com/settings/organization/billing/overview"
+  },
+  claude: {
+    name: "Claude", kind: "messages", url: "https://api.anthropic.com/v1/messages", direct: true,
+    models: { save: "claude-haiku-5-5", smart: "claude-sonnet-5-6" },
+    headers: k => ({ ...json, "x-api-key": k, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }),
+    search: [{ type: "web_search_20250305", name: "web_search", max_uses: 10 }],
+    keys: "https://platform.claude.com/settings/keys", pay: "https://platform.claude.com/settings/billing"
+  },
+  doubao: { // 豆包的服务器不让网页直接连，只能在 GitHub 上用
+    name: "豆包", kind: "responses", url: "https://ark.cn-beijing.volces.com/api/v3/responses", direct: false,
+    models: { save: "doubao-seed-2-1-lite-260915", smart: "doubao-seed-2-1-pro-260915" },
+    headers: k => ({ ...json, authorization: "Bearer " + k }),
+    search: [{ type: "web_search" }],
+    keys: "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey", pay: "https://console.volcengine.com/finance/fund/recharge"
+  }
+};
+
+// 看钥匙的样子猜是哪家的。猜不出就返回空
+export function guess(key) {
+  if (/^sk-ant-/.test(key)) return "claude";
+  if (/^sk-(proj|svcacct|admin)-/.test(key)) return "openai";
+  if (/^sk-[0-9a-f]{32}$/.test(key)) return "deepseek";
+  if (/^(ark-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.test(key)) return "doubao";
+  return "";
+}
+
+// why：key 钥匙不对 / money 没钱了 / busy 太忙 / net 连不上 / bad 内容不合格 / other
+export class Trouble extends Error { constructor(why, msg) { super(msg || why); this.why = why; } }
+async function refuse(r) {
+  let t = ""; try { t = await r.text(); } catch (e) {}
+  const low = t.toLowerCase();
+  const why = r.status === 402 || /insufficient|balance|credit|billing|quota|setlimitexceeded|overdue/.test(low) ? "money"
+    : r.status === 401 || r.status === 403 ? "key" : r.status === 429 || r.status >= 500 ? "busy" : "other";
+  throw new Trouble(why, r.status + " " + t.slice(0, 300));
+}
+
+async function* events(r) { // 边写边收
+  const rd = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await rd.read();
+    buf += done ? "\n\n" : dec.decode(value, { stream: true }).replace(/\r/g, "");
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const d = buf.slice(0, i).split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("\n");
+      buf = buf.slice(i + 2);
+      if (d && d !== "[DONE]") yield JSON.parse(d);
+    }
+    if (done) return;
+  }
+}
+
+// 问一次 AI。返回 { text, urls 它真的查到过的网址 }，用量记在 me.used
+export async function ask(me, system, user, { search = false, max = 32000, on = () => {}, signal } = {}) {
+  const ai = AIS[me.ai], urls = new Map(), go = async body => {
+    let r;
+    try { r = await fetch(me.url || ai.url, { method: "POST", headers: ai.headers(me.key), body: JSON.stringify(body), signal }); }
+    catch (e) { if (e.name === "AbortError") throw e; throw new Trouble("net", String(e.message)); }
+    if (!r.ok) await refuse(r);
+    return r;
+  };
+  const model = me.model || ai.models[me.level || "save"];
+  const seen = (u, t) => { if (/^https?:\/\//.test(u || "")) urls.set(u.split("#")[0], t || ""); };
+  const looking = q => { q = [].concat(q || []).filter(Boolean)[0]; if (q) on("look", String(q)); };
+  const count = (a, b) => { me.used ||= { in: 0, out: 0 }; me.used.in += a || 0; me.used.out += b || 0; };
+  let text = "";
+
+  if (ai.kind === "messages") {
+    const messages = [{ role: "user", content: user }];
+    for (let turn = 0; turn < 6; turn++) {
+      const r = await go({ model, max_tokens: max, system, messages, stream: true, ...ai.extra, ...(search ? { tools: ai.search } : {}) });
+      const blocks = [], part = {};
+      let stop = "", inn = 0, out = 0;
+      text = "";
+      for await (const e of events(r)) {
+        if (e.type === "message_start") inn = tokensIn(e.message.usage);
+        if (e.type === "content_block_start") {
+          const b = blocks[e.index] = { ...e.content_block };
+          if (b.type === "text") b.text ||= "";
+          if (b.type === "server_tool_use") looking(b.input && (b.input.query || b.input.queries || b.input.url));
+          if (Array.isArray(b.content)) b.content.forEach(x => seen(x.url, x.title)); else if (b.content && b.content.url) seen(b.content.url, b.content.title);
+        }
+        if (e.type === "content_block_delta") {
+          const b = blocks[e.index], d = e.delta;
+          if (d.type === "text_delta") b.text += d.text;
+          if (d.type === "thinking_delta") b.thinking = (b.thinking || "") + d.thinking;
+          if (d.type === "signature_delta") b.signature = d.signature;
+          if (d.type === "input_json_delta") part[e.index] = (part[e.index] || "") + d.partial_json;
+          if (d.type === "citations_delta") { seen(d.citation.url, d.citation.title); (b.citations ||= []).push(d.citation); }
+        }
+        if (e.type === "content_block_stop" && part[e.index]) { const b = blocks[e.index]; try { b.input = JSON.parse(part[e.index]); } catch (x) {} looking(b.input && (b.input.query || b.input.queries)); }
+        if (e.type === "message_delta") { stop = e.delta.stop_reason || stop; if (e.usage) { out = e.usage.output_tokens || out; if (e.usage.input_tokens) inn = tokensIn(e.usage); } }
+        if (e.type === "error") throw new Trouble("busy", JSON.stringify(e.error || e).slice(0, 300));
+      }
+      count(inn, out);
+      text = blocks.filter(b => b && b.type === "text").map(b => b.text).join("");
+      if (stop === "max_tokens") throw new Trouble("bad", "写到一半长度用完了");
+      if (stop !== "pause_turn") break;
+      messages.push({ role: "assistant", content: blocks.filter(Boolean) }); // 查到一半停下来了，让它接着查
+    }
+  } else {
+    const r = await go({ model, instructions: system, input: [{ role: "user", content: [{ type: "input_text", text: user }] }], max_output_tokens: max, stream: true, ...(search ? { tools: ai.search } : {}) });
+    let end = null;
+    for await (const e of events(r)) {
+      if (e.type === "response.output_text.delta") text += e.delta;
+      if (e.type === "response.output_item.done" && e.item.type === "web_search_call") { const a = e.item.action || {}; looking(a.query || a.queries || a.url); seen(a.url); (a.sources || []).forEach(s => seen(s.url, s.title)); }
+      if (e.type === "response.output_text.annotation.added" && e.annotation) seen(e.annotation.url, e.annotation.title);
+      if (/^response\.(completed|incomplete|failed)$/.test(e.type)) end = e.response;
+      if (e.type === "error") throw new Trouble("busy", JSON.stringify(e).slice(0, 300));
+    }
+    if (end) {
+      (end.output || []).forEach(o => (o.content || []).forEach(c => (c.annotations || []).forEach(a => seen(a.url, a.title))));
+      if (end.usage) count(end.usage.input_tokens, end.usage.output_tokens);
+      if (end.status === "failed") throw new Trouble("busy", JSON.stringify(end.error || {}));
+      if (end.status === "incomplete") throw new Trouble("bad", "写到一半长度用完了");
+    }
+  }
+  return { text, urls };
+}
+const tokensIn = u => u ? (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0) : 0;
+
+// 试一下钥匙通不通，几乎不花钱
+export const test = me => ask(me, "只回答一个字。", "通了就回答：通", { max: 2000 });
+
+async function askJson(me, system, user, opt, good) { // 要 JSON，不合格就告诉它哪里不对，再写一次
+  let last = "";
+  for (let i = 0; i < 3; i++) {
+    const r = await ask(me, system, user + (last ? `\n\n你上次的回答不能用，原因：${last}\n请重新给出完整的 JSON。` : ""), opt);
+    try {
+      const a = r.text.indexOf("{"), b = r.text.lastIndexOf("}");
+      if (a < 0) throw new Error("没有 JSON");
+      const o = JSON.parse(r.text.slice(a, b + 1));
+      return { o: good ? good(o, r.urls) : o, urls: r.urls };
+    } catch (e) { if (e instanceof Trouble) throw e; last = e.message.slice(0, 600); }
+  }
+  throw new Trouble("bad", last);
+}
+
+// ---- 1. 选题和查证 ----
+const TASTE = `你是“换一条”的编辑。这个软件一次只给人看一件事，帮普通人跳出信息茧房：让他看到自己平时绝不会刷到、但看完会说“原来还有这种事”的真事。
+读者是普通中国人和海外华人，不是专家。`;
+const pickPrompt = c => `今天是 ${c.today}。
+最近已经写过的，这次领域和地区都要避开：
+${c.seen.map(s => `- ${s.name}（${s.field}，${s.region}）`).join("\n")}
+${c.wish ? `\n这次读者想看：${c.wish}\n` : ""}
+请上网找一件值得写的真事，然后把它查透。要求：
+1. 最近一两个月里有新进展，或者正赶上某个整数周年、某项新研究。
+2. 普通人没听过，但一句话就能说清为什么有意思。不要明星、股市、手机发布、中美政治口水仗。不写自杀，不写血腥细节。
+3. 一定要用事发当地的语言去搜，读当地媒体和原始出处（官方数据、论文、机构公告），不要只看英文转述。
+4. 至少三家互相独立的来源。每个数字都要知道是谁说的、哪一年的、量的是什么（“产量少了”和“东西少了”不是一回事）。
+5. 有争议就把各方的说法都找到。
+6. 要能在维基共享资源（Wikimedia Commons）找到相关照片，太冷门没有照片的不选。
+
+最后只输出一个 JSON，不要别的话：
+{"topic":"一句话说清这件事","field":"领域，2到6个字","region":"大洲或地区","event":"最近进展的日期 YYYY-MM-DD","lang":"当地语言代码，如 ko",
+"word":{"w":"最能代表这件事的一个当地词","say":"哪国话，读作“……”","x":"什么意思，为什么要紧"},
+"facts":[{"f":"事实，带数字、年份和单位","by":"谁说的","url":"网址"}],
+"quotes":[{"text":"当地语言原话，25个词以内","by":"身份，不写普通人的名字","url":"网址"}],
+"sides":[{"who":"","says":""}],
+"unknown":["还没有定论的地方"],
+"photos":["4到6个英文搜索词，每个2到4个词，用来在 Wikimedia Commons 找照片，从最具体到最宽"],
+"links":[{"t":"媒体或机构名，内容，什么语","u":"网址"}]}
+facts 至少 14 条。links 只放你真的打开看过的网页，至少 4 个。`;
+
+// ---- 2. 找能免费用的照片 ----
+const plain = (s, n = 300) => String(s || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim().slice(0, n);
+const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d|public domain|pd\b|kogl type 1|cc by)/i;
+export async function photos(terms, { signal, headers } = {}) {
+  const got = new Map();
+  for (const q of terms.slice(0, 6)) {
+    const u = "https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({
+      action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrsearch: q + " filetype:bitmap", gsrnamespace: "6", gsrlimit: "20",
+      prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1280", iiextmetadatafilter: "LicenseShortName|Artist|DateTimeOriginal|ImageDescription"
+    });
+    let d;
+    try { const r = await fetch(u, { signal, headers }); if (!r.ok) continue; d = await r.json(); } catch (e) { if (e.name === "AbortError") throw e; continue; }
+    for (const p of (d.query && d.query.pages) || []) {
+      const i = p.imageinfo && p.imageinfo[0], m = i && i.extmetadata || {}, lic = plain(m.LicenseShortName && m.LicenseShortName.value, 40);
+      if (!i || !/^image\/(jpeg|webp|png)$/.test(i.mime) || i.width < 1000 || i.height < 700 || !FREE.test(lic) || /-nc|-nd/i.test(lic) || got.has(p.title)) continue;
+      got.set(p.title, { file: p.title, src: i.thumburl || i.url, page: i.descriptionurl, w: i.width, h: i.height, lic, by: plain(m.Artist && m.Artist.value, 60) || "未署名",
+        date: plain(m.DateTimeOriginal && m.DateTimeOriginal.value, 30), about: plain(m.ImageDescription && m.ImageDescription.value) });
+    }
+    if (got.size >= 40) break;
+  }
+  return [...got.values()].slice(0, 40);
+}
+const dated = p => { const m = /(\d{4})(?:-(\d\d))?/.exec(p.date); return m ? { y: +m[1], m: m[2] ? +m[2] : 0 } : null; };
+const whenOf = (p, event) => {
+  const d = dated(p); if (!d) return "资料图，拍摄时间不详";
+  const near = d.m && event.startsWith(`${d.y}-${String(d.m).padStart(2, "0")}`);
+  return (near ? "" : "资料图，") + d.y + " 年" + (d.m ? ` ${d.m} 月` : "");
+};
+
+// ---- 3. 写稿 ----
+const RULES = `写法：
+- 用大白话，像一个见过世面的朋友在跟你讲。短句。不用成语堆砌，不喊口号，不写“值得一提的是”“引人深思”。
+- 从一个具体的画面或声音开头，不从背景介绍开头。
+- 只写材料里有的事实。材料没说的，宁可不写。数字要带年份和单位，别把估计写成定论，别把相关写成因果。
+- 有争议的，几方说法都写，不替读者下结论。没有定论的地方直接说还不知道。
+- 不写普通人的真名，用身份代替。官员、学者、机构可以写。
+- 外币和单位顺手换算一下，让人有感觉。
+- 每个来源最多引用一句原话，25 个词以内。其余全部用自己的话重新讲，不能照着原文的句子改几个字。
+- 结尾留一个画面或一个问题，不总结。`;
+const writePrompt = (n, ph) => `这是查证好的材料：
+${JSON.stringify(n)}
+
+这是可以免费用的照片（你看不到图，只能看说明，所以只选说明写得清楚、确实相关的，别猜）：
+${ph.map((p, i) => `${i}. ${p.file.replace(/^File:/, "")}｜${p.date || "时间不详"}｜${p.w}x${p.h}｜${p.about.slice(0, 200)}`).join("\n")}
+
+${RULES}
+
+输出一个 JSON，不要别的话：
+{"name":"列表里显示的名字，12字以内",
+"hero":"word 或 title 或 num：封面大字用当地词、中文短标题、还是一个惊人的数字",
+"title":"封面大字。word 就填当地词原文（最多 12 个字母或 6 个字）；title 填 3 到 6 个汉字，要有冲击力但不能夸大；num 填带逗号的数字",
+"num":{"from":0,"to":0},
+"gloss":"对大字的一句解释，24字以内。title 时留空",
+"line":"封面上的一两句话，55字以内，讲清是什么事、为什么意外",
+"shots":[{"n":照片编号,"cap":"照片拍的是什么，14字以内，只写说明里确认的"}],
+"head":"正文标题，12字以内，可以用\\n分两行",
+"long":[正文，按顺序，每块是下面的一种
+ {"t":"h","x":"小标题"},
+ {"t":"p","x":"一段，40到110字"},
+ {"t":"w","lang":"语言代码","w":"当地词","say":"哪国话，读作“……”","x":"解释"},
+ {"t":"q","lang":"语言代码","text":"“当地语言原话”","zh":"“中文翻译”","by":"谁，什么时候，对谁说"},
+ {"t":"nums","x":[["数字","这个数字是什么，哪年"]]},
+ {"t":"time","x":[["时间","发生了什么"]]},
+ {"t":"sides","x":[["谁或哪一点","说了什么"]]},
+ {"t":"img","n":照片编号,"cap":"说明"}],
+"links":[["媒体，内容，什么语","网址"]]}
+正文总共 850 到 1200 个汉字，6 到 8 个小标题，至少一个 w、一个 q、一个 nums 或 time、一个 img。shots 选 1 到 3 张，竖图或主体在中间的优先，第一张最有冲击力。links 只能用材料里的网址，4 到 8 个。`;
+
+const REG = /^(h|p|w|q|nums|time|sides|img)$/, cjk = s => (String(s).match(/[\u4e00-\u9fff]/g) || []).length;
+// 把 AI 交的稿整理成卡片；不合格的地方一次说清楚
+function shape(o, n, ph, ctx, urls) {
+  const bad = [], s = (v, k, max) => { v = typeof v === "string" ? v.trim() : ""; if (!v) bad.push(k + " 是空的"); else if ([...v].length > max) bad.push(`${k} 太长，最多 ${max} 个字`); return v; };
+  const pic = (x, k) => { const p = ph[x && x.n]; if (!p) bad.push(k + " 的照片编号不对"); return p; };
+  const hero = ["word", "num", "title"].includes(o.hero) ? o.hero : "title";
+  const title = s(o.title, "title", hero === "word" ? 14 : hero === "num" ? 11 : 13), wide = [...title].reduce((a, c) => a + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(c) ? 1 : .56), 0);
+  const c = {
+    id: ctx.today.replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6), added: ctx.today, event: /^\d{4}-\d\d-\d\d$/.test(n.event) ? n.event : ctx.today,
+    name: s(o.name, "name", 18), field: s(n.field, "field", 10), region: s(n.region, "region", 14), type: "scene",
+    ...(hero === "title" ? {} : { hero }), title, size: Math.max(30, Math.min(hero === "num" ? 150 : 100, Math.floor(345 / Math.max(2, wide)))),
+    line: s(o.line, "line", 75), head: s(o.head, "head", 24), ai: ctx.ai
+  };
+  if (hero === "word") { c.lang = String(n.lang || "").slice(0, 8) || "en"; c.face = /[\u0600-\u06ff\u0e00-\u0e7f\u0900-\u097f]/.test(title) ? "sans" : "serif"; }
+  if (hero !== "title") c.gloss = s(o.gloss, "gloss", 32);
+  if (hero === "num") { c.to = +String(title).replace(/[^\d.]/g, ""); c.from = 0; if (!(c.to > 0) || !Number.isInteger(c.to)) bad.push("num 的 title 要是一个整数"); }
+  c.shots = (Array.isArray(o.shots) ? o.shots : []).slice(0, 3).map(x => { const p = pic(x, "shots"); return p && { src: p.src, page: p.page, fit: "50% 30%", cap: s(x.cap, "照片说明", 24), when: whenOf(p, c.event), alt: s(x.cap, "照片说明", 24), by: `摄影 ${p.by} · ${p.lic}` }; }).filter(Boolean);
+  if (!c.shots.length) bad.push("shots 至少一张");
+  c.credit = c.shots.length ? c.shots[0].by : "";
+  c.long = (Array.isArray(o.long) ? o.long : []).map((b, i) => {
+    const k = `long 第 ${i + 1} 块`;
+    if (!b || !REG.test(b.t)) { bad.push(k + " 的 t 不对"); return null; }
+    if (b.t === "h") return { t: "h", x: s(b.x, k, 26) };
+    if (b.t === "p") return { t: "p", x: s(b.x, k, 220) };
+    if (b.t === "w") return { t: "w", lang: String(b.lang || "").slice(0, 8), w: s(b.w, k, 40), say: s(b.say, k, 50), x: s(b.x, k, 140) };
+    if (b.t === "q") { if (String(b.text).split(/\s+/).length > 28) bad.push(k + " 引文太长"); return { t: "q", lang: String(b.lang || "").slice(0, 8), text: s(b.text, k, 180), zh: s(b.zh, k, 90), by: s(b.by, k, 60) }; }
+    if (b.t === "img") { const p = pic(b, k); return p && { t: "img", src: p.src, page: p.page, alt: s(b.cap, k, 80), cap: `${s(b.cap, k, 80)}${/[。！？]$/.test(b.cap) ? "" : "。"}${whenOf(p, c.event)}。摄影 ${p.by} · ${p.lic}` }; }
+    if (!Array.isArray(b.x) || !b.x.length || !b.x.every(r => Array.isArray(r) && r.length === 2)) { bad.push(k + " 的 x 要是 [[左, 右], …]"); return null; }
+    return { t: b.t, x: b.x.slice(0, 8).map(r => [s(r[0], k, 40), s(r[1], k, 160)]) };
+  }).filter(Boolean);
+  const len = cjk(JSON.stringify(c.long.map(b => b.x || b.zh || "")));
+  if (len < 650) bad.push(`正文只有 ${len} 个汉字，太短`); if (len > 1700) bad.push(`正文有 ${len} 个汉字，太长`);
+  for (const [t, w] of [["h", "小标题"], ["q", "原话"], ["w", "当地词"]]) if (!c.long.some(b => b.t === t)) bad.push("正文缺" + w);
+  // 网址必须是它真的查到过的，编的一律不收
+  c.links = (Array.isArray(o.links) ? o.links : []).filter(l => Array.isArray(l) && /^https:\/\//.test(l[1]) && urls.has(l[1].split("#")[0])).slice(0, 8).map(l => [s(l[0], "links", 50), l[1]]);
+  if (new Set(c.links.map(l => new URL(l[1]).hostname)).size < 3) bad.push("links 里真的查到过的网站不到三家，可用的有：" + [...urls.keys()].slice(0, 14).join(" "));
+  if (bad.length) throw new Error([...new Set(bad)].slice(0, 12).join("；"));
+  c.links.push(["原照片和授权", c.shots[0].page]);
+  return c;
+}
+
+// ---- 4. 核对：换一个挑错的身份，重新上网查一遍 ----
+const checkPrompt = c => `你是事实核对员，专门挑错。下面这篇稿子准备发布，请上网逐条核对里面的数字、日期、人名机构、因果关系和引文。
+稿子：
+${JSON.stringify({ title: c.title, gloss: c.gloss, line: c.line, long: c.long.filter(b => b.t !== "img"), links: c.links })}
+
+重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对。
+只输出一个 JSON：
+{"ok":true 或 false，false 表示这件事本身站不住，整篇不能发,
+"why":"false 时说明原因",
+"fixes":[{"old":"稿子里原来的一小段，一字不差","new":"改成什么；要整句删掉就填空","why":"为什么，一句话"}],
+"unsure":["查不到、需要人看一眼的地方"]}
+没有错就 fixes 给空数组，不要为了改而改。`;
+const walk = (v, f) => typeof v === "string" ? f(v) : Array.isArray(v) ? v.map(x => walk(x, f)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "src" || k === "page" || k === "id" ? x : walk(x, f)])) : v;
+export function mend(card, fixes) {
+  const done = [], left = [];
+  for (const x of fixes || []) {
+    if (!x || typeof x.old !== "string" || x.old.length < 2 || typeof x.new !== "string") continue;
+    let hit = 0;
+    const { links, ...rest } = card, next = walk(rest, t => t.includes(x.old) ? (hit++, t.split(x.old).join(x.new)) : t);
+    if (hit && next.title && next.line) { card = { ...next, links }; done.push(x); } else left.push(x);
+  }
+  card.long = card.long.filter(b => typeof b.x !== "string" || b.x.trim());
+  return { card, done, left };
+}
+
+// ---- 5. 英文版 ----
+const enPrompt = c => `把这篇稿子写成自然的英文版，给普通读者看，不要逐字直译，事实不能增减。
+${JSON.stringify({ name: c.name, field: c.field, title: c.title, hero: c.hero || "title", gloss: c.gloss, line: c.line, head: c.head, shots: c.shots.map(p => ({ cap: p.cap, when: p.when })), long: c.long.map(b => b.t === "img" ? { t: "img", cap: b.cap } : b), links: c.links.map(l => l[0]) })}
+只输出 JSON：{"name":"","field":"","title":"hero 是 title 时翻成两三个英文词，可用\\n分行；否则原样","gloss":"","line":"30词以内","head":"","shots":[{"cap":"","when":""}],"links":[""],
+"long":[和原文一样多，按顺序：h 和 p 给一句字符串；w 给 ["读法","解释"]；q 给 ["英文翻译","出处"]；img 给说明字符串；nums/time/sides 给同样形状的 [["",""]]]}`;
+const enShape = c => o => {
+  if (!Array.isArray(o.long) || o.long.length !== c.long.length) throw new Error(`long 要有 ${c.long.length} 块，你给了 ${(o.long || []).length} 块`);
+  c.long.forEach((b, i) => { const x = o.long[i], want = ["h", "p", "img"].includes(b.t) ? "string" : "array"; if ((Array.isArray(x) ? "array" : typeof x) !== want || want === "array" && x.length !== (["w", "q"].includes(b.t) ? 2 : b.x.length)) throw new Error(`long 第 ${i + 1} 块形状不对`); });
+  const e = { long: o.long, links: (o.links || []).map(String), shots: c.shots.map((p, i) => ({ cap: String((o.shots && o.shots[i] || {}).cap || ""), when: String((o.shots && o.shots[i] || {}).when || ""), by: p.by.replace("摄影 ", "Photo ") })) };
+  for (const k of ["name", "field", "gloss", "line", "head"]) if (o[k]) e[k] = String(o[k]);
+  if (!c.hero) { e.title = String(o.title || c.name); e.size = Math.max(34, Math.min(90, Math.floor(345 / (Math.max(...e.title.split("\n").map(l => l.length)) * .56)))); }
+  e.credit = c.credit.replace("摄影 ", "Photo ");
+  return e;
+};
+
+// 从头做一条。on(步骤, 细节) 用来显示进度
+export async function make(me, { seen = [], wish = "", english = true, today = new Date().toISOString().slice(0, 10), on = () => {}, signal, headers } = {}) {
+  const ctx = { today, seen, wish: String(wish).slice(0, 200), ai: AIS[me.ai].name };
+  on("pick");
+  const a = await askJson(me, TASTE, pickPrompt(ctx), { search: true, on, signal }, o => {
+    if (!o.topic || !Array.isArray(o.facts) || o.facts.length < 8) throw new Error("facts 至少 8 条");
+    if (!Array.isArray(o.photos) || !o.photos.length) throw new Error("photos 要给搜索词");
+    return o;
+  });
+  const n = a.o, urls = new Map(a.urls);
+  on("photo", n.topic);
+  const ph = await photos(n.photos.map(String), { signal, headers });
+  if (!ph.length) throw new Trouble("bad", "这个题目没找到能免费用的照片");
+  on("write", n.topic);
+  let { o: card } = await askJson(me, TASTE, writePrompt(n, ph), { on, signal }, o => shape(o, n, ph, ctx, urls));
+  on("check", n.topic);
+  const { o: v } = await askJson(me, "你是严格的事实核对员。", checkPrompt(card), { search: true, on, signal }, o => { if (typeof o.ok !== "boolean") throw new Error("ok 要是 true 或 false"); return o; });
+  if (!v.ok) throw new Trouble("bad", "核对没通过：" + String(v.why || "").slice(0, 200));
+  const m = mend(card, v.fixes); card = m.card;
+  if (english) { on("english"); card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal }, enShape(card))).o; }
+  on("done");
+  return { card, notes: { topic: n.topic, fixed: m.done, unfixed: m.left, unsure: (v.unsure || []).map(String), unknown: (n.unknown || []).map(String) } };
+}
+
+// 按一句话的要求改稿
+export async function revise(me, card, want, opt = {}) {
+  const old = JSON.stringify({ name: card.name, title: card.title, gloss: card.gloss, line: card.line, head: card.head, long: card.long });
+  const { o } = await askJson(me, TASTE + "\n" + RULES, `这篇稿子要改。读者的要求：${String(want).slice(0, 500)}\n\n稿子：${old}\n\n只改要求涉及的地方，不要加材料里没有的新事实。只输出 JSON：{"fixes":[{"old":"原来的一小段，一字不差","new":"改成什么","why":""}]}`, opt, o => { if (!Array.isArray(o.fixes) || !o.fixes.length) throw new Error("fixes 是空的"); return o; });
+  const m = mend(card, o.fixes);
+  if (m.card.en) { try { m.card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(m.card), opt, enShape(m.card))).o; } catch (e) { delete m.card.en; } }
+  return m;
+}
