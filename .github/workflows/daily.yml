@@ -21,7 +21,7 @@ jobs:
       - name: 写稿
         env:
           AI: ${{ vars.AI || 'deepseek' }}
-          AI_LEVEL: ${{ vars.AI_LEVEL || 'save' }}
+          AI_LEVEL: ${{ vars.AI_LEVEL || 'smart' }}
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_KEY: ${{ secrets.AI_KEY }}
           WISH: ${{ inputs.wish }}

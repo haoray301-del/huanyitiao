@@ -20,7 +20,7 @@
 要开始用，先在 Settings → Secrets and variables → Actions → Secrets 里新建一个，名字填 `AI_KEY`，内容填 DeepSeek 的 API key。钥匙只能填在那里，不要写进文件，也不要贴在帖子里。
 想马上写一条：Actions → 每天写一条草稿 → Run workflow。
 
-换别家 AI：同一页的 Variables 里新建 `AI`，填 `deepseek`、`openai`、`claude` 或 `doubao`，再把 `AI_KEY` 换成那家的。想用更聪明也更贵的型号，新建 `AI_LEVEL`，填 `smart`。
+换别家 AI：同一页的 Variables 里新建 `AI`，填 `deepseek`、`openai`、`claude` 或 `doubao`，再把 `AI_KEY` 换成那家的。默认用“更聪明”那档。想省钱，新建 `AI_LEVEL`，填 `save`。
 
 - `maker.js` 写稿引擎，软件里的“我的 AI”用的是同一份
 - `bot/` 机器人，`drafts/` 等你点头的草稿

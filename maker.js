@@ -5,7 +5,7 @@ const json = { "content-type": "application/json" };
 export const AIS = {
   deepseek: {
     name: "DeepSeek", kind: "messages", url: "https://api.deepseek.com/anthropic/v1/messages", direct: true,
-    models: { save: "deepseek-flash", smart: "deepseek-v4-pro" },
+    models: { save: "deepseek-flash", smart: "deepseek-v4-pro" }, finder: "deepseek-flash", // 只有 flash 能上网查，pro 只用来写
     headers: k => ({ ...json, "x-api-key": k }),
     search: [{ type: "deepseek_web_search", name: "deepseek_web_search" }, { type: "deepseek_read_url", name: "deepseek_read_url" }],
     extra: { thinking: { type: "enabled" } }, max: 128000, // 思考也算在长度里，给足；不用就不花钱
@@ -43,7 +43,7 @@ export function guess(key) {
   return "";
 }
 
-// why：key 钥匙不对 / money 没钱了 / busy 太忙 / net 连不上 / cut 中途断了 / no 它不肯写 / bad 内容不合格 / other
+// why：wrong 核对下来这件事站不住 / key 钥匙不对 / money 没钱了 / busy 太忙 / net 连不上 / cut 中途断了 / no 它不肯写 / bad 内容不合格 / other
 export class Trouble extends Error { constructor(why, msg) { super(msg || why); this.why = why; } }
 async function refuse(r) {
   let t = ""; try { t = await r.text(); } catch (e) {}
@@ -83,7 +83,7 @@ export async function ask(me, system, user, { search = false, max = 32000, on = 
     if (!r.ok) await refuse(r);
     return r;
   };
-  const model = me.model || ai.models[me.level || "save"];
+  const model = search && ai.finder || me.model || ai.models[me.level || "save"];
   const seen = (u, t) => { if (/^https?:\/\//.test(u || "")) urls.set(u.split("#")[0], t || ""); };
   const looking = q => { q = [].concat(q || []).filter(Boolean)[0]; if (q) on("look", String(q)); };
   const count = (a, b) => { me.used ||= { in: 0, out: 0 }; me.used.in += a || 0; me.used.out += b || 0; };
@@ -180,7 +180,7 @@ ${c.wish ? `\n这次读者想看：${c.wish}\n` : ""}
 1. 最近一两个月里有新进展，或者正赶上某个整数周年、某项新研究。
 2. 普通人没听过，但一句话就能说清为什么有意思。不要明星、股市、手机发布、中美政治口水仗。不写自杀，不写血腥细节。
 3. 一定要用事发当地的语言去搜，读当地媒体和原始出处（官方数据、论文、机构公告），不要只看英文转述。
-4. 至少三家互相独立的来源。每个数字都要知道是谁说的、哪一年的、量的是什么（“产量少了”和“东西少了”不是一回事）。
+4. 至少三家互相独立的来源。每件事的日期要在原文里看到，不能拿报道的发布日期当事情发生的日期。每个数字都要知道是谁说的、哪一年的、量的是什么（“产量少了”和“东西少了”不是一回事）。
 5. 有争议就把各方的说法都找到。
 6. 要能在维基共享资源（Wikimedia Commons）找到相关照片，太冷门没有照片的不选。
 
@@ -232,6 +232,9 @@ const RULES = `写法：
 - 有争议的，几方说法都写，不替读者下结论。没有定论的地方直接说还不知道。
 - 不写普通人的真名，用身份代替。官员、学者、机构可以写。
 - 外币和单位顺手换算一下，让人有感觉。
+- 精炼。每段只讲一件事，删掉以后不影响理解的句子就删掉，同一个意思不说两遍。
+- 日期以原文写明的为准。原文只说“上周五”或者几处对不上的，只写到月份。
+- 机构“愿意研究”“正在考虑”，就这么写，不能写成已经决定或者已经出钱。
 - 每个来源最多引用一句原话，25 个词以内。其余全部用自己的话重新讲，不能照着原文的句子改几个字。
 - 结尾留一个画面或一个问题，不总结。`;
 const writePrompt = (n, ph) => `这是查证好的材料：
@@ -261,7 +264,7 @@ ${RULES}
  {"t":"sides","x":[["谁或哪一点","说了什么"]]},
  {"t":"img","n":照片编号,"cap":"说明"}],
 "links":[["媒体，内容，什么语","网址"]]}
-正文总共 850 到 1200 个汉字，6 到 8 个小标题，至少一个 w、一个 q、一个 nums 或 time、一个 img。shots 选 1 到 3 张，竖图或主体在中间的优先，第一张最有冲击力。links 只能用材料里的网址，4 到 8 个。`;
+正文总共 750 到 1000 个汉字，5 到 7 个小标题，至少一个 w、一个 q、一个 nums 或 time、一个 img。shots 选 1 到 3 张，竖图或主体在中间的优先，第一张最有冲击力。links 只能用材料里的网址，4 到 8 个。`;
 
 const REG = /^(h|p|w|q|nums|time|sides|img)$/, cjk = s => (String(s).match(/[\u4e00-\u9fff]/g) || []).length;
 // 把 AI 交的稿整理成卡片；不合格的地方一次说清楚
@@ -316,18 +319,34 @@ ${JSON.stringify({ title: c.title, gloss: c.gloss, line: c.line, long: c.long.fi
 
 重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对。
 只输出一个 JSON：
-{"ok":true 或 false，false 表示这件事本身站不住，整篇不能发,
+{"ok":true 或 false。日期、数字、说法写错了，都写进 fixes，这里仍然填 true。只有这件事的核心是假的、怎么改都救不回来，才填 false,
 "why":"false 时说明原因",
 "fixes":[{"old":"稿子里原来的一小段，一字不差","new":"改成什么；要整句删掉就填空","why":"为什么，一句话"}],
 "unsure":["查不到、需要人看一眼的地方"]}
 没有错就 fixes 给空数组，不要为了改而改。`;
+// 把稿子交回去重写：核对出的错要改掉，或者只是再精简一遍
+const redoPrompt = (n, ph, o, v) => `${writePrompt(n, ph)}
+
+这是已经写好的一稿：
+${JSON.stringify(o)}
+
+${v ? `事实核对员上网查过，指出了这些问题：
+${v.why || ""}
+${JSON.stringify(v.fixes || [])}
+以核对员查到的为准，把这些地方改对。改不准的就整句删掉。别处不要动。` : `现在你是最挑剔的主编，把它改得更精炼、更好看：
+- 开头第一句要让人停下来。封面那句话要讲清意外在哪。
+- 删掉空话、套话、重复的意思和不影响理解的背景。
+- 长句拆短，抽象的说法换成具体的画面。
+- 事实、数字、日期、引文一个都不许变，也不许加新的。`}
+按上面同样的格式，输出改好的完整 JSON。`;
 const walk = (v, f) => typeof v === "string" ? f(v) : Array.isArray(v) ? v.map(x => walk(x, f)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "src" || k === "page" || k === "id" ? x : walk(x, f)])) : v;
 export function mend(card, fixes) {
   const done = [], left = [];
   for (const x of fixes || []) {
     if (!x || typeof x.old !== "string" || x.old.length < 2 || typeof x.new !== "string") continue;
     let hit = 0;
-    const { links, ...rest } = card, next = walk(rest, t => t.includes(x.old) ? (hit++, t.split(x.old).join(x.new)) : t);
+    const like = new RegExp([...x.old.replace(/\s+/g, "")].slice(0, 400).map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*"), "g"); // 差几个空格也认得
+    const { links, ...rest } = card, next = walk(rest, t => t.replace(like, () => (hit++, x.new)));
     if (hit && next.title && next.line) { card = { ...next, links }; done.push(x); } else left.push(x);
   }
   card.long = card.long.filter(b => typeof b.x !== "string" || b.x.trim());
@@ -351,36 +370,51 @@ const enShape = c => o => {
 
 // 从头做一条。on(步骤, 细节) 用来显示进度；save(st) 每做完一步存一次，下次把 st 传回来就接着做
 export async function make(me, { seen = [], wish = "", english = true, today = new Date().toISOString().slice(0, 10), on = () => {}, signal, headers, st = {}, save = () => {} } = {}) {
-  const ctx = { today, seen, wish: String(wish).slice(0, 200), ai: AIS[me.ai].name };
+  const ctx = { today, seen: [...seen], wish: String(wish).slice(0, 200), ai: AIS[me.ai].name };
   if (st.used) me.used = { ...st.used };
+  if (!st.o) delete st.card; // 旧版本存下来的半成品，重写这一步
   const keep = o => { Object.assign(st, o, { used: me.used }); save(st); };
-  if (!st.n) {
-    on("pick");
-    const a = await askJson(me, TASTE, pickPrompt(ctx), { search: true, on, signal }, o => {
-      if (!o.topic || !Array.isArray(o.facts) || o.facts.length < 8) throw new Error("facts 至少 8 条");
-      if (!Array.isArray(o.photos) || !o.photos.length) throw new Error("photos 要给搜索词");
-      return o;
-    });
-    keep({ n: a.o, urls: [...a.urls].slice(0, 300) });
+  for (let go = 0; ; go++) try { await one(); break; } catch (e) { // 题目站不住，或者没有照片，自动换一个题目，只换一次
+    if (e.why !== "wrong") throw e;
+    ctx.seen.push({ name: st.n.topic, field: st.n.field, region: st.n.region });
+    for (const k of ["n", "ph", "o", "card", "v", "thin", "first"]) delete st[k];
+    save(st); if (go) throw e;
   }
-  const n = st.n, urls = new Map(st.urls);
-  if (!st.ph) {
-    on("photo", n.topic);
-    const ph = await photos(n.photos.map(String), { signal, headers });
-    if (!ph.length) { delete st.n; save(st); throw new Trouble("bad", "这个题目没找到能免费用的照片"); }
-    keep({ ph });
+  async function one() {
+    if (!st.n) {
+      on("pick");
+      const a = await askJson(me, TASTE, pickPrompt(ctx), { search: true, on, signal }, o => {
+        if (!o.topic || !Array.isArray(o.facts) || o.facts.length < 8) throw new Error("facts 至少 8 条");
+        if (!Array.isArray(o.photos) || !o.photos.length) throw new Error("photos 要给搜索词");
+        return o;
+      });
+      keep({ n: a.o, urls: [...a.urls].slice(0, 300) });
+    }
+    const n = st.n, urls = new Map(st.urls);
+    if (!st.ph) {
+      on("photo", n.topic);
+      const ph = await photos(n.photos.map(String), { signal, headers });
+      if (!ph.length) throw new Trouble("wrong", "没找到能免费用的照片：" + n.topic);
+      keep({ ph });
+    }
+    const write = async prompt => (await askJson(me, TASTE, prompt, { on, signal }, (o, _, i) => ({ o, card: shape(o, n, st.ph, ctx, urls, i) }))).o;
+    if (!st.card) { on("write", n.topic); keep(await write(writePrompt(n, st.ph))); }
+    if (me.level === "smart" && !st.thin) { on("write", n.topic); on("polish"); keep({ ...await write(redoPrompt(n, st.ph, st.o)), thin: true }); }
+    while (!st.v) { // 核对。挑出错就改；改不干净就重写一遍再核对一次
+      on("check", n.topic);
+      const { o: v } = await askJson(me, "你是严格的事实核对员。", checkPrompt(st.card), { search: true, on, signal }, o => { if (typeof o.ok !== "boolean") throw new Error("ok 要是 true 或 false"); if (!Array.isArray(o.fixes)) o.fixes = []; return o; });
+      const m = mend(st.card, v.fixes), before = st.first || [];
+      if (!st.first && (!v.ok || m.left.length)) {
+        on("mend", Math.max(1, v.fixes.length));
+        keep({ ...await write(redoPrompt(n, st.ph, st.o, v)), first: v.fixes.length ? v.fixes : [{ old: String(v.why || ""), new: "", why: "已重写" }] });
+        continue;
+      }
+      if (!v.ok) throw new Trouble("wrong", "核对没通过：" + String(v.why || ""));
+      if (m.done.length) on("mend", m.done.length);
+      keep({ v: { fixed: [...before, ...m.done], unfixed: m.left, unsure: (v.unsure || []).map(String) }, card: m.card });
+    }
   }
-  if (!st.card) {
-    on("write", n.topic);
-    keep({ card: (await askJson(me, TASTE, writePrompt(n, st.ph), { on, signal }, (o, _, i) => shape(o, n, st.ph, ctx, urls, i))).o });
-  }
-  if (!st.v) {
-    on("check", n.topic);
-    const { o: v } = await askJson(me, "你是严格的事实核对员。", checkPrompt(st.card), { search: true, on, signal }, o => { if (typeof o.ok !== "boolean") throw new Error("ok 要是 true 或 false"); return o; });
-    if (!v.ok) { for (const k of ["n", "ph", "card"]) delete st[k]; save(st); throw new Trouble("bad", "核对没通过：" + String(v.why || "").slice(0, 200)); }
-    const m = mend(st.card, v.fixes);
-    keep({ v: { fixed: m.done, unfixed: m.left, unsure: (v.unsure || []).map(String) }, card: m.card });
-  }
+  const n = st.n;
   const card = st.card;
   if (english) { on("english"); card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal }, enShape(card))).o; }
   on("done");
