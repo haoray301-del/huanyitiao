@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>各家 AI 连不连得上</title>
+<style>body{margin:0;padding:32px 20px;background:#0C0807;color:#F3E7DD;font:17px/1.7 system-ui,"Noto Sans SC",sans-serif}main{max-width:560px;margin:auto}h1{font-size:26px}li{padding:12px 0;border-bottom:1px solid #3A2C26}ul{list-style:none;padding:0}b{color:#fff}span{float:right}a{color:#FFB27A}</style></head>
+<body><main><h1>各家 AI 连不连得上</h1><p>从你现在的网络直接敲一下门，不带任何密钥，不花钱。</p><ul id="l"></ul><p><a href="./">回到换一条</a></p></main>
+<script>
+const J = { "content-type": "application/json" };
+const T = [
+  ["DeepSeek", "https://api.deepseek.com/anthropic/v1/messages", { ...J, "x-api-key": "none" }],
+  ["Claude", "https://api.anthropic.com/v1/messages", { ...J, "x-api-key": "none", "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }],
+  ["ChatGPT", "https://api.openai.com/v1/responses", { ...J, authorization: "Bearer none" }],
+  ["豆包", "https://ark.cn-beijing.volces.com/api/v3/responses", { ...J, authorization: "Bearer none" }],
+  ["照片库（维基共享资源）", "https://commons.wikimedia.org/w/api.php?action=query&meta=siteinfo&format=json&origin=*", null]
+];
+for (const [n, u, h] of T) (async () => {
+  const li = document.createElement("li"), s = document.createElement("span"); li.innerHTML = "<b></b>"; li.firstChild.textContent = n; li.append(s); s.textContent = "…"; l.append(li);
+  try { const r = await fetch(u, h ? { method: "POST", headers: h, body: "{}" } : {}); s.textContent = "能连 " + r.status; }
+  catch (e) { try { await fetch(u, { mode: "no-cors" }); s.textContent = "网络通，但不让网页直接连"; } catch (e) { s.textContent = "网络连不上"; } }
+})();
+</script></body></html>
