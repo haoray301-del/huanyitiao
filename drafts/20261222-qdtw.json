@@ -1,0 +1,206 @@
+{
+ "id": "20261222-qdtw",
+ "added": "2026-12-22",
+ "event": "2026-11-17",
+ "name": "一张纸护不住林子",
+ "field": "原住民土地权",
+ "region": "东南亚",
+ "type": "scene",
+ "hero": "word",
+ "title": "hutan adat",
+ "size": 61,
+ "line": "印尼承诺2029年前认定140万公顷原住民森林；到2026年10月只认了37万多公顷。据AMAN记录，2025年一年被夺走的原住民生活空间，约是它的十倍。",
+ "head": "纸还在路上，\n树先没了",
+ "ai": "DeepSeek",
+ "lang": "id",
+ "face": "serif",
+ "gloss": "印尼语：原住民森林（习惯森林）；这里指政府对其的法律认定",
+ "shots": [
+  {
+   "src": "img/20261222-qdtw-1.jpg",
+   "fit": "50% 30%",
+   "cap": "Sungai Utik的老长屋",
+   "when": "资料图，2015 年 10 月",
+   "alt": "Sungai Utik的老长屋",
+   "by": "摄影 Hendrojkson · CC BY-SA 4.0"
+  },
+  {
+   "src": "img/20261222-qdtw-2.jpg",
+   "fit": "50% 30%",
+   "cap": "Sungai Utik玩耍的孩子",
+   "when": "资料图，2015 年 10 月",
+   "alt": "Sungai Utik玩耍的孩子",
+   "by": "摄影 Hendrojkson · CC BY-SA 4.0"
+  },
+  {
+   "src": "img/20261222-qdtw-3.jpg",
+   "fit": "50% 30%",
+   "cap": "习惯森林里的苏拉威西黑猴",
+   "when": "资料图，2024 年 11 月",
+   "alt": "习惯森林里的苏拉威西黑猴",
+   "by": "摄影 SYAMSUL RIVAI · CC BY-SA 4.0"
+  }
+ ],
+ "credit": "摄影 Hendrojkson · CC BY-SA 4.0",
+ "long": [
+  {
+   "t": "p",
+   "x": "据Muara Tae社区和Kaoem Telapak称，2026年6月18日，东加里曼丹，Muara Tae。重型机械开进争议林地清地。争的是约892–893公顷，从2012年一直争到现在。"
+  },
+  {
+   "t": "q",
+   "lang": "id",
+   "text": "Mereka langsung tanam (sawit) itu.",
+   "zh": "“他们直接就把油棕种下去了。”",
+   "by": "Muara Tae社区领袖，2026年6月30日对Mongabay说"
+  },
+  {
+   "t": "p",
+   "x": "RSPO（可持续棕榈油圆桌）2013年就禁止这家公司在争议土地作业。禁令没拦住什么：2025年6月和2026年6月，公司又两次进去清地。公司说土地是补偿程序拿到的，走了原住民同意程序，作业在合法特许权范围内。"
+  },
+  {
+   "t": "w",
+   "lang": "id",
+   "w": "hutan adat",
+   "say": "印尼语，读作“胡坦·阿达特”",
+   "x": "习惯森林，也就是原住民自己的林子。这不只是个称呼：拿到这份政府认定书，社区才有法律依据拦下油棕和矿企；没有它，他们守了几代的林子可能被划进公司的特许权范围。",
+   "ipa": "/ˈhu.tan ˈa.dat/"
+  },
+  {
+   "t": "h",
+   "x": "认了37万，丢了380万"
+  },
+  {
+   "t": "nums",
+   "x": [
+    [
+     "376,280公顷",
+     "截至2026年10月已认定的原住民森林总面积，177块，惠及约9.4万户"
+    ],
+    [
+     "140万公顷",
+     "2025–2029年政府承诺认定的目标面积，2025年已提出、2026年11月在COP31上重申"
+    ],
+    [
+     "380万公顷",
+     "AMAN记录的2025年全年被夺走的原住民土地，135起案件，109个社区"
+    ],
+    [
+     "1,107万公顷",
+     "AMAN记录2014–2024十年间土地冲突波及的面积，687起，925人被刑事化"
+    ]
+   ]
+  },
+  {
+   "t": "p",
+   "x": "认定在往前走，走得慢。2026年6月一次性发出10份决定书，总共1,175公顷，惠及4,938户。离140万公顷还差约一百万公顷，只剩三年。"
+  },
+  {
+   "t": "h",
+   "x": "巴布亚在排队"
+  },
+  {
+   "t": "p",
+   "x": "2026年9月3日，巴布亚10个社区在Sorong的PAPEDA峰会上提交了认定提案，总共54,189.45公顷，分在Jayapura和Tambrauw两县。"
+  },
+  {
+   "t": "q",
+   "lang": "id",
+   "text": "Kami semakin semangat karena kami ingin mengelola hutan kami sendiri, termasuk berbagai komoditas yang ada di dalamnya.",
+   "zh": "“我们更有劲了，因为我们想管自己的林子，包括林子里的各种出产。”",
+   "by": "巴布亚Ireres社区代表，2026年9月3日PAPEDA峰会"
+  },
+  {
+   "t": "h",
+   "x": "法律里还没这个词"
+  },
+  {
+   "t": "p",
+   "x": "2026年11月24日，国会立法机构成员Umbu Kabunang在《原住民社区法案》的工作组会上说，法案至今没写hutan adat的定义和条款。这份法案2010年就进了国家立法计划，到2026年12月还没通过。"
+  },
+  {
+   "t": "q",
+   "lang": "id",
+   "text": "Kita perlu masukkan definisi hutan adat dan pasal mengaturnya.",
+   "zh": "“我们需要把hutan adat的定义和管辖它的条款写进去。”",
+   "by": "印尼国会议员Umbu Kabunang，2026年11月24日"
+  },
+  {
+   "t": "p",
+   "x": "2026年10月，日惹一场研讨会指出，认定卡在几处：边界不清、与林区和行政边界重叠、法规与数据衔接不足。"
+  },
+  {
+   "t": "sides",
+   "x": [
+    [
+     "印尼林业部",
+     "认定原住民森林是承认原住民的身份和权利，说他们是最好的森林守护者；承诺2025–2029年加速认定140万公顷。"
+    ],
+    [
+     "AMAN等原住民组织及Kaoem Telapak等环保组织",
+     "认定速度远赶不上土地流失；法案里连定义都还没有，AMAN记录显示，2025年土地掠夺案件数和波及面积均高于2024年。"
+    ],
+    [
+     "PT BSMJ（First Resources子公司）",
+     "称土地通过补偿程序取得，遵守了原住民同意程序，在合法特许权内作业；争议土地会暂停作业直至厘清。"
+    ],
+    [
+     "国会Baleg部分成员",
+     "法案需要明确原住民森林的定义和条款，否则权利没有法律基础；但法案从2010年拖到现在。"
+    ],
+    [
+     "WALHI与AMAN",
+     "WALHI在2026年11月20日批评COP31决定草案删掉了原住民权利保护条款；AMAN在COP31期间要求承认习惯领土、气候资金直接到社区。"
+    ]
+   ]
+  },
+  {
+   "t": "img",
+   "src": "img/20261222-qdtw-4.jpg",
+   "alt": "Sungai Utik，西加里曼丹内陆",
+   "cap": "Sungai Utik，西加里曼丹内陆。资料图，2015 年 10 月。摄影 Hendrojkson · CC BY-SA 4.0"
+  },
+  {
+   "t": "p",
+   "x": "国会工作组2026年11月25到26日还在讨论异议机制、投资利益怎么分、赔偿怎么办。Muara Tae那约892–893公顷上，公司称会暂停争议地区作业直至厘清，但没有确认6月后是否已实际停工。"
+  }
+ ],
+ "links": [
+  [
+   "印尼林业部，COP31宣布2029年前认定140万公顷，印尼语",
+   "https://www.kehutanan.go.id/pers/indonesia-targetkan-percepatan-penetapan-1-4-juta-hektare-hutan-adat-hingga-2029"
+  ],
+  [
+   "印尼林业部，2026年6月发出10份原住民森林决定书，印尼语",
+   "https://www.kehutanan.go.id/news/tegaskan-mha-sebagai-penjaga-hutan-terbaik-menteri-kehutanan-serahkan-10-sk-hutan-adat-dan-luncurkan-peta-jalan-percepatan-2025-2029"
+  ],
+  [
+   "ANTARA，巴布亚10社区提交5.4万公顷提案，印尼语",
+   "https://www.antaranews.com/berita/5758305/sepuluh-masyarakat-adat-papua-usulkan-hutan-adat-seluas-54-ribu-ha"
+  ],
+  [
+   "印尼国会JDIH，法案需要写入hutan adat定义，印尼语",
+   "https://jdih.dpr.go.id/berita/detail/id/71044/t/RUU+Masyarakat+Adat+Perjelas+Keberadaan+Hutan+Adat"
+  ],
+  [
+   "Mongabay Indonesia，Muara Tae拒绝棕榈油扩张，印尼语",
+   "https://mongabay.co.id/2026/08/04/konflik-berlarut-masyarakat-muara-tae-tolak-ekspansi-sawit-di-hutan-adat/"
+  ],
+  [
+   "AMAN，2025年终报告：135起土地掠夺，印尼语",
+   "https://aman.or.id/news/read/2283"
+  ],
+  [
+   "Hukumonline，原住民社区法案与气候正义，印尼语",
+   "https://www.hukumonline.com/berita/a/ruu-masyarakat-adat-dan-keadilan-iklim-lt6b20c833658aa/"
+  ],
+  [
+   "Business & Human Rights Resource Centre，Muara Tae驱逐与清理恢复，英语",
+   "https://www.business-humanrights.org/en/latest-news/indonesia-indigenous-farmers-file-complaint-against-cement-giant-under-german-supply-chain-law-over-threats-to-livelihoods-and-ecosystem/"
+  ],
+  [
+   "原照片和授权",
+   "https://commons.wikimedia.org/wiki/File:Hutan_sebagai_Keluarga_bagi_masyarakat_sungai_utik.jpg"
+  ]
+ ]
+}
