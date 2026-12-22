@@ -210,7 +210,7 @@ export async function photos(terms, { signal, headers } = {}) {
     for (const p of (d.query && d.query.pages) || []) {
       const i = p.imageinfo && p.imageinfo[0], m = i && i.extmetadata || {}, lic = plain(m.LicenseShortName && m.LicenseShortName.value, 40);
       if (!i || !/^image\/(jpeg|webp|png)$/.test(i.mime) || i.width < 1000 || i.height < 700 || !FREE.test(lic) || /-nc|-nd/i.test(lic) || got.has(p.title)) continue;
-      got.set(p.title, { file: p.title, src: i.thumburl || i.url, page: i.descriptionurl, w: i.width, h: i.height, lic, by: plain(m.Artist && m.Artist.value, 60) || "未署名",
+      got.set(p.title, { file: p.title, src: i.thumburl || i.url, page: i.descriptionurl, w: i.width, h: i.height, lic, by: plain(m.Artist && m.Artist.value, 90).replace(/^(camera operator|photographer|photograph(ed)? by|photo( by)?|author|artist|creator)\s*:?\s+/i, "").slice(0, 60) || "未署名",
         date: plain(m.DateTimeOriginal && m.DateTimeOriginal.value, 30), about: plain(m.ImageDescription && m.ImageDescription.value) });
     }
     if (got.size >= 40) break;

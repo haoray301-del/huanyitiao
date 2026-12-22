@@ -172,6 +172,7 @@ daylight();
 .body h3+p{margin-top:10px}
 .body figure{margin:28px 0}
 blockquote{margin:0;font:italic 27px/1.35 Georgia,"Noto Serif SC",serif;color:var(--link)}
+.tongue{display:block;margin-bottom:8px;font-size:.82em;font-weight:700;color:var(--dim)}
 blockquote[lang=ja]{font-style:normal;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif SC",serif}
 blockquote[lang=ar]{font-style:normal;line-height:1.6;font-family:"Noto Naskh Arabic","Geeza Pro",Georgia,serif}
 #app[hidden]{display:none}#app #install{background:var(--hot);color:var(--onhot)}#tip{color:var(--ink)}#off[hidden],#offgo[hidden]{display:none}#goai{width:100%;min-height:52px;border-radius:16px;background:var(--btn);font-weight:700}#offgo{width:100%;min-height:48px;margin-top:10px;border-radius:16px;background:var(--btn);font-weight:700}#gear.dot::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:#FF8A3D}
@@ -473,6 +474,9 @@ const UI = {
   "读完了，换一条": "Done reading, another", "资料来源": "Sources", "正文是根据这些报道写成中文的，不用点开也能看全。": "The article was written from these reports. You don't need to open them to get the whole story.",
   "看过的里面没找到，换个词试试。": "Nothing you've seen matches. Try another word.", "还没有看过的。": "Nothing here yet.", "电脑软件": "Desktop app", "装到这台电脑上": "Install on this computer", "打开软件": "Open the app", "没装上，请再点一次": "That didn't work. Please try again"
 };
+// 外语一律写明是哪种语言，不让人猜
+const tongue = code => { try { const k = String(code || "").split("-")[0].toLowerCase(), n = new Intl.DisplayNames(EN ? "en" : "zh-Hans", { type: "language" }).of(k); return !k || k === "zh" || n === k ? "" : EN ? n : T(n); } catch (e) { return ""; } };
+const named = (code, t) => { const n = tongue(code); return !n || (EN ? t.includes(n) : /[语語话話]/.test(t)) ? t : n + (EN ? ", " : "，") + t; };
 const T = v => EN ? UI[v] || v : conv ? conv(v) : v;
 // 把英文稿盖到中文那条上：长文按顺序一段对一段
 function english(c, e) {
@@ -588,7 +592,7 @@ function render(c) {
          sign: `<h1 class="sign" lang="${esc(c.lang)}">${esc(c.title)}</h1>`,
          quiet: `<h1 class="quiet up" style="${esc(c.at)};animation-delay:1.1s">${esc(c.title)}</h1>`
        }[c.hero] || `<h1 aria-label="${esc(c.title.replace("\n", ""))}" style="${fs}">${title}</h1>`}
-       ${c.gloss ? `<p class="gloss up" style="animation-delay:.9s">${esc(c.gloss)}</p>` : ""}
+       ${c.gloss ? `<p class="gloss up" style="animation-delay:.9s">${esc(c.hero === "word" ? named(c.lang, c.gloss) : c.gloss)}</p>` : ""}
        <p class="line up" style="animation-delay:1.05s">${esc(c.line || "")}</p>
        ${c.split ? `<div class="split up" style="animation-delay:1.2s"><div>${c.split.map(([, v]) => `<i style="flex:${+v} 0 0"></i>`).join("")}</div><p>${c.split.map(([t, v]) => `<span>${esc(t)} <b>${+v}%</b></span>`).join("")}</p></div>` : ""}
        ${small ? `<p class="credit foot">${esc(c.credit)}</p>` : ""}`;
@@ -693,8 +697,8 @@ function drawDeep(c) {
   const draw = {
     h: b => `<h3>${esc(b.x)}</h3>`,
     p: b => `<p>${esc(b.x)}</p>`,
-    q: b => `<figure class="q"><blockquote lang="${esc(b.lang)}"${b.lang === "ar" ? ` dir="rtl"` : ""}>${esc(b.text)}</blockquote><figcaption>${b.zh ? esc(b.zh) + " " : ""}<span>${esc(b.by)}</span></figcaption></figure>`,
-    w: b => `<div class="word"><p lang="${esc(b.lang)}">${esc(b.w)}</p><small>${esc(b.say)}</small><p>${esc(b.x)}</p></div>`,
+    q: b => `<figure class="q">${tongue(b.lang) ? `<small class="tongue">${esc(EN ? "In " + tongue(b.lang) : tongue(b.lang) + T("原话"))}</small>` : ""}<blockquote lang="${esc(b.lang)}"${b.lang === "ar" ? ` dir="rtl"` : ""}>${esc(b.text)}</blockquote><figcaption>${b.zh ? esc(b.zh) + " " : ""}<span>${esc(b.by)}</span></figcaption></figure>`,
+    w: b => `<div class="word"><p lang="${esc(b.lang)}">${esc(b.w)}</p><small>${esc(named(b.lang, b.say))}</small><p>${esc(b.x)}</p></div>`,
     img: b => `<figure class="pic"><img src="${esc(b.src)}" alt="${esc(b.alt || "")}" loading="lazy"><figcaption>${esc(b.cap)}</figcaption></figure>`,
     time: b => `<ol class="time">${b.x.map(([w, t]) => `<li><b>${esc(w).replace(/年 (?=\d)/, "年<br>")}</b><span>${esc(t)}</span></li>`).join("")}</ol>`,
     nums: b => `<div class="nums">${b.x.map(([n, t]) => `<p class="num"><b>${esc(n)}</b><span>${esc(t)}</span></p>`).join("")}</div>`,
