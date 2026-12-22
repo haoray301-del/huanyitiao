@@ -422,7 +422,7 @@ export async function make(me, { seen = [], wish = "", english = true, today = n
   }
   const n = st.n;
   const card = st.card;
-  if (english) { on("english"); card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal }, enShape(card))).o; }
+  if (english) { on("english"); try { card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal }, enShape(card))).o; } catch (e) { if (e.why !== "bad") throw e; } } // 英文没写好，中文照样能用
   on("done");
   return { card, notes: { topic: n.topic, ...st.v, unknown: (n.unknown || []).map(String) } };
 }
