@@ -257,7 +257,7 @@ ${RULES}
 "long":[正文，按顺序，每块是下面的一种
  {"t":"h","x":"小标题"},
  {"t":"p","x":"一段，40到110字"},
- {"t":"w","lang":"语言代码","w":"当地词","say":"哪国话，读作“……”","x":"解释"},
+ {"t":"w","lang":"语言代码","w":"当地词，要选不懂它就看不懂这件事的那个，优先当地人自己的说法，不要随便一个普通名词","ipa":"国际音标，两边带斜杠，没把握就填空","read":"日语汉字词填假名，别的语言填空","say":"哪国话，读作“……”","x":"解释"},
  {"t":"q","lang":"语言代码","text":"“当地语言原话”","zh":"“中文翻译”","by":"谁，什么时候，对谁说"},
  {"t":"nums","x":[["数字","这个数字是什么，哪年"]]},
  {"t":"time","x":[["时间","发生了什么"]]},
@@ -266,6 +266,7 @@ ${RULES}
 "links":[["媒体，内容，什么语","网址"]]}
 正文总共 750 到 1000 个汉字，5 到 7 个小标题，至少一个 w、一个 q、一个 nums 或 time、一个 img。shots 选 1 到 3 张，竖图或主体在中间的优先，第一张最有冲击力。links 只能用材料里的网址，4 到 8 个。`;
 
+const ipaOk = v => typeof v === "string" && /^[/[][^\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af<>]{1,60}[/\]]$/.test(v.trim()); // 像音标才收
 const REG = /^(h|p|w|q|nums|time|sides|img)$/, cjk = s => (String(s).match(/[\u4e00-\u9fff]/g) || []).length;
 // 把 AI 交的稿整理成卡片；不合格的地方一次说清楚
 function shape(o, n, ph, ctx, urls, round = 0) {
@@ -292,7 +293,7 @@ function shape(o, n, ph, ctx, urls, round = 0) {
     if (easy && b.t === "img" && !ph[b.n]) return null;
     if (b.t === "h") return { t: "h", x: s(b.x, k, 26) };
     if (b.t === "p") return { t: "p", x: s(b.x, k, 220) };
-    if (b.t === "w") return { t: "w", lang: String(b.lang || "").slice(0, 8), w: s(b.w, k, 40), say: s(b.say, k, 50), x: s(b.x, k, 140) };
+    if (b.t === "w") return { t: "w", lang: String(b.lang || "").slice(0, 8), w: s(b.w, k, 40), say: s(b.say, k, 50), x: s(b.x, k, 140), ...(ipaOk(b.ipa) ? { ipa: b.ipa.trim() } : {}), ...(typeof b.read === "string" && /^[\u3040-\u30ffー\s]{1,30}$/.test(b.read) ? { read: b.read.trim() } : {}) };
     if (b.t === "q") { if (String(b.text).split(/\s+/).length > 28) bad.push(k + " 引文太长"); return { t: "q", lang: String(b.lang || "").slice(0, 8), text: s(b.text, k, 180), zh: s(b.zh, k, 90), by: s(b.by, k, 60) }; }
     if (b.t === "img") { const p = pic(b, k); return p && { t: "img", src: p.src, page: p.page, alt: s(b.cap, k, 80), cap: `${s(b.cap, k, 80)}${/[。！？]$/.test(b.cap) ? "" : "。"}${whenOf(p, c.event)}。摄影 ${p.by} · ${p.lic}` }; }
     if (!Array.isArray(b.x) || !b.x.length || !b.x.every(r => Array.isArray(r) && r.length === 2)) { bad.push(k + " 的 x 要是 [[左, 右], …]"); return null; }
@@ -317,7 +318,7 @@ const checkPrompt = c => `你是事实核对员，专门挑错。下面这篇稿
 稿子：
 ${JSON.stringify({ title: c.title, gloss: c.gloss, line: c.line, long: c.long.filter(b => b.t !== "img"), links: c.links })}
 
-重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对。
+重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对；当地词的音标和意思对不对，音标拿不准就把它写进 fixes 删掉。
 只输出一个 JSON：
 {"ok":true 或 false。日期、数字、说法写错了，都写进 fixes，这里仍然填 true。只有这件事的核心是假的、怎么改都救不回来，才填 false,
 "why":"false 时说明原因",

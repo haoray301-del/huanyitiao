@@ -182,7 +182,10 @@ html:lang(en) .scene h1:not(.sign){padding-bottom:.08em}html:lang(en) .body{line
 .pic{margin-inline:calc(-22px/var(--z))!important}.pic img{display:block;width:100%;height:auto}
 .pic figcaption{padding:10px 22px 0;font-size:13px;line-height:1.6;color:var(--dim)}
 .word{margin:26px 0;padding:18px 20px;border-radius:16px;background:var(--word);color:var(--onword)}
-.word p:first-child{margin:0;font:700 34px/1.2 Georgia,"Hiragino Mincho ProN","Noto Serif SC",serif}
+.word{position:relative}.word p:first-child{margin:0;padding-right:60px;overflow-wrap:anywhere;font:700 34px/1.2 Georgia,"Hiragino Mincho ProN","Noto Serif SC",serif}
+.ear{position:absolute;right:14px;top:14px;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--onword) 16%,transparent);color:var(--onword)}.ear[hidden]{display:none}
+.ear:active{transform:scale(.94)}.ear:focus-visible{outline:3px solid var(--onword);outline-offset:2px}.ear.on .w1{animation:wave .8s infinite}.ear.on .w2{animation:wave .8s .2s infinite}@keyframes wave{50%{opacity:.15}}
+.ipa{display:block;margin:6px 0 2px;font:500 19px/1.5 "Segoe UI","Noto Sans","Helvetica Neue",Roboto,system-ui,sans-serif;color:var(--onword)}
 .word small{font-size:14px;color:var(--onword2)}.word p:last-child{margin-top:8px;font-size:16px;line-height:1.7}
 .time{list-style:none;margin:22px 0;padding:0}
 .time li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--rule);font-size:16px;line-height:1.65}
@@ -468,7 +471,7 @@ let conv = null; // 选了繁体才有
 let EN = null; // 选了英文才有：{ id: 英文稿 }
 const UI = {
   "往上滑，看整件事的细节": "Swipe up for the full story", "我想深挖": "Dig deeper", "换一条": "Another", "换一条，随机": "Another one, at random", "设置": "Settings", "看过的": "Seen",
-  "好了": "Done", "白天还是夜晚": "Day or night", "跟随系统": "Match device", "白天": "Day", "夜晚": "Night", "字号": "Text size", "小": "S", "标准": "M", "大": "L", "特大": "XL",
+  "好了": "Done", "听一下": "Listen to", "这台设备念不出来": "This device can't say it", "白天还是夜晚": "Day or night", "跟随系统": "Match device", "白天": "Day", "夜晚": "Night", "字号": "Text size", "小": "S", "标准": "M", "大": "L", "特大": "XL",
   "正文会是这么大的字。": "Articles will be this size.", "语言": "Language", "封面照片自动换": "Cover photos", "自动换": "Auto", "我自己滑": "I'll swipe",
   "关闭": "Close", "搜地名、东西，正文里的字也行": "Search a place, a thing, any word", "在看过的里面搜": "Search what you've seen", "看下一张照片": "Next photo", "看上一张照片": "Previous photo", "往下滚，看整件事的细节": "Scroll down for the full story", "现在没联网，这张照片还没存下来": "You're offline and this photo isn't saved yet", "收起": "Back to the cover",
   "读完了，换一条": "Done reading, another", "资料来源": "Sources", "正文是根据这些报道写成中文的，不用点开也能看全。": "The article was written from these reports. You don't need to open them to get the whole story.",
@@ -498,7 +501,7 @@ function merge(c, e) {
   });
   return o;
 }
-const KEEP = new Set(["id", "type", "hero", "face", "lang", "t", "src", "fit", "fill", "at", "tone", "wash", "added", "event", "w", "text"]);
+const KEEP = new Set(["id", "ipa", "read", "type", "hero", "face", "lang", "t", "src", "fit", "fill", "at", "tone", "wash", "added", "event", "w", "text"]);
 function local(v, k, own) {
   if (typeof v === "string") return KEEP.has(k) || (k === "title" && own) || /^https?:/.test(v) ? v : T(v);
   if (Array.isArray(v)) return v.map(x => local(x, k, own));
@@ -685,6 +688,31 @@ function roll() {
 }
 
 // 正文跟着封面一起画好，往上滑就在那里
+// 小喇叭：用设备自带的声音念。这台设备没有那种语言的声音，就不显示
+const talk = window.speechSynthesis;
+const tag = l => String(l || "").replace("_", "-").toLowerCase();
+function voiceOf(lang) {
+  let want = tag(lang), base = want.split("-")[0];
+  if (!talk || !base) return null;
+  try { const m = new Intl.Locale(want).maximize(); if (m.region) want = `${base}-${m.region.toLowerCase()}`; } catch (e) {}
+  const fit = v => (tag(v.lang) === want ? 4 : 0) + (/natural|neural|premium|enhanced/i.test(v.name) ? 2 : /google/i.test(v.name) ? 1 : 0);
+  return talk.getVoices().filter(v => tag(v.lang).split("-")[0] === base && (v.localService || navigator.onLine)).sort((a, b) => fit(b) - fit(a))[0] || null;
+}
+function ears() { document.querySelectorAll(".ear").forEach(e => { e.hidden = !voiceOf(e.dataset.lang); }); }
+function hush() { if (talk) talk.cancel(); document.querySelectorAll(".ear.on").forEach(e => e.classList.remove("on")); }
+function sayIt(e) {
+  const was = e.classList.contains("on"); hush();
+  if (was) return; // 正在念的时候再点，就停
+  const v = voiceOf(e.dataset.lang), u = new SpeechSynthesisUtterance(e.dataset.say);
+  if (!v) return ears();
+  u.voice = v; u.lang = v.lang.replace("_", "-"); u.rate = .8;
+  const off = () => e.classList.remove("on");
+  u.onend = off; u.onerror = x => { off(); if (!/cancel|interrupt/.test(x.error)) toast(T("这台设备念不出来")); };
+  e.classList.add("on"); talk.speak(u);
+}
+if (talk && talk.addEventListener) talk.addEventListener("voiceschanged", ears);
+addEventListener("online", ears); addEventListener("offline", ears); addEventListener("pagehide", hush);
+$("deep").addEventListener("click", e => { const b = e.target.closest(".ear"); if (b) sayIt(b); });
 function drawDeep(c) {
   const box = $("deep");
   // 没有长文的卡片，用短字段拼出同样的结构
@@ -698,7 +726,7 @@ function drawDeep(c) {
     h: b => `<h3>${esc(b.x)}</h3>`,
     p: b => `<p>${esc(b.x)}</p>`,
     q: b => `<figure class="q">${tongue(b.lang) ? `<small class="tongue">${esc(EN ? "In " + tongue(b.lang) : tongue(b.lang) + T("原话"))}</small>` : ""}<blockquote lang="${esc(b.lang)}"${b.lang === "ar" ? ` dir="rtl"` : ""}>${esc(b.text)}</blockquote><figcaption>${b.zh ? esc(b.zh) + " " : ""}<span>${esc(b.by)}</span></figcaption></figure>`,
-    w: b => `<div class="word"><p lang="${esc(b.lang)}">${esc(b.w)}</p><small>${esc(named(b.lang, b.say))}</small><p>${esc(b.x)}</p></div>`,
+    w: b => `<div class="word"><p lang="${esc(b.lang)}">${esc(b.w)}</p><button class="ear" type="button" hidden data-lang="${esc(b.lang)}" data-say="${esc(b.read || b.w)}" aria-label="${T("听一下")} ${esc(b.w)}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w1" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w2" d="M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/></svg></button>${b.ipa ? `<span class="ipa">${esc(b.ipa)}</span>` : ""}<small>${esc(named(b.lang, b.say))}</small><p>${esc(b.x)}</p></div>`,
     img: b => `<figure class="pic"><img src="${esc(b.src)}" alt="${esc(b.alt || "")}" loading="lazy"><figcaption>${esc(b.cap)}</figcaption></figure>`,
     time: b => `<ol class="time">${b.x.map(([w, t]) => `<li><b>${esc(w).replace(/年 (?=\d)/, "年<br>")}</b><span>${esc(t)}</span></li>`).join("")}</ol>`,
     nums: b => `<div class="nums">${b.x.map(([n, t]) => `<p class="num"><b>${esc(n)}</b><span>${esc(t)}</span></p>`).join("")}</div>`,
@@ -714,6 +742,7 @@ function drawDeep(c) {
      <details><summary>${T("资料来源")}</summary><p>${T("正文是根据这些报道写成中文的，不用点开也能看全。")}</p>${c.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</details>`;
   $("shut").onclick = toCover;
   $("more").onclick = roll;
+  hush(); ears();
   $("deep").querySelector("details").ontoggle = onScroll;
 }
 
