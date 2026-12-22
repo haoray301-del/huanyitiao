@@ -1,0 +1,64 @@
+{
+ "id": "./",
+ "name": "换一条",
+ "short_name": "换一条",
+ "description": "一次只看一件事，随机跳到你平时看不到的领域。",
+ "lang": "zh-CN",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0C0807",
+ "theme_color": "#0C0807",
+ "categories": [
+  "news",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "看过的",
+   "url": "./#seen-list",
+   "icons": [
+    {
+     "src": "icons/192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "icons/shot1.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "封面"
+  },
+  {
+   "src": "icons/shot2.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "正文"
+  }
+ ]
+}

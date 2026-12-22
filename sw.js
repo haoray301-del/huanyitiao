@@ -1,0 +1,37 @@
+// 离线用。页面和文字：先上网拿最新的，三秒没回音就用手机里存的。照片和字体：存过就直接用
+const SHELL = "shell-v1", PICS = "pics-v1", FONTS = "fonts-v1", MAX = 400;
+const FILES = ["./", "cards.js", "cards.en.js", "feed.json", "manifest.webmanifest", "icons/192.png"];
+self.addEventListener("install", e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))));
+});
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (![SHELL, PICS, FONTS].includes(k)) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+async function newest(req, key) {
+  const box = await caches.open(SHELL), old = await box.match(key);
+  const net = fetch(req.url, { cache: "no-cache" }).then(r => { if (r.ok) { box.put(key, r.clone()); return r; } throw new Error(r.status); });
+  if (!old) return net;
+  net.catch(() => {});
+  return Promise.race([net, new Promise(ok => setTimeout(ok, 3000, old))]).catch(() => old);
+}
+async function kept(req, name) {
+  const box = await caches.open(name), old = await box.match(req.url);
+  if (old) return old;
+  const r = await fetch(req);
+  if (r.ok) {
+    await box.put(req.url, r.clone()).catch(() => {}); // 手机存满了就不存，照样能看
+    if (name === PICS) { const all = await box.keys(); for (const k of all.slice(0, Math.max(0, all.length - MAX))) box.delete(k); }
+  }
+  return r;
+}
+self.addEventListener("fetch", e => {
+  const req = e.request, u = new URL(req.url);
+  if (req.method !== "GET") return;
+  if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(kept(req, FONTS));
+  if (u.origin !== location.origin || u.pathname.endsWith("/sw.js")) return;
+  if (req.mode === "navigate") return e.respondWith(newest(req, "./"));
+  e.respondWith(/\/(img|icons|lib)\//.test(u.pathname) ? kept(req, PICS) : newest(req, u.origin + u.pathname));
+});

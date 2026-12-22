@@ -1,0 +1,677 @@
+[
+ {
+  "id": "ulfberht",
+  "added": "2026-12-22",
+  "event": "2026-12-14",
+  "field": "手艺与造假",
+  "region": "欧洲",
+  "type": "object",
+  "over": "芬兰，一座一千年前的墓",
+  "title": "维京人也买到过山寨货",
+  "size": 32,
+  "side": "破绽是：名牌的名字拼错了",
+  "shots": [
+   {
+    "src": "img/ulf-sword.jpg",
+    "alt": "一把十世纪的铁剑，剑身上嵌着浅色的字母",
+    "fill": "50% 72%"
+   },
+   {
+    "src": "img/ulf-name2.jpg",
+    "alt": "生锈的剑身上，隐约能看出 VLFBERHT 的字样",
+    "by": "九世纪的真品，字还看得出来。纽伦堡，日耳曼国家博物馆。摄影 Torana · CC BY-SA 3.0，已裁剪和旋转"
+   },
+   {
+    "src": "img/ulf-row.jpg",
+    "alt": "展柜里竖着排开的七把维京时代的剑",
+    "fill": "50% 40%",
+    "by": "维京时代的剑，挪威卑尔根博物馆。摄影 Arild Nybø · CC BY-SA 2.0"
+   }
+  ],
+  "credit": "德国出土的一把同牌子的剑，十世纪，不是芬兰那把。摄影 Wolfgang Sauber · CC BY-SA 4.0，已旋转",
+  "line": "赫尔辛基大学验了 14 把剑的金属，有一把和谁都不像。",
+  "head": "一把拼错名字的剑",
+  "long": [
+   {
+    "t": "h",
+    "x": "他带着“名牌”下葬"
+   },
+   {
+    "t": "p",
+    "x": "大约一千年前，芬兰西南部的珀于蒂亚（Pöytyä），有人和一把剑葬在一起。剑身上嵌着一串字母，是当时全欧洲最响亮的名字：Ulfberht。"
+   },
+   {
+    "t": "p",
+    "x": "这就像今天有人戴着一块名表下葬。只是一千年后，研究者凑近一看：名字拼错了。"
+   },
+   {
+    "t": "w",
+    "lang": "fi",
+    "w": "väärennös",
+    "say": "芬兰语，读作“瓦伦讷斯”",
+    "x": "赝品。芬兰报纸报道这件事，标题里用的就是这个词。"
+   },
+   {
+    "t": "h",
+    "x": "Ulfberht 是什么"
+   },
+   {
+    "t": "p",
+    "x": "没人知道 Ulfberht 是谁，当时的文字里从没提过他。这是个法兰克人的名字，但带这个名字的剑前后做了大约两百年，不可能是一个人打的。它更像一个牌子，很可能出自今天德国的莱茵河一带。"
+   },
+   {
+    "t": "nums",
+    "x": [
+     [
+      "170",
+      "把左右，全欧洲找到的 Ulfberht 剑"
+     ],
+     [
+      "31",
+      "把，其中在芬兰找到的"
+     ],
+     [
+      "450",
+      "把左右，芬兰出土的维京时代的剑和残片，全世界第三多"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "x": "它贵，还因为不好买。864 年，西法兰克国王下令，不准把武器卖给维京人。好剑只能靠抢、靠赎金，或者走私。买得到的人少，想要的人多，山寨货就有了市场。"
+   },
+   {
+    "t": "img",
+    "src": "img/ulf-row.jpg",
+    "alt": "展柜里竖着排开的七把维京时代的剑",
+    "cap": "挪威卑尔根博物馆里的维京时代的剑。摄影 Arild Nybø · CC BY-SA 2.0"
+   },
+   {
+    "t": "h",
+    "x": "拼错，不等于假"
+   },
+   {
+    "t": "p",
+    "x": "其实不少 Ulfberht 剑都有拼写变化。有学者猜，打剑的人多半不识字，字母只是要照着敲出来的图案。所以光凭拼错，还不能定案。"
+   },
+   {
+    "t": "p",
+    "x": "赫尔辛基大学的两位研究者就去问金属。他们从芬兰国家博物馆的 14 把剑上，每把取了大约 7 毫克铁，比一粒米还轻得多，去测里面的微量元素，和铅的“指纹”。同一个地方的矿石，铅的指纹会很像。"
+   },
+   {
+    "t": "h",
+    "x": "14 把里，它最不合群"
+   },
+   {
+    "t": "p",
+    "x": "结果，珀于蒂亚这把和另外 13 把都对不上，锌的含量也高出很多。名字拼错，加上金属不对，两条线索指向同一个结论：它是照着名牌仿的。"
+   },
+   {
+    "t": "q",
+    "lang": "fi",
+    "text": "”On mahdollista, että tämä miekka on valmistettu Suomessa”",
+    "zh": "“这把剑有可能就是在芬兰做的。”",
+    "by": "研究者莫伊拉宁，他也说，确切产地还没法证实"
+   },
+   {
+    "t": "h",
+    "x": "更意外的，是真的那些"
+   },
+   {
+    "t": "p",
+    "x": "验完以后，另外几把剑反而更有意思："
+   },
+   {
+    "t": "sides",
+    "x": [
+     [
+      "六把剑，一个来源",
+      "它们长得完全不一样，铁却很像，可能来自同一片矿区。大多数出土在芬兰西南部。"
+     ],
+     [
+      "一把剑，两种铁",
+      "内陆哈图拉的一把剑，剑心和外层用的是不同来源的铁，是拼起来锻打的。这需要很高的手艺。"
+     ],
+     [
+      "谁在卖剑",
+      "研究者猜，海边的村镇当了中间商：从海外拿到好剑，再一站一站卖进内陆。"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "x": "以前大家以为，维京人的好剑都来自少数几个大作坊。现在看，造剑的人比想的多，铁走的路也比想的远。"
+   },
+   {
+    "t": "h",
+    "x": "还不能说死的地方"
+   },
+   {
+    "t": "sides",
+    "x": [
+     [
+      "产地",
+      "没有当年各处铁矿的数据可以比，所以说不出铁到底是哪里挖的。"
+     ],
+     [
+      "方法",
+      "铁里的铅很少，测出来的“指纹”没那么精确。"
+     ],
+     [
+      "名牌本身",
+      "Ulfberht 剑的用料本来就不统一，没有一个标准配方可以拿来验真假。"
+     ]
+    ]
+   },
+   {
+    "t": "h",
+    "x": "他知道吗"
+   },
+   {
+    "t": "p",
+    "x": "最想知道的那件事，金属回答不了：墓里的这个人，知道自己的剑是假的吗？"
+   },
+   {
+    "t": "p",
+    "x": "也许他被骗了一辈子。也许他清清楚楚，只是买不起真的。也许他根本不在乎，它砍过、挡过、陪他到了最后，对他来说就是真的。"
+   }
+  ],
+  "links": [
+   [
+    "赫尔辛基大学新闻稿，芬兰语",
+    "https://www.sttinfo.fi/tiedote/72584482/metalli-tukee-epailya-poytyan-viikinkiajan-miekka-jaljittelee-kuuluisaa-ulfberhtia?lang=fi"
+   ],
+   [
+    "《图尔库新闻》，芬兰语",
+    "https://www.ts.fi/a/7166062"
+   ],
+   [
+    "《科学画报》，德语",
+    "https://wissenschaft.de/artikel/wikingerschwert-entpuppt-sich-als-plagiat"
+   ],
+   [
+    "研究细节，英语",
+    "https://www.labrujulaverde.com/en/2026/12/a-fake-viking-sword-imitating-the-famous-medieval-ulfberht-brand-found-in-a-finnish-grave/"
+   ],
+   [
+    "Ulfberht 剑，英语维基",
+    "https://en.wikipedia.org/wiki/Ulfberht_swords"
+   ],
+   [
+    "照片原件与授权",
+    "https://commons.wikimedia.org/wiki/File:Schwert_2_Ulfberht.jpg"
+   ]
+  ],
+  "name": "维京人的山寨名牌剑",
+  "tone": "#345968",
+  "wash": "#8FB0B8",
+  "en": {
+   "name": "A Viking sword that was a fake",
+   "field": "Craft and forgery",
+   "over": "Finland, a thousand-year-old grave",
+   "title": "Even Vikings\nbought fakes",
+   "size": 32,
+   "side": "The brand is misspelled",
+   "credit": "Same brand, found in Germany, 10th century; not the Finnish one. Photo Wolfgang Sauber · CC BY-SA 4.0, rotated",
+   "line": "Helsinki researchers tested the metal of 14 swords. One was like none of the others.",
+   "shots": [
+    {},
+    {
+     "by": "A real one from the 9th century, still legible. Germanisches Nationalmuseum, Nuremberg. Photo Torana · CC BY-SA 3.0, cropped and rotated"
+    },
+    {
+     "by": "Viking Age swords, Bergen Museum, Norway. Photo Arild Nybø · CC BY-SA 2.0"
+    }
+   ],
+   "head": "The sword with the wrong name",
+   "long": [
+    "Buried with a famous brand",
+    "About a thousand years ago, in Pöytyä in southwest Finland, someone was buried with a sword. Inlaid in the blade was the most famous name in Europe: Ulfberht.",
+    "It was like being buried today with a luxury watch. Except that when researchers looked closely, a thousand years on, the name was spelled wrong.",
+    [
+     "Finnish, say “VAA-ren-nurs”",
+     "A fake. It is the word Finnish papers used in their headlines."
+    ],
+    "What was Ulfberht?",
+    "Nobody knows who Ulfberht was; no writing from the time mentions him. It is a Frankish man's name, but swords carrying it were made for about two hundred years, far too long for one smith. It was more like a brand, probably from the Rhineland in today's Germany.",
+    [
+     [
+      "170",
+      "or so Ulfberht swords found across Europe"
+     ],
+     [
+      "31",
+      "of them in Finland"
+     ],
+     [
+      "450",
+      "or so Viking Age swords and fragments found in Finland, the third most in the world"
+     ]
+    ],
+    "They were prized partly because they were hard to get. In 864 the king of West Francia banned selling weapons to Vikings. Good swords had to come from raids, ransoms or smuggling. Many wanted one and few could get one, so there was a market for copies.",
+    "Viking Age swords in Bergen Museum, Norway. Photo Arild Nybø · CC BY-SA 2.0",
+    "A spelling mistake doesn't prove it",
+    "Plenty of Ulfberht swords have odd spellings. One scholar suspects many smiths couldn't read, so the letters were just a pattern to copy. The mistake alone couldn't settle it.",
+    "So two researchers at the University of Helsinki asked the metal. From each of 14 swords in Finland's National Museum they took about 7 milligrams, far less than a grain of rice, and measured its trace elements and the “fingerprint” of its lead. Ore from the same place has a similar fingerprint.",
+    "The odd one out",
+    "The Pöytyä sword matched none of the other thirteen, and had much more zinc. A wrong name plus the wrong metal point the same way: it was made to imitate the famous brand.",
+    [
+     "“It is possible that this sword was made in Finland.”",
+     "Researcher Mikko Moilanen, who adds that its exact origin can't yet be confirmed"
+    ],
+    "The real surprise was the others",
+    "Once the tests were done, some of the other swords turned out to be even more interesting:",
+    [
+     [
+      "Six swords, one source",
+      "They look nothing alike, yet their iron is very similar and may come from one area. Most were found in southwest Finland."
+     ],
+     [
+      "One sword, two irons",
+      "An inland sword, from Hattula, has a core and an outer layer of iron from different sources, forged together. That takes real skill."
+     ],
+     [
+      "Who sold them",
+      "The researchers think coastal communities acted as middlemen, getting good swords from overseas and passing them inland."
+     ]
+    ],
+    "People used to think good Viking swords came from a few big workshops. Now it looks as if more people were making them, and the iron travelled further, than anyone thought.",
+    "What can't be said for sure",
+    [
+     [
+      "Where it was made",
+      "There is no data on the iron mines of the time to compare with, so nobody can say where the iron was dug."
+     ],
+     [
+      "The method",
+      "There is very little lead in the iron, which makes the fingerprint less precise."
+     ],
+     [
+      "The brand itself",
+      "Ulfberht swords were never made to one recipe, so there is no standard to test against."
+     ]
+    ],
+    "Did he know?",
+    "The metal can't answer the thing you most want to know. Did the person in that grave know the sword was a fake?",
+    "Perhaps he was fooled all his life. Perhaps he knew perfectly well and couldn't afford the real one. Or perhaps he didn't care: it had cut, it had blocked, it had stayed with him to the end. To him, it was real."
+   ],
+   "links": [
+    "University of Helsinki press release, Finnish",
+    "Turun Sanomat, Finnish",
+    "Bild der Wissenschaft, German",
+    "Details of the study",
+    "Ulfberht swords, Wikipedia",
+    "Original photo and licence"
+   ]
+  }
+ },
+ {
+  "id": "haenyeo",
+  "added": "2026-12-22",
+  "event": "2026-12-09",
+  "name": "海女浮出水面的那一声哨",
+  "tone": "#93401F",
+  "wash": "#9DB6C2",
+  "field": "海边的职业",
+  "region": "东亚",
+  "type": "scene",
+  "hero": "word",
+  "face": "serif",
+  "lang": "ko",
+  "title": "숨비소리",
+  "size": 86,
+  "h": 0.74,
+  "gloss": "济州话：海女浮出水面时，那一声哨",
+  "line": "韩国济州岛的海女，靠一口气下海。现在只剩 2,371 人，六成多过了七十岁。",
+  "shots": [
+   {
+    "src": "img/hae-face.jpg",
+    "fit": "50% 0",
+    "cap": "济州海女",
+    "when": "资料图，2012 年 9 月",
+    "alt": "一位年长的海女，额头上推着圆形潜水镜，刚上岸低头喘气"
+   },
+   {
+    "src": "img/hae-pair.jpg",
+    "fit": "50% 0",
+    "cap": "下水前，帮同伴系好腰带",
+    "when": "资料图，2012 年 9 月",
+    "by": "摄影 Idobi · CC BY-SA 3.0",
+    "alt": "两位穿黑色潜水衣的海女站在浅水里，一位帮另一位整理腰后的带子"
+   },
+   {
+    "src": "img/hae-mask.jpg",
+    "fit": "50% 0",
+    "cap": "洗潜水镜。白色浮标下挂着网兜",
+    "when": "资料图，2012 年 9 月",
+    "by": "摄影 Idobi · CC BY-SA 3.0",
+    "alt": "一位戴着头套的海女坐在水边洗潜水镜，旁边漂着白色浮标和网兜"
+   }
+  ],
+  "credit": "摄影 Idobi · CC BY-SA 3.0",
+  "head": "最后一口气，\n留给上来那一刻",
+  "long": [
+   {
+    "t": "h",
+    "x": "那一声哨"
+   },
+   {
+    "t": "p",
+    "x": "韩国济州岛的海边，有时会听到“呼——咿”的声音，像哨子，又像鸟叫。是一位老太太刚从海底浮上来，把憋了一路的气吐出去。"
+   },
+   {
+    "t": "w",
+    "lang": "ko",
+    "w": "숨비소리",
+    "say": "济州话，读作“苏姆 比 搜里”",
+    "x": "海女浮出水面换气时发出的声音。有研究录下 18 位海女的这声哨，平均只有一秒半。"
+   },
+   {
+    "t": "p",
+    "x": "她们叫“海女”。没有氧气瓶，只靠一口气下到十米左右，采海螺、鲍鱼和海藻。一次大约一分钟，厉害的能憋两三分钟。上来，吹一声哨，再下去。"
+   },
+   {
+    "t": "h",
+    "x": "十年前成了世界遗产"
+   },
+   {
+    "t": "p",
+    "x": "2016 年 11 月 30 日，济州海女文化列入联合国教科文组织的非物质文化遗产。今年正好十年，这个月韩国媒体都在回头看：名气大了，人却越来越少。"
+   },
+   {
+    "t": "nums",
+    "x": [
+     [
+      "14,000",
+      "多人，1970 年"
+     ],
+     [
+      "4,005",
+      "人，2016 年，列入遗产那年"
+     ],
+     [
+      "2,371",
+      "人，2025 年底，其中 21 位是男的"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "x": "剩下的人里，1,500 位过了七十岁，三十岁以下的只有 5 位。2025 年一年，266 人退休，新加入的 23 人。"
+   },
+   {
+    "t": "img",
+    "src": "img/hae-old.jpg",
+    "alt": "黑白老照片，一群穿白色潜水衣的海女带着网兜和葫芦浮标，在礁石边上下水",
+    "cap": "1958 年 7 月，济州海女。那时还没有橡胶潜水服，浮标是葫芦做的。照片 韩国政策放送院（KTV） · 公共授权 KOGL 第 1 类"
+   },
+   {
+    "t": "h",
+    "x": "世界看中的不是憋气"
+   },
+   {
+    "t": "p",
+    "x": "海女博物馆馆长说，当年申请遗产，最核心的不是潜水技术，是她们怎么一起过日子。"
+   },
+   {
+    "t": "sides",
+    "x": [
+     [
+      "奶奶的海",
+      "留出一片海，专给年老的海女，让她们干不动重活了也能有收入。"
+     ],
+     [
+      "孩子的海",
+      "另一片海留给刚入门的新人练手。"
+     ],
+     [
+      "空鲍鱼壳",
+      "看到鲍鱼但气不够了，就放一个空壳做记号，先上去换气，再回来拿。贪那一口气，会没命。"
+     ],
+     [
+      "一起定规矩",
+      "什么季节不能采、多小的不能采，大家商量着定，赚的钱也有一部分回到村里。"
+     ]
+    ]
+   },
+   {
+    "t": "h",
+    "x": "是练出来的，还是天生的？"
+   },
+   {
+    "t": "p",
+    "x": "2025 年有一项研究，量了海女、不潜水的济州女性和韩国本土女性。脸一泡进冷水，心跳会自动变慢，好省氧气。没练过的济州人每分钟慢 20 下左右，潜了一辈子的海女能慢到两倍。这是练出来的。"
+   },
+   {
+    "t": "p",
+    "x": "但也有天生的：有一种基因变化，和潜水时血压较低有关，海女带有它的机会是韩国本土人的四倍多。不潜水的济州人身上也有。研究者猜，是祖祖辈辈怀着孕也下海，慢慢留下来的。这一点还没有证实。"
+   },
+   {
+    "t": "h",
+    "x": "为什么没人接班"
+   },
+   {
+    "t": "p",
+    "x": "先是钱。2023 年，一位海女一年平均收入约 683 万韩元，折合五千美元左右。刚入行的人气短、不认路，挣得更少，有人白天下海，晚上去餐馆打工。"
+   },
+   {
+    "t": "p",
+    "x": "再是海。济州周围的海水越来越热，海藻产量 15 年少了 97%。没有海藻，靠吃它长大的海螺也跟着少：2010 年捕到 2,466 吨，2025 年 1,436 吨。"
+   },
+   {
+    "t": "q",
+    "lang": "ko",
+    "text": "“매일 바다가 이상해진다는 것을 느껴요.”",
+    "zh": "“每天都能感觉到，海越来越不对劲。”",
+    "by": "一位四十多岁的海女，2024 年对《周刊京乡》说"
+   },
+   {
+    "t": "p",
+    "x": "还有门槛。海是大家一起管的，要进来得村里的渔会点头。多一个人，就多一个人分。岛上有两所海女学校，其中一所从 2008 年到现在毕业了 949 人，现在当海女的有 74 人。"
+   },
+   {
+    "t": "h",
+    "x": "七十多岁还在下海"
+   },
+   {
+    "t": "p",
+    "x": "老了还下海，是有危险的。2021 年到今年 9 月，济州记录了 117 起海女事故，最多的是心脏骤停，38 起。今年头九个月的 15 起，当事人全都在 65 岁以上。"
+   },
+   {
+    "t": "sides",
+    "x": [
+     [
+      "给老人钱，请她别下海",
+      "75 岁以上的海女退休，三年里每月能领 50 万韩元，两千多人民币。"
+     ],
+     [
+      "给年轻人钱，请她下海",
+      "济州市的新海女，符合条件的，三年里每月也有 50 万，入会费另外补 100 万。"
+     ],
+     [
+      "预算",
+      "有议员查账发现，老海女带新人的经费，今年从 9,000 万韩元砍到了 5,100 万。"
+     ]
+    ]
+   },
+   {
+    "t": "h",
+    "x": "会消失吗"
+   },
+   {
+    "t": "p",
+    "x": "馆长的看法有点不一样。他说，从前有海女在孩子面前觉得自己的工作丢人，申请遗产就是想让她们抬起头来。人会变少，他拦不住，但不想只盯着数字。"
+   },
+   {
+    "t": "q",
+    "lang": "ko",
+    "text": "“해녀가 줄어드는 건 어쩔 수 없지만…”",
+    "zh": "“海女变少，是没有办法的事，不过……”",
+    "by": "馆长姜权容，12 月 9 日，对韩国记者"
+   },
+   {
+    "t": "p",
+    "x": "今年夏天，又有 42 个人从这所学校毕业，最年轻的二十多岁，还有一位外国人。她们现在是“实习海女”，跟着奶奶们，学怎么把那一声哨吹出来。"
+   }
+  ],
+  "links": [
+   [
+    "《今日财经》，博物馆，韩语",
+    "https://www.etoday.co.kr/news/view/2659038"
+   ],
+   [
+    "韩联社，馆长谈十周年，韩语",
+    "https://korean-vibe.com/article/179540226520723"
+   ],
+   [
+    "News N 济州，议员查账，韩语",
+    "https://www.newsnjeju.com/news/articleView.html?idxno=301836"
+   ],
+   [
+    "《济民日报》，海女学校毕业，韩语",
+    "https://www.jemin.com/news/articleView.html?idxno=841993"
+   ],
+   [
+    "《先驱经济》，海藻和海螺，韩语",
+    "https://biz.heraldcorp.com/article/10897142"
+   ],
+   [
+    "《金融新闻》，事故统计，韩语",
+    "https://www.fnnews.com/news/202610121353252037"
+   ],
+   [
+    "《周刊京乡》，年轻海女，韩语",
+    "https://weekly.khan.co.kr/article/202410070600001"
+   ],
+   [
+    "那声哨的声学研究",
+    "https://koreascience.or.kr/article/CFKO200727465787617.page"
+   ],
+   [
+    "犹他大学，基因研究，英语",
+    "https://attheu.utah.edu/health-medicine/secrets-of-the-haenyeo-divers/"
+   ],
+   [
+    "原照片和授权",
+    "https://commons.wikimedia.org/wiki/File:Haenyo_8094.jpg"
+   ]
+  ],
+  "en": {
+   "name": "The whistle of Korea's sea women",
+   "field": "Working by the sea",
+   "gloss": "Jeju: a diver's whistle as she surfaces",
+   "line": "Jeju's haenyeo dive on one breath. Only 2,371 are left, and over six in ten are past seventy.",
+   "credit": "Photo Idobi · CC BY-SA 3.0",
+   "head": "The last breath is\nfor coming up",
+   "shots": [
+    {
+     "cap": "A haenyeo, Jeju",
+     "when": "Archive photo, September 2012"
+    },
+    {
+     "cap": "Fixing a friend's belt before a dive",
+     "when": "Archive photo, September 2012",
+     "by": "Photo Idobi · CC BY-SA 3.0"
+    },
+    {
+     "cap": "Rinsing her mask",
+     "when": "Archive photo, September 2012",
+     "by": "Photo Idobi · CC BY-SA 3.0"
+    }
+   ],
+   "long": [
+    "That whistle",
+    "On the shore of Jeju, South Korea, you sometimes hear a long, high “hoo-ee”, part whistle, part bird. It is an old woman who has just come up from the sea floor, letting go of the breath she held all the way.",
+    [
+     "Jeju, say “soom-bee-so-ree”",
+     "The sound a diver makes as she surfaces and breathes. One study recorded 18 divers: on average it lasts a second and a half."
+    ],
+    "They are called haenyeo, “sea women”. With no air tank, on a single breath, they go down about ten metres for conch, abalone and seaweed. A dive lasts around a minute; the best can manage two or three. Up, one whistle, and down again.",
+    "World heritage, ten years on",
+    "On 30 November 2016 the culture of the Jeju haenyeo joined UNESCO's list of intangible heritage. Ten years later, Korean media are looking back this month: the fame has grown, the numbers have not.",
+    [
+     [
+      "14,000",
+      "or more in 1970"
+     ],
+     [
+      "4,005",
+      "in 2016, the year of the listing"
+     ],
+     [
+      "2,371",
+      "at the end of 2025, 21 of them men"
+     ]
+    ],
+    "Of those left, 1,500 are over seventy. Five are under thirty. In 2025 alone, 266 retired and 23 joined.",
+    "Jeju divers, July 1958. No rubber wetsuits yet, and the floats were gourds. Photo Korea Policy Broadcasting (KTV) · KOGL Type 1",
+    "It wasn't the breath-holding",
+    "The head of the Haenyeo Museum says the heart of the UNESCO bid was not the diving. It was how these women live together.",
+    [
+     [
+      "Grandmothers' sea",
+      "A stretch kept for the oldest divers, so they can still earn when heavy work is beyond them."
+     ],
+     [
+      "Children's sea",
+      "Another stretch is left for beginners to learn in."
+     ],
+     [
+      "The empty shell",
+      "Spot an abalone but running out of air? Leave an empty shell as a marker, go up, breathe, come back. Getting greedy for one more second can kill."
+     ],
+     [
+      "Rules made together",
+      "Closed seasons and minimum sizes are agreed by the group, and part of the earnings goes back to the village."
+     ]
+    ],
+    "Trained, or born to it?",
+    "A 2025 study compared haenyeo, Jeju women who don't dive and women from the mainland. Put your face in cold water and your heart slows by itself, saving oxygen. In untrained Jeju women it dropped by about 20 beats a minute; in lifelong divers, up to twice that. That part is training.",
+    "Some of it is inherited. Haenyeo are more than four times as likely as mainlanders to carry a genetic change linked to lower blood pressure during a dive. Jeju people who never dive have it too. The researchers suspect it spread because generations of women dived while pregnant. That is not proven.",
+    "Why so few follow",
+    "Money, first. In 2023 a diver earned about 6.83 million won on average, roughly 5,000 dollars a year. Beginners, with shorter breath and no map in their heads, earn less. Some dive by day and work in restaurants at night.",
+    "Then the sea. The water around Jeju keeps getting warmer, and the seaweed harvest has fallen 97% in 15 years. The conch that feed on it are going too: 2,466 tonnes in 2010, 1,436 in 2025.",
+    [
+     "“Every day I feel the sea getting stranger.”",
+     "A diver in her forties, to Weekly Kyunghyang, 2024"
+    ],
+    "And there is a gate. The sea is managed jointly, so newcomers need the village fishing cooperative to say yes, and one more diver means one more share. Jeju has two haenyeo schools. One has had 949 graduates since 2008; 74 of them now work as divers.",
+    "Still diving past seventy",
+    "It is dangerous at that age. From 2021 to September this year Jeju recorded 117 diving accidents. The most common was cardiac arrest: 38. All 15 of this year's cases up to September involved women over 65.",
+    [
+     [
+      "Paying the old to stop",
+      "A diver over 75 who retires gets 500,000 won a month for three years, about 350 dollars."
+     ],
+     [
+      "Paying the young to start",
+      "An eligible new diver in Jeju City also gets 500,000 a month for three years, plus a million towards the joining fee."
+     ],
+     [
+      "The budget",
+      "A councillor found that money for veterans to mentor newcomers was cut this year from 90 million won to 51 million."
+     ]
+    ],
+    "Will they vanish?",
+    "The museum's head sees it a little differently. There was a time, he says, when divers were ashamed of their work in front of their children, and the listing was meant to give them back their pride. The numbers will fall and he can't stop that, but he would rather not stare at them.",
+    [
+     "“That there are fewer haenyeo can't be helped, but…”",
+     "Museum head Kang Kwon-yong, to Korean reporters, 9 December"
+    ],
+    "This summer another 42 people graduated from that school, the youngest in their twenties, one of them a foreigner. They are now “intern divers”, following the grandmothers into the water and learning to make that sound."
+   ],
+   "links": [
+    "Etoday, at the museum, Korean",
+    "Yonhap, the museum's head, Korean",
+    "News N Jeju, the budget, Korean",
+    "Jemin Ilbo, the school's graduates, Korean",
+    "Herald Business, seaweed and conch, Korean",
+    "Financial News, accident figures, Korean",
+    "Weekly Kyunghyang, young divers, Korean",
+    "Acoustic study of the whistle",
+    "University of Utah, the genetics",
+    "Original photo and licence"
+   ]
+  }
+ }
+]

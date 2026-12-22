@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>换一条</title>
+<meta name="description" content="一次只看一件事：一张大照片，一个大标题，随机跳到你平时看不到的领域。">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/apple.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C0807">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&family=Noto+Sans+SC:wght@400;700&family=Barlow+Condensed:wght@800&family=Playfair+Display:ital,wght@1,900&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E7%86%8A%E5%87%BA%E6%B2%A1%E6%B3%A8%E6%84%8F&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<style>
+/* 夜晚黑底；白天的底色从每条的照片里取一点淡色。用哪套由下面的脚本定：先看齿轮里的设置，没设就跟着手机或电脑 */
+:root{color-scheme:dark;--bg:#0C0807;--fade:12,8,7;--plain:#000;--ink:#fff;--soft:#F3E7DD;--dim:#BBAAA0;--hot:#FF8A3D;--onhot:#160D09;--link:#FFB27A;--sheet:#17110F;--btn:#3A2F2A;--rule:#3A2C26;--mute:#8A6F61;--seg:rgba(255,255,255,.35);--glow:0 4px 30px rgba(0,0,0,.6);--lift:none;--halo:transparent;--word:#FFD9BD;--onword:#2A1710;--onword2:#77492F;--cut:none;--ease:cubic-bezier(.16,.84,.24,1);--z:1;--zc:1}
+:root.day{color-scheme:light;--bg:var(--t-bg,#fff);--fade:var(--t-fade,255,255,255);--plain:var(--bg);--ink:#17110F;--soft:#3B302B;--dim:#544943;--hot:var(--tone,#CF4A0A);--onhot:#fff;--link:var(--hot);--sheet:var(--t-sheet,#fff);--btn:var(--t-btn,#F1ECE8);--rule:var(--t-rule,#E6DED8);--mute:var(--t-mute,#CDBFB6);--seg:var(--t-mute,#D9D0CA);--glow:0 1px 22px rgba(var(--fade),.8);--lift:0 -10px 40px rgba(23,17,15,.16);--halo:var(--t-halo,transparent);--word:var(--hot);--onword:#fff;--onword2:rgba(255,255,255,.86);--cut:drop-shadow(0 16px 18px rgba(23,17,15,.28))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);transition:background-color .5s;color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;margin:0}
+h3,p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+a{color:var(--link)}a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+// 页面画出来之前就定好深浅色，免得闪一下
+var OPT = { size: 1, lang: "s", mode: "auto", play: true };
+try { Object.assign(OPT, JSON.parse(localStorage.getItem("huanyitiao-options-v1"))); } catch (e) {}
+function daylight() {
+  var out = document.documentElement.dataset.theme;
+  var day = OPT.mode === "day" || OPT.mode !== "night" && (out ? out === "light" : matchMedia("(prefers-color-scheme:light)").matches);
+  document.documentElement.classList.toggle("day", day);
+  return day;
+}
+daylight();
+</script>
+</head>
+<body>
+<style>
+/* 封面和正文是同一个竖向滚动的页面：封面粘在底下，正文从下面滑上来盖住它。只能上下，不能左右 */
+#stage{position:relative;width:100%;max-width:460px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden auto;overscroll-behavior:none;scroll-snap-type:y mandatory;touch-action:pan-y;scrollbar-width:none;background:var(--bg)}
+#stage::-webkit-scrollbar{display:none}
+#cover{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:sticky;top:0;height:100%;overflow:clip;container-type:size}
+/* 粘住的元素自己当吸附点会乱，所以单独放一个不动的 */
+#top{position:absolute;top:0;left:0;width:1px;height:100%;scroll-snap-align:start;pointer-events:none}
+#card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(96px + 18px)}
+.object{background:radial-gradient(circle at 44% 46%,var(--halo),transparent 62%) var(--plain)}
+.photo{position:absolute;top:0;left:0;right:0;overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s,translate .3s var(--ease)}
+.photo img.on{opacity:1}
+.photo.soft{-webkit-mask-image:linear-gradient(#000 76%,transparent);mask-image:linear-gradient(#000 76%,transparent)}
+.push{position:absolute;inset:0}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(12,8,7,.82),rgba(12,8,7,.5) 13%,rgba(12,8,7,0) 24%),linear-gradient(to top,var(--bg) 18%,rgba(var(--fade),.93) 34%,rgba(var(--fade),.55) 46%,rgba(var(--fade),0) 60%)}
+.hq .shade{background:linear-gradient(rgba(12,8,7,.82),rgba(12,8,7,.5) 13%,rgba(12,8,7,0) 24%),linear-gradient(to top,var(--bg) 20%,rgba(var(--fade),.92) 32%,rgba(var(--fade),.5) 40%,rgba(var(--fade),0) 48%)}
+.tap{position:absolute;inset:0 0 40%;background:none;padding:0}
+.fig .tap{inset:0}
+.top b,.top .when{display:block;padding-right:86px}
+.top{position:absolute;top:22px;left:20px;right:20px;pointer-events:none;font-size:13px;line-height:1.5;color:#fff}
+.segs{display:flex;gap:5px;margin-bottom:10px}
+.segs i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}.segs i.on{background:#fff}
+.object .segs i{background:var(--seg)}.object .segs i.on{background:var(--ink)}
+.object .segs{margin:-2px 0 12px}
+.credit{position:absolute;top:84px;right:10px;writing-mode:vertical-rl;padding:8px 3px;border-radius:4px;background:rgba(12,8,7,.55);font-size:12px;letter-spacing:.03em;color:#F3E7DD;pointer-events:none}
+.scene h1{position:relative;line-height:1.02;letter-spacing:-.02em;white-space:pre;margin-left:-3px;text-shadow:var(--glow);pointer-events:none}
+.line{position:relative;margin-top:14px;font-size:calc(16px*var(--zc));color:var(--soft);pointer-events:none;text-wrap:pretty}
+.object#card{justify-content:flex-start;padding-top:24px}
+.over{padding-right:86px;font-size:calc(13px*var(--zc));color:var(--dim)}
+.object h1{line-height:1.22;margin-top:14px;white-space:pre-line}
+.fig{position:relative;flex:1 1 0;min-height:0;margin:14px 0 10px;display:flex;gap:10px}
+.fig div{flex:1;position:relative}
+.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .5s,translate .3s var(--ease)}
+.fig img.on{opacity:1}
+.fig img.sway{filter:var(--cut)}
+.fig img.fill{object-fit:cover}
+.fig .drop{overflow:visible}.swipe .fig .drop{overflow:clip}
+.swipe .photo img,.swipe .fig img{transition:none}
+.fig .drop{container-type:size}.fig img.round{inset:0;margin:auto;width:min(100cqw,100cqh);height:min(100cqw,100cqh);border-radius:50%;object-fit:cover}
+.side{writing-mode:vertical-rl;white-space:nowrap;font-size:min(14px,2cqh);letter-spacing:.06em;color:var(--soft);flex:none;max-height:100%}
+.object .note{font-size:calc(12px*var(--zc));color:var(--dim)}
+.object .line{margin-top:10px}
+.bar{margin-top:14px;font-size:calc(15px*var(--zc))}.bar p{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bar b{font-size:20px;white-space:nowrap}.bar.big b{font-size:32px;line-height:1.1}
+.bar i{display:block;height:14px;margin-top:6px;background:var(--hot);min-width:1px;transform-origin:0 50%}
+@keyframes crash{from{transform:scale(1.32);filter:blur(14px);opacity:0}}
+@keyframes push{to{transform:scale(1.06)}}
+@keyframes slam{from{opacity:0;transform:translateY(44px) scale(1.22);filter:blur(10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-240px) rotate(-7deg);filter:blur(8px)}}
+@keyframes sway{to{transform:rotate(1.2deg) scale(1.025)}}
+@keyframes grow{from{transform:scaleX(0)}}
+.photo{animation:crash 1s var(--ease) backwards}
+.push{animation:push 18s ease-out 1s forwards}
+.ch{display:inline-block;animation:slam .65s var(--ease) backwards}
+.up{animation:rise .75s var(--ease) backwards}
+.drop{animation:drop .85s cubic-bezier(.2,1.2,.35,1) .15s backwards}
+.sway{animation:sway 7s ease-in-out 1.2s infinite alternate;transform-origin:45% 100%}
+.grow{animation:grow 1.1s var(--ease) 1.1s backwards}
+.scene .num1{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:800;line-height:.86;letter-spacing:-.02em;color:var(--hot);font-variant-numeric:tabular-nums}
+.scene .f-serif:lang(ko){font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-style:normal!important;letter-spacing:-.05em}
+.q :lang(ko){font-style:normal}
+.scene .f-serif{font-family:"Playfair Display",Georgia,serif;font-style:italic;letter-spacing:-.03em}
+.scene .f-sans{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:.9}
+.gloss{position:relative;margin-top:10px;font-size:calc(18px*var(--zc));font-weight:700;line-height:1.4;pointer-events:none}
+.num1+.gloss{margin-top:18px}.gloss+.line{margin-top:6px}
+.scene .sign{position:absolute;left:26px;top:max(12%,84px);margin:0;writing-mode:vertical-rl;padding:14px 8px;background:#FFD21E;color:#111;border:4px solid #111;outline:4px solid #FFD21E;border-radius:4px;font:900 min(62px,15.9cqw,8.2cqh)/1.12 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.02em;text-shadow:none;transform:rotate(-2deg);animation:swing 1s cubic-bezier(.2,1.4,.4,1) .4s backwards;transform-origin:50% 0}
+@keyframes swing{from{opacity:0;transform:rotate(-16deg) translateY(-60px)}}
+.scene .quiet{position:absolute;margin:0;font-size:min(27px,6.9cqw);line-height:1.4;letter-spacing:.02em;white-space:pre-line;color:#fff;text-shadow:0 1px 14px rgba(0,0,20,.8)}
+.scene .quiet.onbg{color:var(--ink);text-shadow:var(--glow)}
+.credit.foot{top:auto;right:auto;position:relative;writing-mode:horizontal-tb;background:none;padding:0;margin-top:8px;color:var(--dim)}
+.split{position:relative;margin-top:10px;font-size:calc(14px*var(--zc));line-height:1.3;pointer-events:none}
+.split div{display:flex;gap:3px}.split i{height:14px;background:var(--mute)}.split i:last-child{background:var(--hot)}
+.split p{justify-content:space-between;display:flex;margin-top:6px}.split b{font-size:18px}.split span:last-child b{color:var(--hot)}
+.object.low h1{order:2;margin-top:10px}.object.low .line{order:3;margin-top:6px}.object.low .note{order:4;margin-top:8px}
+.low .drop img{transform-origin:50% 50%}
+@container (max-height:640px){.scene:not(.hq) .shade{background:linear-gradient(rgba(12,8,7,.82),rgba(12,8,7,.5) 13%,rgba(12,8,7,0) 24%),linear-gradient(to top,var(--bg) 26%,rgba(var(--fade),.94) 38%,rgba(var(--fade),.6) 50%,rgba(var(--fade),0) 66%)}.line{font-size:calc(15px*var(--zc));margin-top:8px}.object .over,.object .note{font-size:calc(12px*var(--zc))}.credit{display:none}}
+</style>
+<main id="stage" tabindex="-1">
+<i id="top"></i>
+<section id="cover">
+<div id="card" aria-live="polite"></div>
+
+<style>
+.acts{position:absolute;left:20px;right:20px;bottom:26px;display:flex;gap:12px}
+#dig{flex:1;height:64px;padding:0 22px;border-radius:32px;background:var(--btn);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+#dig span{display:grid;text-align:left;line-height:1.25}
+#dig small{font-size:13px;font-weight:400;color:var(--dim)}
+#dig svg{color:var(--hot);flex:none;animation:lift 1.9s ease-in-out 2.4s infinite}
+@keyframes lift{0%,55%,100%{transform:none;opacity:1}25%{transform:translateY(-7px);opacity:1}40%{transform:translateY(-9px);opacity:.2}41%{transform:translateY(6px);opacity:.2}}
+#next{flex:none;width:64px;height:64px;border-radius:50%;background:var(--hot);color:var(--onhot);display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;padding:0}
+#next span{font-size:12px;line-height:1;font-weight:700}
+#next svg{transform:rotate(-10deg)}
+#next.go svg{animation:roll .6s var(--ease)}
+@keyframes roll{from{transform:rotate(-370deg) scale(.7)}}
+#dig:active,#next:active{filter:brightness(1.15)}
+#toast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;padding:9px 16px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+<div class="acts">
+<button id="dig" type="button"><span>我想深挖<small>往上滑，看整件事的细节</small></span><svg aria-hidden="true" width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l7-7 7 7M4 21l7-7 7 7"/></svg></button>
+<button id="next" type="button" aria-label="换一条，随机"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 34 34"><rect x="3" y="3" width="28" height="28" rx="7" fill="var(--onhot)"/><g fill="var(--hot)"><circle cx="10.5" cy="10.5" r="2.7"/><circle cx="23.5" cy="10.5" r="2.7"/><circle cx="17" cy="17" r="2.7"/><circle cx="10.5" cy="23.5" r="2.7"/><circle cx="23.5" cy="23.5" r="2.7"/></g></svg><span>换一条</span></button>
+</div>
+<style>
+#log,#gear{position:absolute;top:28px;right:8px;width:44px;height:44px;padding:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+#gear{right:50px}
+.scene~#log,.scene~#gear{color:#fff;filter:drop-shadow(0 1px 5px rgba(0,0,0,.55))}
+</style>
+<button id="gear" type="button" aria-label="设置"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.8l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/></svg></button>
+<button id="log" type="button" aria-label="看过的"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.7-6.2L3.5 8.3M3.5 3.8v4.5H8M12 7.5V12l3.2 2"/></svg></button>
+<p id="toast" role="status"></p>
+</section>
+
+<style>
+#deep{position:relative;z-index:2;min-height:100%;padding:0 22px 40px;scroll-snap-align:start;background:var(--sheet);color:var(--soft);border-radius:var(--r,24px) var(--r,24px) 0 0}
+.lift #deep{box-shadow:var(--lift)}
+#deep:focus{outline:none}
+#deep header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 -22px;padding:20px 22px 14px;background:var(--sheet);border-radius:var(--r,24px) var(--r,24px) 0 0}
+#deep h2{font-size:26px;line-height:1.25;color:var(--ink);white-space:pre-line;text-wrap:balance}
+#shut{flex:none;width:44px;height:44px;border-radius:50%;background:var(--btn);color:var(--ink);padding:0;display:grid;place-items:center}
+#prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--hot);transform:scaleX(0);transform-origin:0 50%}
+.mins,.body,details,#list{zoom:var(--z)}
+.mins{margin:14px 0 4px;font-size:14px;color:var(--dim)}
+.body{font-size:17px;line-height:1.85}
+.body p{margin-top:14px;text-wrap:pretty}
+.body h3{margin-top:38px;font-size:21px;line-height:1.4;color:var(--ink)}
+.body h3+p{margin-top:10px}
+.body figure{margin:28px 0}
+blockquote{margin:0;font:italic 27px/1.35 Georgia,"Noto Serif SC",serif;color:var(--link)}
+blockquote[lang=ja]{font-style:normal;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif SC",serif}
+blockquote[lang=ar]{font-style:normal;line-height:1.6;font-family:"Noto Naskh Arabic","Geeza Pro",Georgia,serif}
+#app[hidden]{display:none}#app #install{background:var(--hot);color:var(--onhot)}#tip{color:var(--ink)}#gear.dot::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:#FF8A3D}
+#install{width:100%;min-height:52px;border-radius:16px;background:var(--btn);font-weight:700}
+html:lang(en) .scene h1:not(.sign){padding-bottom:.08em}html:lang(en) .body{line-height:1.7}html:lang(en) .object h1{line-height:1.15}
+.q figcaption{margin-top:8px;font-size:16px;line-height:1.6}.q span{color:var(--dim);font-size:14px}
+.pic{margin-inline:calc(-22px/var(--z))!important}.pic img{display:block;width:100%;height:auto}
+.pic figcaption{padding:10px 22px 0;font-size:13px;line-height:1.6;color:var(--dim)}
+.word{margin:26px 0;padding:18px 20px;border-radius:16px;background:var(--word);color:var(--onword)}
+.word p:first-child{margin:0;font:700 34px/1.2 Georgia,"Hiragino Mincho ProN","Noto Serif SC",serif}
+.word small{font-size:14px;color:var(--onword2)}.word p:last-child{margin-top:8px;font-size:16px;line-height:1.7}
+.time{list-style:none;margin:22px 0;padding:0}
+.time li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--rule);font-size:16px;line-height:1.65}
+.time b{color:var(--link)}
+.nums{margin:16px 0 4px}
+.num{display:flex;align-items:baseline;gap:14px;margin-top:8px!important;font-size:15px;line-height:1.5}
+.num b{flex:0 0 108px;font-size:29px;line-height:1.2;color:var(--ink)}.num:last-child b{font-size:36px;color:var(--hot)}
+dl{margin:12px 0 0}dt{margin-top:16px;font-weight:700;color:var(--ink)}dd{margin:2px 0 0}
+#more{display:block;width:100%;margin:44px 0 22px;height:58px;border-radius:29px;background:var(--hot);color:var(--onhot);font-size:17px;font-weight:700}
+details{border-top:1px solid var(--rule);font-size:15px;color:var(--dim)}
+summary{padding:14px 0;cursor:pointer}details p{margin-bottom:6px}
+details a{display:block;padding:10px 0}
+@media (max-width:359px){.time li{grid-template-columns:1fr;gap:2px}}
+</style>
+<article id="deep" tabindex="-1" aria-labelledby="dh"></article>
+</main>
+
+<style>
+#past{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:hidden auto;overscroll-behavior:contain;animation:rise .35s var(--ease)}
+#past[hidden]{display:none}
+#past>div{max-width:460px;margin:0 auto;padding:0 20px 48px}
+#past header{position:sticky;top:0;z-index:1;background:var(--bg);margin:0 -20px;padding:18px 20px 14px}
+#past header div{display:flex;justify-content:space-between;align-items:center}
+#past h2{font-size:26px}
+#past h2:focus{outline:none}
+#quit{width:44px;height:44px;padding:0;border-radius:50%;background:var(--btn);display:grid;place-items:center}
+#find{display:block;width:100%;height:48px;margin-top:12px;padding:0 18px;border:0;border-radius:24px;background:var(--btn);color:var(--ink);font:inherit}
+#find:focus-visible{outline:2px solid var(--hot);outline-offset:0}
+#find::placeholder{color:var(--dim);opacity:1}
+#list h3{margin:22px 0 4px;font-size:14px;color:var(--dim)}
+#list a{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+#list img{width:76px;height:76px;border-radius:14px;object-fit:cover;background:var(--btn)}
+#list b{display:block;font-size:17px;line-height:1.4;color:var(--ink)}
+#list span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:3px;font-size:14px;line-height:1.5;color:var(--dim)}
+#list mark{background:none;color:var(--hot);font-weight:700}
+#none{margin-top:32px;color:var(--dim)}
+</style>
+<section id="past" role="dialog" aria-modal="true" aria-labelledby="ph" hidden>
+<div>
+<header><div><h2 id="ph" tabindex="-1">看过的</h2><button id="quit" type="button" aria-label="关闭"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+<input id="find" type="search" autocomplete="off" placeholder="搜地名、东西，正文里的字也行" aria-label="在看过的里面搜"></header>
+<div id="list"></div>
+<p id="none" role="status"></p>
+</div>
+</section>
+
+<style>
+#opts{position:fixed;inset:0;z-index:6;background:rgba(12,8,7,.38);display:flex;flex-direction:column;justify-content:flex-end}
+#opts[hidden]{display:none}
+#opts form{width:100%;max-width:460px;max-height:100%;margin:0 auto;padding:18px 20px 30px;overflow:hidden auto;background:var(--sheet);border-radius:24px 24px 0 0;animation:rise .3s var(--ease)}
+#opts header{display:flex;justify-content:space-between;align-items:center}
+#opts h2{font-size:24px}#opts h2:focus{outline:none}
+#done{height:44px;padding:0 20px;border-radius:22px;background:var(--hot);color:var(--onhot);font-weight:700}
+#opts fieldset{border:0;margin:18px 0 0;padding:0}
+#opts legend{padding:0 0 8px;font-size:15px;color:var(--dim)}
+#opts fieldset>div{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--btn)}
+#opts label{flex:1;position:relative;cursor:pointer}
+#opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#opts label span{display:grid;place-items:center;height:44px;border-radius:12px;font-size:16px}
+#opts input:checked+span{background:var(--sheet);color:var(--hot);font-weight:700}
+#opts input:focus-visible+span{outline:3px solid var(--ink)}
+#sample{margin-top:12px;font-size:calc(17px*var(--z));line-height:1.7}
+</style>
+<section id="opts" role="dialog" aria-modal="true" aria-labelledby="oh" hidden>
+<form>
+<header><h2 id="oh" tabindex="-1">设置</h2><button id="done" type="button">好了</button></header>
+<fieldset id="app" hidden><legend>手机软件</legend><button id="install" type="button">装到桌面</button><p id="tip"></p></fieldset>
+<fieldset><legend>白天还是夜晚</legend><div>
+<label><input type="radio" name="mode" value="auto"><span>跟随系统</span></label>
+<label><input type="radio" name="mode" value="day"><span>白天</span></label>
+<label><input type="radio" name="mode" value="night"><span>夜晚</span></label></div></fieldset>
+<fieldset><legend>字号</legend><div>
+<label><input type="radio" name="size" value="0.9"><span>小</span></label>
+<label><input type="radio" name="size" value="1"><span>标准</span></label>
+<label><input type="radio" name="size" value="1.15"><span>大</span></label>
+<label><input type="radio" name="size" value="1.3"><span>特大</span></label></div>
+<p id="sample">正文会是这么大的字。</p></fieldset>
+<fieldset><legend>语言</legend><div>
+<label><input type="radio" name="lang" value="s"><span>简体中文</span></label>
+<label><input type="radio" name="lang" value="t"><span>繁體中文</span></label>
+<label><input type="radio" name="lang" value="e"><span lang="en">English</span></label></div></fieldset>
+<fieldset><legend>封面照片自动换</legend><div>
+<label><input type="radio" name="play" value="true"><span>自动换</span></label>
+<label><input type="radio" name="play" value="false"><span>我自己滑</span></label></div></fieldset>
+
+</form>
+</section>
+
+<script src="cards.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---- 卡片库：随页面带的 10 条，加上数据库里后来加的 ----
+// 数据库的内容当外来数据看：缺了关键字段、图片地址不对的，整条跳过，不让页面坏掉
+const okSrc = u => typeof u === "string" && /^(img\/|\/_blob\/)[\w.\/-]+$/.test(u);
+const BLOCKS = { h: "x", p: "x", q: "text", w: "w", img: "src", time: "x", nums: "x", sides: "x" };
+function clean(c) {
+  if (!c || c.hidden || !["scene", "object"].includes(c.type)) return null;
+  for (const k of ["id", "field", "region", "title", "head"]) if (typeof c[k] !== "string" || !c[k]) return null;
+  if (!/^[\w-]+$/.test(c.id) || !(+c.size > 0)) return null;
+  if (!Array.isArray(c.shots) || !c.shots.length || !c.shots.every(p => p && okSrc(p.src))) return null;
+  if (!Array.isArray(c.links)) return null;
+  if (c.type === "scene" && !c.shots.every(p => p.cap && p.when)) return null;
+  if (c.long && !(Array.isArray(c.long) && c.long.every(b => b && BLOCKS[b.t] && b[BLOCKS[b.t]] && (b.t !== "img" || okSrc(b.src)) && (!["time", "nums", "sides"].includes(b.t) || Array.isArray(b.x))))) return null;
+  if (!c.long && !(c.what && Array.isArray(c.sides))) return null;
+  return { ...c, links: c.links.filter(l => Array.isArray(l) && /^https:\/\//.test(l[1])) };
+}
+const K_CARDS = "huanyitiao-cards-v1", K_SEEN = "huanyitiao-seen-v2";
+let conv = null; // 选了繁体才有
+let EN = null; // 选了英文才有：{ id: 英文稿 }
+const UI = {
+  "往上滑，看整件事的细节": "Swipe up for the full story", "我想深挖": "Dig deeper", "换一条": "Another", "换一条，随机": "Another one, at random", "设置": "Settings", "看过的": "Seen",
+  "好了": "Done", "白天还是夜晚": "Day or night", "跟随系统": "Match device", "白天": "Day", "夜晚": "Night", "字号": "Text size", "小": "S", "标准": "M", "大": "L", "特大": "XL",
+  "正文会是这么大的字。": "Articles will be this size.", "语言": "Language", "封面照片自动换": "Cover photos", "自动换": "Auto", "我自己滑": "I'll swipe",
+  "关闭": "Close", "搜地名、东西，正文里的字也行": "Search a place, a thing, any word", "在看过的里面搜": "Search what you've seen", "看下一张照片": "Next photo", "收起": "Back to the cover",
+  "读完了，换一条": "Done reading, another", "资料来源": "Sources", "正文是根据这些报道写成中文的，不用点开也能看全。": "The article was written from these reports. You don't need to open them to get the whole story.",
+  "看过的里面没找到，换个词试试。": "Nothing you've seen matches. Try another word.", "还没有看过的。": "Nothing here yet.", "电脑软件": "Desktop app", "装到这台电脑上": "Install on this computer", "打开软件": "Open the app", "没装上，请再点一次": "That didn't work. Please try again"
+};
+const T = v => EN ? UI[v] || v : conv ? conv(v) : v;
+// 把英文稿盖到中文那条上：长文按顺序一段对一段
+function english(c, e) {
+  if (!e || typeof e !== "object") return c;
+  try { return merge(c, e); } catch { return c; } // 英文稿写坏了，就先显示中文
+}
+const EN_TEXT = ["name", "field", "over", "title", "side", "credit", "line", "head", "gloss"];
+function merge(c, e) {
+  const o = { ...c };
+  for (const k of EN_TEXT) if (typeof e[k] === "string") o[k] = e[k];
+  if (+e.size > 0) o.size = +e.size;
+  o.shots = c.shots.map((p, i) => { const w = (e.shots || [])[i] || {}, q = { ...p }; for (const k of ["cap", "when", "by", "title"]) if (typeof w[k] === "string") q[k] = w[k]; return { ...q, alt: q.cap || q.by || e.credit || e.name }; });
+  o.links = c.links.map((l, i) => [(e.links || [])[i] || l[0], l[1]]);
+  if (c.bars) o.bars = c.bars.map((b, i) => [...((e.bars || [])[i] || b).slice(0, 2), b[2]]);
+  if (c.split) o.split = c.split.map((b, i) => [(e.split || [])[i] || b[0], b[1]]);
+  if (c.long && Array.isArray(e.long) && e.long.length === c.long.length) o.long = c.long.map((b, i) => {
+    const x = e.long[i];
+    return b.t === "q" ? { ...b, zh: x[0], by: x[1] } : b.t === "w" ? { ...b, say: x[0], x: x[1] } : b.t === "img" ? { ...b, cap: x, alt: x } : { ...b, x };
+  });
+  return o;
+}
+const KEEP = new Set(["id", "type", "hero", "face", "lang", "t", "src", "fit", "fill", "at", "tone", "wash", "added", "event", "w", "text"]);
+function local(v, k, own) {
+  if (typeof v === "string") return KEEP.has(k) || (k === "title" && own) || /^https?:/.test(v) ? v : T(v);
+  if (Array.isArray(v)) return v.map(x => local(x, k, own));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([n, x]) => [n, local(x, n, v.lang)]));
+  return v;
+}
+let all = [], byId = {}, more = [];
+function build(extra) {
+  more = extra || [];
+  const m = new Map(CARDS.map(c => [c.id, c]));
+  for (const c of extra || []) {
+    if (c && c.hidden) { m.delete(c.id); continue; }
+    const ok = clean(c);
+    if (ok) m.set(ok.id, ok);
+  }
+  all = [...m.values()].map(c => EN ? english(c, c.en || EN[c.id]) : conv ? local(c) : c);
+  byId = Object.fromEntries(all.map(c => [c.id, c]));
+}
+build(store.get(K_CARDS)); // 上次取回来的先用着，打开不用等
+
+// ---- 看过的记录：每条卡片最后一次看的时间。先存这台设备，登录时再和其他设备合并 ----
+let at = store.get(K_SEEN);
+if (!at) { at = {}; (store.get("huanyitiao-seen-v1") || []).forEach((id, i, l) => { at[id] = Date.now() - (l.length - i) * 1000; }); }
+const seenList = () => Object.keys(at).filter(id => byId[id]).sort((a, b) => at[a] - at[b]); // 最近的在最后
+let cur = null, shot = 0;
+
+// 加权随机，没有哪条是绝对排除的，只有刚看过的两条不出：
+//   没看过的权重最高；看过的，隔得越久越高
+//   最近几条看过的领域打折，越近折得越狠；和当前同一地区的也打折
+//   一周内新加的，稍微靠前
+function weight(c, seen) {
+  if (cur && c.id === cur.id) return 0;
+  const ago = seen.length - seen.lastIndexOf(c.id);
+  let w = seen.includes(c.id) ? (ago <= 2 ? 0 : ago * (seen.length < all.length ? .06 : 1)) : 12;
+  const f = seen.slice(-6).reverse().findIndex(id => byId[id].field === c.field);
+  if (f >= 0) w *= .15 + f * .14;
+  if (cur && c.region === cur.region) w *= .35;
+  if (c.added && Date.now() - Date.parse(c.added) < 7 * 864e5) w *= 1.8;
+  return w;
+}
+function pick() {
+  const seen = seenList(), ws = all.map(c => weight(c, seen)), sum = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * sum;
+  for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (ws[i] && r <= 0) return all[i]; }
+  return all.find((c, i) => ws[i]) || all[0];
+}
+
+// 白天版的颜色：强调色和底色都从这条的照片来。没写的，按 id 从备用色里固定挑一个
+const SPARE = [["#8E3B1F", "#D3946F"], ["#2D6070", "#7FB0BC"], ["#5C6420", "#B0B56A"], ["#7A3D66", "#BE92B1"], ["#1F5C9E", "#7FAEDD"], ["#855600", "#D8B24A"]];
+let barColor = "#fff";
+function look() { document.querySelector('meta[name="theme-color"]').content = daylight() ? barColor : "#0C0807"; }
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function paint(c) {
+  const hex = v => /^#[0-9a-f]{6}$/i.test(v), sp = SPARE[[...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % SPARE.length];
+  const tone = hex(c.tone) ? c.tone : sp[0], wash = rgb(hex(c.wash) ? c.wash : hex(c.tone) ? c.tone : sp[1]);
+  const mix = k => wash.map(v => Math.round(255 - (255 - v) * k)).join(","), set = (k, v) => document.documentElement.style.setProperty(k, v);
+  set("--tone", tone);
+  set("--t-fade", mix(.26));
+  for (const [k, v] of [["bg", .26], ["sheet", .1], ["btn", .5], ["rule", .42], ["mute", .75], ["halo", .72]]) set("--t-" + k, `rgb(${mix(v)})`);
+  barColor = `rgb(${mix(.26)})`;
+  look();
+}
+
+function render(c) {
+  paint(c);
+  cur = c; shot = 0;
+  const card = $("card"), s = c.shots[0];
+  card.className = c.type + (c.low ? " low" : "") + (c.hero === "quiet" ? " hq" : "");
+  // 标题按屏宽缩放：size 是 390px 宽时的字号
+  const fs = `font-size:min(${+c.size}px,${(c.size / 3.9).toFixed(2)}cqw,${c.type === "scene" ? 15 : 9}cqh)`;
+  const many = c.shots.length > 1;
+  const segs = many ? `<div class="segs">${c.shots.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : "";
+  const tapBtn = many ? `<button class="tap" type="button" aria-label="${T("看下一张照片")}"></button>` : "";
+  if (c.type === "scene") {
+    let n = 0;
+    const small = c.hero === "sign"; // 有路牌的卡，署名放到下面
+    const title = [...c.title].map(ch => ch === "\n" ? "\n" : `<span class="ch" style="animation-delay:${(.45 + n++ * .08).toFixed(2)}s">${esc(ch)}</span>`).join("");
+    card.innerHTML =
+      `<div class="photo${c.h ? " soft" : ""}" style="height:${(+c.h || .93) * 100}%"><div class="push">${c.shots.map((p, i) => `<img src="${esc(p.src)}" alt="${esc(p.alt || "")}"${i ? ` aria-hidden="true"` : ""} class="${i ? "" : "on"}" style="object-position:${esc(p.fit || "50% 0")}${p.h ? `;height:${+p.h}%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)` : ""}">`).join("")}</div></div>
+       <div class="shade"></div>
+       ${tapBtn}
+       <div class="top">${segs}<b class="cap">${esc(s.cap)}</b><span class="when">${esc(s.when)}</span></div>
+       ${small ? "" : `<p class="credit">${esc(c.credit)}</p>`}
+       ${{
+         num: `<h1 class="num1 up" style="${fs}">${esc(c.title)}</h1>`,
+         word: `<h1 class="f-${c.face === "sans" ? "sans" : "serif"}" lang="${esc(c.lang)}" aria-label="${esc(c.title)}" style="${fs}">${title}</h1>`,
+         sign: `<h1 class="sign" lang="${esc(c.lang)}">${esc(c.title)}</h1>`,
+         quiet: `<h1 class="quiet up" style="${esc(c.at)};animation-delay:1.1s">${esc(c.title)}</h1>`
+       }[c.hero] || `<h1 aria-label="${esc(c.title.replace("\n", ""))}" style="${fs}">${title}</h1>`}
+       ${c.gloss ? `<p class="gloss up" style="animation-delay:.9s">${esc(c.gloss)}</p>` : ""}
+       <p class="line up" style="animation-delay:1.05s">${esc(c.line || "")}</p>
+       ${c.split ? `<div class="split up" style="animation-delay:1.2s"><div>${c.split.map(([, v]) => `<i style="flex:${+v} 0 0"></i>`).join("")}</div><p>${c.split.map(([t, v]) => `<span>${esc(t)} <b>${+v}%</b></span>`).join("")}</p></div>` : ""}
+       ${small ? `<p class="credit foot">${esc(c.credit)}</p>` : ""}`;
+    fit();
+    if (c.hero === "num") countUp(card.querySelector(".num1"), +c.from, +c.to);
+  } else {
+    setTimeout(fit);
+    card.innerHTML =
+      `${segs}<p class="over up">${esc(c.over)}</p><h1 class="up" style="${fs}">${esc(c.title)}</h1>
+       <div class="fig"><div class="drop">${c.shots.map((p, i) => `<img class="${p.fill ? "fill" : p.plate ? "" : "sway"}${p.round ? " round" : ""}${i ? "" : " on"}"${p.fill ? ` style="object-position:${esc(p.fill)}"` : ""} src="${esc(p.src)}" alt="${esc(p.alt || "")}"${i ? ` aria-hidden="true"` : ""}>`).join("")}${tapBtn}</div><p class="side up" style="animation-delay:.8s">${esc(c.side || "")}</p></div>
+       <p class="note">${esc(c.credit)}</p>
+       ${c.line ? `<p class="line up" style="animation-delay:.95s">${esc(c.line)}</p>` : ""}
+       ${(c.bars || []).map(([t, v, w], i) => `<div class="bar up${i ? "" : " big"}" style="animation-delay:${1 + i * .5}s"><p><span>${esc(t)}</span><b>${esc(v)}</b></p><i class="grow" style="width:${+w}%"></i></div>`).join("")}`;
+  }
+  if (many) card.querySelector(".tap").onclick = nextShot;
+  autoplay();
+  drawDeep(c);
+  stage.scrollTo({ top: 0, behavior: "instant" });
+  onScroll();
+  at[c.id] = Date.now();
+  store.set(K_SEEN, at);
+  syncSeen();
+}
+
+// 标题比屏幕宽就缩到刚好放下（字体没加载出来时也不会出界）
+function fit() {
+  const h = $("card").querySelector(EN ? "h1:not(.sign):not(.quiet)" : ".num1,.f-serif,.f-sans");
+  if (!h) return;
+  h.style.width = "max-content";
+  const w = h.offsetWidth, max = $("card").clientWidth - 40;
+  h.style.width = "";
+  if (w > max) h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) * max / w + "px";
+}
+if (document.fonts) { document.fonts.ready.then(fit); document.fonts.addEventListener("loadingdone", fit); }
+
+// 数字从 from 滚到 to；系统开了“减弱动态效果”就直接显示结果
+function countUp(el, from, to) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const t0 = performance.now() + 500, dur = 1500;
+  (function step(t) {
+    if (!el.isConnected) return;
+    const k = Math.min(1, Math.max(0, (t - t0) / dur)), e = 1 - (1 - k) ** 3;
+    el.textContent = Math.round(from + (to - from) * e).toLocaleString("en-US");
+    if (k < 1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+function showShot(i) {
+  shot = i;
+  const s = cur.shots[i], card = $("card"), q = x => card.querySelector(x), credit = s.by || cur.credit;
+  card.querySelectorAll(".photo img,.fig img").forEach((im, k) => { im.classList.toggle("on", k === i); im.toggleAttribute("aria-hidden", k !== i); });
+  card.querySelectorAll(".segs i").forEach((b, k) => b.classList.toggle("on", k <= i));
+  if (cur.type === "object") { q(".note").textContent = credit; return; }
+  q(".cap").textContent = s.cap;
+  q(".when").textContent = s.when;
+  q(".credit").textContent = credit;
+  // 照片里已经有真牌子，就把画出来的那块收起来
+  if (cur.hero === "sign") q(".sign").style.visibility = i ? "hidden" : "";
+  if (cur.hero === "quiet") { q(".quiet").textContent = s.title || cur.title; q(".quiet").classList.toggle("onbg", !!s.h); }
+}
+// 几张封面自动放一遍，回到第一张就停；点过照片、开始往上滑，也停
+let timer;
+function autoplay() {
+  clearInterval(timer);
+  if (!OPT.play || cur.shots.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  timer = setInterval(() => {
+    if (document.hidden) return;
+    const i = (shot + 1) % cur.shots.length;
+    showShot(i);
+    if (!i) clearInterval(timer);
+  }, 4200);
+}
+function nextShot() { clearInterval(timer); showShot((shot + 1) % cur.shots.length); }
+
+let toastT;
+function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 2600); }
+
+function roll() {
+  const seen = seenList(), wasAll = seen.length === all.length;
+  const c = pick();
+  const b = $("next"); b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
+  location.hash = c.id; // hashchange 负责画，浏览器的“返回”就能回到上一条
+  if (!wasAll && seen.length + 1 === all.length && !seen.includes(c.id)) toast(EN ? `You've seen all ${all.length}. From here they repeat` : T(`${all.length} 条都看过了，后面会重复`));
+}
+
+// 正文跟着封面一起画好，往上滑就在那里
+function drawDeep(c) {
+  const box = $("deep");
+  // 没有长文的卡片，用短字段拼出同样的结构
+  const blocks = c.long || [
+    { t: "p", x: c.what },
+    ...(c.quote ? [{ t: "q", ...c.quote }] : []),
+    ...(c.nums ? [{ t: "h", x: c.numsHead }, { t: "nums", x: c.nums }] : []),
+    ...c.sides.flatMap(([h, t]) => [{ t: "h", x: h }, { t: "p", x: t }])
+  ];
+  const draw = {
+    h: b => `<h3>${esc(b.x)}</h3>`,
+    p: b => `<p>${esc(b.x)}</p>`,
+    q: b => `<figure class="q"><blockquote lang="${esc(b.lang)}"${b.lang === "ar" ? ` dir="rtl"` : ""}>${esc(b.text)}</blockquote><figcaption>${b.zh ? esc(b.zh) + " " : ""}<span>${esc(b.by)}</span></figcaption></figure>`,
+    w: b => `<div class="word"><p lang="${esc(b.lang)}">${esc(b.w)}</p><small>${esc(b.say)}</small><p>${esc(b.x)}</p></div>`,
+    img: b => `<figure class="pic"><img src="${esc(b.src)}" alt="${esc(b.alt || "")}" loading="lazy"><figcaption>${esc(b.cap)}</figcaption></figure>`,
+    time: b => `<ol class="time">${b.x.map(([w, t]) => `<li><b>${esc(w).replace(/年 (?=\d)/, "年<br>")}</b><span>${esc(t)}</span></li>`).join("")}</ol>`,
+    nums: b => `<div class="nums">${b.x.map(([n, t]) => `<p class="num"><b>${esc(n)}</b><span>${esc(t)}</span></p>`).join("")}</div>`,
+    sides: b => `<dl>${b.x.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>`
+  };
+  const words = JSON.stringify(blocks.map(b => b.x)).replace(/[^\u4e00-\u9fff]/g, "").length;
+  const count = EN && JSON.stringify(blocks.map(b => b.x || b.cap || "")).split(/\s+/).length;
+  box.innerHTML =
+    `<header><h2 id="dh">${esc(c.head)}</h2><button id="shut" type="button" aria-label="${T("收起")}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M4 11l6 6 6-6"/></svg></button><i id="prog"></i></header>
+     <p class="mins">${esc(c.field)}${EN ? `, about ${Math.max(1, Math.round(count / 220))} min read` : T(`，约 ${Math.max(1, Math.round(words / 300))} 分钟读完`)}</p>
+     <div class="body">${blocks.map(b => draw[b.t](b)).join("")}</div>
+     <button id="more" type="button">${T("读完了，换一条")}</button>
+     <details><summary>${T("资料来源")}</summary><p>${T("正文是根据这些报道写成中文的，不用点开也能看全。")}</p>${c.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</details>`;
+  $("shut").onclick = toCover;
+  $("more").onclick = roll;
+  $("deep").querySelector("details").ontoggle = onScroll;
+}
+
+const stage = $("stage");
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+function toDeep() { stage.scrollTo({ top: stage.clientHeight, behavior: calm() }); $("deep").focus({ preventScroll: true }); }
+function toCover() { stage.scrollTo({ top: 0, behavior: calm() }); $("dig").focus({ preventScroll: true }); }
+function onScroll() {
+  const h = stage.clientHeight, y = stage.scrollTop;
+  stage.classList.toggle("lift", y > 2); // 停在封面时，正文的影子不露出来
+  if (y > 30) clearInterval(timer);
+  // 滑到顶时圆角收成直角，四角不露出下面的封面
+  $("deep").style.setProperty("--r", 24 * (1 - Math.min(1, y / h)) + "px");
+  $("prog").style.transform = `scaleX(${Math.max(0, (y - h) / Math.max(1, stage.scrollHeight - 2 * h))})`;
+}
+
+// ---- 看过的：按天排，可以搜。划过去的也算 ----
+const textOf = c => [c.name, c.title, c.gloss, c.line, c.head, c.field, c.region, c.over, c.side, c.what, ...c.shots.flatMap(p => [p.cap, p.when])].filter(Boolean).join("　") + "　" +
+  (c.long || []).map(b => [b.x, b.w, b.say, b.text, b.zh, b.by, b.cap].flat(2).filter(v => typeof v === "string").join("　")).join("　");
+const dayOf = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
+function dayName(day) {
+  const n = Math.round((dayOf(Date.now()) - day) / 864e5), d = new Date(day);
+  if (EN) return n <= 0 ? "Today" : n === 1 ? "Yesterday" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+  return n <= 0 ? T("今天") : n === 1 ? T("昨天") : `${d.getFullYear() === new Date().getFullYear() ? "" : d.getFullYear() + " 年 "}${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+}
+function drawPast() {
+  const words = T($("find").value.trim()).toLowerCase().split(/\s+/).filter(Boolean);
+  let last = null, html = "", n = 0;
+  for (const id of seenList().reverse()) {
+    const c = byId[id], all = textOf(c), low = all.toLowerCase();
+    if (!words.every(w => low.includes(w))) continue;
+    n++;
+    const day = dayOf(at[id]);
+    if (day !== last) { html += `<h3>${dayName(day)}</h3>`; last = day; }
+    let sub = esc(c.line || c.over || c.head);
+    const name = c.name || c.title.replace(/\n/g, " ");
+    if (words.length && !(name + c.line).toLowerCase().includes(words[0])) { // 字在正文里：把那一句露出来
+      const i = low.indexOf(words[0]), a = Math.max(0, i - 14), e = i + words[0].length;
+      sub = (a ? "…" : "") + esc(all.slice(a, i)) + `<mark>${esc(all.slice(i, e))}</mark>` + esc(all.slice(e, e + 40)) + "…";
+    }
+    html += `<a href="#${id}"><img src="${esc(c.shots[0].src)}" alt="" loading="lazy"><div><b>${esc(name)}</b><span>${sub}</span></div></a>`;
+  }
+  $("list").innerHTML = html;
+  $("none").textContent = n ? "" : words.length ? T("看过的里面没找到，换个词试试。") : T("还没有看过的。");
+}
+// ---- 设置：存在这台设备上，手机和电脑可以各设各的 ----
+const root = document.documentElement;
+const FIXED = []; // 页面上写死的中文，切换简繁时用
+{
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => /[\u4e00-\u9fff]/.test(n.data) && !n.parentElement.closest("script,style,#card,#deep,#list,#none,#toast,[name=lang]+span") ? 1 : 2);
+  while (w.nextNode()) { const n = w.currentNode, v = n.data; FIXED.push(() => { n.data = T(v); }); }
+  document.querySelectorAll("[aria-label],[placeholder]").forEach(e => ["aria-label", "placeholder"].forEach(k => { const v = e.getAttribute(k); if (v) FIXED.push(() => e.setAttribute(k, T(v))); }));
+}
+function sizes() {
+  const z = [.9, 1, 1.15, 1.3].includes(OPT.size) ? OPT.size : 1;
+  root.style.setProperty("--z", z);
+  root.style.setProperty("--zc", 1 + (z - 1) * .55); // 封面地方小，字少放大一点
+}
+let loading;
+function getConv() { // 转换表约 1 MB，选了繁体才下载
+  return loading ||= new Promise((ok, no) => {
+    const e = document.createElement("script");
+    e.src = "lib/cn2t.js";
+    e.onload = () => ok(OpenCC.Converter({ from: "cn", to: "tw" }));
+    e.onerror = () => { loading = null; no(); };
+    document.head.append(e);
+  });
+}
+let loadingEn;
+function getEn() {
+  return loadingEn ||= new Promise((ok, no) => {
+    const e = document.createElement("script");
+    e.src = "cards.en.js";
+    e.onload = () => ok(CARDS_EN);
+    e.onerror = () => { loadingEn = null; no(); };
+    document.head.append(e);
+  });
+}
+async function language() {
+  const want = OPT.lang;
+  let f = null, en = null;
+  try {
+    if (want === "t") f = await getConv();
+    if (want === "e") en = await getEn();
+  } catch (e) {
+    if (OPT.lang !== want) return;
+    OPT.lang = EN ? "e" : conv ? "t" : "s"; saveOpt();
+    toast(want === "e" ? "English didn't load. Check your connection and try again" : "繁體沒有載入成功，請檢查網路後再試");
+    return;
+  }
+  if (OPT.lang !== want) return; // 等的时候又换了别的
+  if (f === conv && en === EN) return;
+  conv = f; EN = en;
+  root.lang = en ? "en" : f ? "zh-Hant" : "zh-CN";
+  FIXED.forEach(g => g());
+  build(more);
+  if (cur) { const i = shot, y = stage.scrollTop; render(byId[cur.id] || pick()); if (i && cur.shots[i]) showShot(i); stage.scrollTo({ top: y, behavior: "instant" }); }
+  if (!$("past").hidden) drawPast();
+}
+const saveOpt = () => { store.set("huanyitiao-options-v1", OPT); document.querySelectorAll("#opts input").forEach(e => { e.checked = String(OPT[e.name]) === e.value; }); };
+$("opts").firstElementChild.onchange = e => {
+  const { name, value } = e.target;
+  OPT[name] = name === "size" ? +value : name === "play" ? value === "true" : value;
+  saveOpt();
+  if (name === "mode") look();
+  if (name === "size") { sizes(); fit(); onScroll(); }
+  if (name === "lang") language();
+};
+$("opts").firstElementChild.onsubmit = e => e.preventDefault();
+$("opts").onclick = e => { if (e.target === e.currentTarget) quitPast(); };
+matchMedia("(prefers-color-scheme:light)").addEventListener("change", look);
+new MutationObserver(look).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+function options(open) {
+  if (open === !$("opts").hidden) return;
+  $("opts").hidden = !open;
+  stage.inert = open;
+  if (open) { clearInterval(timer); saveOpt(); $("oh").focus({ preventScroll: true }); }
+  else $("gear").focus({ preventScroll: true });
+}
+
+let fromPage = false;
+function past(open) {
+  if (open === !$("past").hidden) return;
+  $("past").hidden = !open;
+  stage.inert = open;
+  if (open) { clearInterval(timer); $("find").value = ""; drawPast(); $("past").scrollTop = 0; $("ph").focus({ preventScroll: true }); }
+  else $("log").focus({ preventScroll: true });
+}
+const quitPast = () => { if (fromPage) history.back(); else location.hash = cur ? cur.id : ""; };
+
+function route() {
+  const list = location.hash === "#seen-list", set = location.hash === "#options"; // 走地址栏，手机的“返回”就能关掉
+  if ((list || set) && !cur) render(pick());
+  past(list);
+  options(set);
+  stage.inert = list || set;
+  if (list || set) return;
+  fromPage = false;
+  const c = byId[location.hash.slice(1)];
+  if (c && (!cur || c.id !== cur.id)) render(c); else if (!cur) render(pick());
+}
+
+$("log").onclick = () => { fromPage = true; location.hash = "seen-list"; };
+$("gear").onclick = () => { fromPage = true; location.hash = "options"; };
+$("done").onclick = quitPast;
+$("quit").onclick = quitPast;
+$("find").oninput = drawPast;
+$("list").onclick = e => { const a = e.target.closest("a"); if (a && cur && a.hash === "#" + cur.id) past(false); };
+$("next").onclick = roll;
+$("dig").onclick = toDeep;
+stage.addEventListener("scroll", onScroll, { passive: true });
+// 鼠标滚轮：在封面上往下滚一格就进正文
+let lock = 0;
+stage.addEventListener("wheel", e => {
+  if (stage.scrollTop > 4 || e.deltaY < 4) { if (Date.now() < lock) e.preventDefault(); return; }
+  e.preventDefault();
+  if (Date.now() > lock) { lock = Date.now() + 700; toDeep(); }
+}, { passive: false });
+// 封面上的手势：左右拖换照片，照片跟着手指走，到头了会弹回来；手指往上滑交给页面自己滚
+// 电脑上用鼠标按住拖，左右、往上都一样
+const pics = () => $("card").querySelectorAll(".photo img,.fig .drop img");
+let drag = null, dragged = false, unlock = 0;
+$("cover").addEventListener("pointerdown", e => {
+  dragged = false;
+  drag = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: e.timeStamp, mouse: e.pointerType === "mouse", axis: "" } : null;
+});
+$("cover").addEventListener("dragstart", e => e.preventDefault());
+$("cover").addEventListener("contextmenu", e => { if (e.target.closest("#card")) e.preventDefault(); }); // 长按不弹“存图片”菜单
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = drag.y - e.clientY;
+  if (!drag.axis) {
+    if (Math.hypot(dx, dy) < 8) return;
+    drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (drag.axis === "x" && cur.shots.length < 2 || drag.axis === "y" && !drag.mouse) { drag = null; return; }
+    dragged = true;
+    clearInterval(timer);
+  }
+  if (drag.axis === "y") {
+    clearTimeout(unlock);
+    stage.style.scrollSnapType = "none";
+    stage.scrollTop = Math.max(0, dy);
+    return;
+  }
+  const im = pics(), w = im[0].parentElement.clientWidth, to = shot + (dx < 0 ? 1 : -1), has = !!im[to];
+  $("card").classList.add("swipe");
+  const mv = has ? dx : dx * .25;
+  im.forEach((p, i) => {
+    p.style.opacity = i === shot || i === to ? 1 : 0;
+    p.style.translate = (i === shot ? mv : i === to ? mv + (dx < 0 ? w : -w) : 0) + "px";
+  });
+  drag.w = w; drag.dx = dx; drag.to = has ? to : shot;
+});
+function drop(e) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!dragged) return;
+  if (d.axis === "y") {
+    if (d.y - e.clientY > 60) toDeep(); else toCover();
+    unlock = setTimeout(() => { stage.style.scrollSnapType = ""; }, 700);
+    return;
+  }
+  const go = Math.abs(d.dx) > d.w * .22 || Math.abs(d.dx) / Math.max(1, e.timeStamp - d.t) > .35;
+  const im = pics(), end = go && e.type !== "pointercancel" ? d.to : shot, from = shot, side = d.dx < 0 ? 1 : -1;
+  $("card").classList.remove("swipe");
+  void im[0].offsetWidth;
+  im.forEach((p, i) => { p.style.translate = (i === end ? 0 : i === from ? -side * d.w : i === d.to ? side * d.w : 0) + "px"; });
+  if (end !== from) showShot(end);
+  const c = cur;
+  setTimeout(() => { if (cur === c && !drag) im.forEach(p => { p.style.transition = "none"; p.style.translate = p.style.opacity = ""; void p.offsetWidth; p.style.transition = ""; }); }, 320);
+}
+addEventListener("pointerup", drop);
+addEventListener("pointercancel", drop);
+$("cover").addEventListener("click", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+addEventListener("keydown", e => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (step && $("past").hidden && $("opts").hidden && stage.scrollTop < 5 && cur.shots[shot + step]) { clearInterval(timer); showShot(shot + step); }
+});
+addEventListener("keydown", e => { if (e.key === "Escape") $("past").hidden && $("opts").hidden ? toCover() : quitPast(); });
+addEventListener("resize", onScroll);
+// 先把接下来最可能看到的图片悄悄取回来，换的时候不等。只取一部分，省流量
+function fetchAhead() {
+  const seen = seenList();
+  [...all].sort((a, b) => weight(b, seen) - weight(a, seen)).slice(0, 8).forEach(c => { new Image().src = c.shots[0].src; });
+}
+
+// ---- 独立版才有的部分：新内容、离线、装到手机 ----
+// 记录只留在这台设备上，不往外传
+let mine = null;
+const syncSeen = () => {};
+
+// 新内容放在 feed.json 里：打开时取一次，隔半小时再回来看时再取一次。取不到就用手头已有的
+let asked = 0;
+async function refresh() {
+  if (Date.now() - asked < 18e5) return;
+  asked = Date.now();
+  try {
+    const r = await fetch("feed.json");
+    if (!r.ok) throw 0;
+    const extra = await r.json();
+    if (!Array.isArray(extra)) throw 0;
+    build(extra);
+    store.set(K_CARDS, extra.slice(-80));
+    route();
+  } catch (e) { asked = 0; }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+
+// 安卓的返回键：在正文里按一下回到封面，不会直接退出
+let watch = null;
+if (window.CloseWatcher) stage.addEventListener("scroll", () => {
+  const deep = stage.scrollTop > stage.clientHeight * .5;
+  if (deep && !watch) { watch = new CloseWatcher(); watch.onclose = () => { watch = null; toCover(); }; }
+  if (!deep && watch) { watch.onclose = null; watch.destroy(); watch = null; }
+}, { passive: true });
+
+// 装到手机：浏览器说可以装了，设置最上面就出现按钮，齿轮上点一个小点
+const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let ask = null;
+const ua = navigator.userAgent, chat = /MicroMessenger|QQ\//.test(ua), ios = /iPhone|iPad/.test(ua);
+Object.assign(UI, {
+  "手机软件": "App", "装到桌面": "Install",
+  "聊天软件里装不了。点右上角的“…”，选“在浏览器打开”，再来装。": "Chat apps can't install this. Tap … at the top right, open it in your browser, then install.",
+  "点浏览器的分享按钮，选“添加到主屏幕”。": "Tap the browser's Share button, then Add to Home Screen.",
+  "装好了，在手机桌面上": "Installed. Look for it on your home screen"
+});
+function offer() {
+  const tip = chat ? "聊天软件里装不了。点右上角的“…”，选“在浏览器打开”，再来装。" : ios ? "点浏览器的分享按钮，选“添加到主屏幕”。" : "";
+  $("app").hidden = app || !(ask || tip);
+  $("install").hidden = !ask;
+  $("tip").hidden = !!ask || !tip;
+  $("tip").textContent = T(tip);
+  $("gear").classList.toggle("dot", !$("app").hidden);
+}
+FIXED.push(offer);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; offer(); });
+addEventListener("appinstalled", () => { ask = null; offer(); toast(T("装好了，在手机桌面上")); });
+$("install").onclick = async () => {
+  if (!ask) return;
+  const e = ask; ask = null;
+  await e.prompt();
+  offer();
+};
+offer();
+
+// 离线：看过的自动留在手机里；装成软件、又连着 Wi-Fi 时，把所有照片都备好
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+  // 第一次打开时，头几张照片赶在离线功能之前就取了，补存一份
+  if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => {
+    const first = seenList().slice(-8).flatMap(id => byId[id].shots.map(p => p.src));
+    new Set(first).forEach(u => fetch(u).catch(() => {}));
+  }, { once: true });
+  const keep = async () => {
+    const net = navigator.connection || {};
+    if (!app || net.saveData || net.type === "cellular") return;
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
+    const pics = new Set(all.flatMap(c => [...c.shots.map(p => p.src), ...(c.long || []).filter(b => b.t === "img").map(b => b.src)]));
+    for (const u of pics) await fetch(u).then(r => r.blob()).catch(() => {});
+  };
+  addEventListener("load", () => setTimeout(keep, 4000));
+}
+refresh();
+
+addEventListener("hashchange", route);
+sizes();
+route();
+language();
+// 先把其余图片悄悄取回来，换的时候不等
+addEventListener("load", () => setTimeout(() => fetchAhead(), 800));
+}
+
+</script>
+</body>
+</html>
