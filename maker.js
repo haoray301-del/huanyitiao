@@ -182,7 +182,8 @@ ${c.wish ? `\n这次读者想看：${c.wish}\n` : ""}
 3. 一定要用事发当地的语言去搜，读当地媒体和原始出处（官方数据、论文、机构公告），不要只看英文转述。
 4. 至少三家互相独立的来源。每件事的日期要在原文里看到，不能拿报道的发布日期当事情发生的日期。每个数字都要知道是谁说的、哪一年的、量的是什么（“产量少了”和“东西少了”不是一回事）。
 5. 有争议就把各方的说法都找到。
-6. 要能在维基共享资源（Wikimedia Commons）找到相关照片，太冷门没有照片的不选。
+6. 要能在维基共享资源（Wikimedia Commons）找到好几张相关照片，太冷门没有照片的不选。
+7. 要有具体的人：谁在过这种日子，谁会因此得到或失去什么。只有官方开幕、签约、移交，没有人的故事，不选。
 
 最后只输出一个 JSON，不要别的话：
 {"topic":"一句话说清这件事","field":"领域，2到6个字","region":"大洲或地区","event":"最近进展的日期 YYYY-MM-DD","lang":"当地语言代码，如 ko",
@@ -232,6 +233,9 @@ const RULES = `写法：
 - 有争议的，几方说法都写，不替读者下结论。没有定论的地方直接说还不知道。
 - 不写普通人的真名，用身份代替。官员、学者、机构可以写。
 - 外币和单位顺手换算一下，让人有感觉。
+- 不要写成新闻通稿。少写机构全称、工程数字、谁向谁移交；多写住在那里、做这件事的人会怎么样。
+- 当事方没确认、只有一家转述的说法，要写明是谁说的，而且不能放上封面。
+- 时间线和数字栏里，同一件事只出现一次；山有多高这种不会变的数字，不写年份。
 - 精炼。每段只讲一件事，删掉以后不影响理解的句子就删掉，同一个意思不说两遍。
 - 日期以原文写明的为准。原文只说“上周五”或者几处对不上的，只写到月份。
 - 机构“愿意研究”“正在考虑”，就这么写，不能写成已经决定或者已经出钱。
@@ -264,7 +268,7 @@ ${RULES}
  {"t":"sides","x":[["谁或哪一点","说了什么"]]},
  {"t":"img","n":照片编号,"cap":"说明"}],
 "links":[["媒体，内容，什么语","网址"]]}
-正文总共 750 到 1000 个汉字，5 到 7 个小标题，至少一个 w、一个 q、一个 nums 或 time、一个 img。shots 选 1 到 3 张，竖图或主体在中间的优先，第一张最有冲击力。links 只能用材料里的网址，4 到 8 个。`;
+正文总共 750 到 1000 个汉字，5 到 7 个小标题，至少一个 w、一个 q、一个 nums 或 time。img 只能用封面没用过的照片，没有合适的就不放。shots 选 1 到 3 张，竖图或主体在中间的优先，第一张最有冲击力。links 只能用材料里的网址，4 到 8 个。`;
 
 const ipaOk = v => typeof v === "string" && /^[/[][^\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af<>]{1,60}[/\]]$/.test(v.trim()); // 像音标才收
 const REG = /^(h|p|w|q|nums|time|sides|img)$/, cjk = s => (String(s).match(/[\u4e00-\u9fff]/g) || []).length;
@@ -298,7 +302,7 @@ function shape(o, n, ph, ctx, urls, round = 0) {
     if (b.t === "img") { const p = pic(b, k); return p && { t: "img", src: p.src, page: p.page, alt: s(b.cap, k, 80), cap: `${s(b.cap, k, 80)}${/[。！？]$/.test(b.cap) ? "" : "。"}${whenOf(p, c.event)}。摄影 ${p.by} · ${p.lic}` }; }
     if (!Array.isArray(b.x) || !b.x.length || !b.x.every(r => Array.isArray(r) && r.length === 2)) { bad.push(k + " 的 x 要是 [[左, 右], …]"); return null; }
     return { t: b.t, x: b.x.slice(0, 8).map(r => [s(r[0], k, 40), s(r[1], k, 160)]) };
-  }).filter(Boolean);
+  }).filter(b => b && !(b.t === "img" && c.shots.some(p => p.src === b.src)));
   const len = cjk(JSON.stringify(c.long.map(b => b.x || b.zh || "")));
   if (len < (easy ? 500 : 650)) bad.push(`正文只有 ${len} 个汉字，太短`); if (len > (easy ? 2400 : 1700)) bad.push(`正文有 ${len} 个汉字，太长`);
   for (const [t, w] of [["h", "小标题"], ["q", "原话"], ["w", "当地词"]]) if (!c.long.some(b => b.t === t) && !(easy && t !== "h")) bad.push("正文缺" + w);
@@ -318,7 +322,7 @@ const checkPrompt = c => `你是事实核对员，专门挑错。下面这篇稿
 稿子：
 ${JSON.stringify({ title: c.title, gloss: c.gloss, line: c.line, long: c.long.filter(b => b.t !== "img"), links: c.links })}
 
-重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对；当地词的音标和意思对不对，音标拿不准就把它写进 fixes 删掉。
+重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对；有没有把当事方没确认、只有一家转述的说法当成事实写（尤其是 title 和 line），有就改成“据谁说”，在 title 和 line 里的就换成确认过的事实；当地词的音标和意思对不对，音标拿不准就把它写进 fixes 删掉。
 只输出一个 JSON：
 {"ok":true 或 false。日期、数字、说法写错了，都写进 fixes，这里仍然填 true。只有这件事的核心是假的、怎么改都救不回来，才填 false,
 "why":"false 时说明原因",
@@ -350,7 +354,8 @@ export function mend(card, fixes) {
     const { links, ...rest } = card, next = walk(rest, t => t.replace(like, () => (hit++, x.new)));
     if (hit && next.title && next.line) { card = { ...next, links }; done.push(x); } else left.push(x);
   }
-  card.long = card.long.filter(b => typeof b.x !== "string" || b.x.trim());
+  card.long = card.long.map(b => ["nums", "time", "sides"].includes(b.t) ? { ...b, x: b.x.filter(([a, t]) => a.trim() && t.trim()) } : b) // 删空了的行和段落一起去掉
+    .filter(b => Array.isArray(b.x) ? b.x.length : typeof b.x !== "string" || b.x.trim());
   return { card, done, left };
 }
 
@@ -425,7 +430,7 @@ export async function make(me, { seen = [], wish = "", english = true, today = n
 // 按一句话的要求改稿
 export async function revise(me, card, want, opt = {}) {
   const old = JSON.stringify({ name: card.name, title: card.title, gloss: card.gloss, line: card.line, head: card.head, long: card.long });
-  const { o } = await askJson(me, TASTE + "\n" + RULES, `这篇稿子要改。读者的要求：${String(want).slice(0, 500)}\n\n稿子：${old}\n\n只改要求涉及的地方，不要加材料里没有的新事实。只输出 JSON：{"fixes":[{"old":"原来的一小段，一字不差","new":"改成什么","why":""}]}`, opt, o => { if (!Array.isArray(o.fixes) || !o.fixes.length) throw new Error("fixes 是空的"); return o; });
+  const { o } = await askJson(me, TASTE + "\n" + RULES, `这篇稿子要改。读者的要求：${String(want).slice(0, 500)}\n\n稿子：${old}\n\n只改要求涉及的地方，不要加材料里没有的新事实。要删掉时间线或数字栏的一行，就把那一行的两格都改成空。只输出 JSON：{"fixes":[{"old":"原来的一小段，一字不差","new":"改成什么","why":""}]}`, opt, o => { if (!Array.isArray(o.fixes) || !o.fixes.length) throw new Error("fixes 是空的"); return o; });
   const m = mend(card, o.fixes);
   if (m.card.en) { try { m.card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(m.card), opt, enShape(m.card))).o; } catch (e) { delete m.card.en; } }
   return m;
