@@ -1,5 +1,5 @@
 // 离线用。页面和文字：先上网拿最新的，三秒没回音就用手机里存的。照片和字体：存过就直接用
-const SHELL = "shell-v1", PICS = "pics-v1", FONTS = "fonts-v1", MAX = 400;
+const SHELL = "shell-v1", PICS = "pics-v2", FONTS = "fonts-v1", MAX = 400;
 const FILES = ["./", "cards.js", "cards.en.js", "feed.json", "manifest.webmanifest", "icons/192.png"];
 self.addEventListener("install", e => {
   self.skipWaiting();

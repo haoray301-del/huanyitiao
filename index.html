@@ -39,6 +39,8 @@ function daylight() {
 }
 daylight();
 </script>
+<style>img[data-lost]{display:none}.lost{margin:0!important;padding:56px 22px;background:var(--btn);color:var(--dim);font-size:15px;text-align:center}
+.arr,.d{display:none}</style>
 </head>
 <body>
 <style>
@@ -141,7 +143,7 @@ daylight();
 #toast.on{opacity:1}
 </style>
 <div class="acts">
-<button id="dig" type="button"><span>我想深挖<small>往上滑，看整件事的细节</small></span><svg aria-hidden="true" width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l7-7 7 7M4 21l7-7 7 7"/></svg></button>
+<button id="dig" type="button"><span>我想深挖<small class="m">往上滑，看整件事的细节</small><small class="d">往下滚，看整件事的细节</small></span><svg aria-hidden="true" width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l7-7 7 7M4 21l7-7 7 7"/></svg></button>
 <button id="next" type="button" aria-label="换一条，随机"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 34 34"><rect x="3" y="3" width="28" height="28" rx="7" fill="var(--onhot)"/><g fill="var(--hot)"><circle cx="10.5" cy="10.5" r="2.7"/><circle cx="23.5" cy="10.5" r="2.7"/><circle cx="17" cy="17" r="2.7"/><circle cx="10.5" cy="23.5" r="2.7"/><circle cx="23.5" cy="23.5" r="2.7"/></g></svg><span>换一条</span></button>
 </div>
 <style>
@@ -172,7 +174,7 @@ daylight();
 blockquote{margin:0;font:italic 27px/1.35 Georgia,"Noto Serif SC",serif;color:var(--link)}
 blockquote[lang=ja]{font-style:normal;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif SC",serif}
 blockquote[lang=ar]{font-style:normal;line-height:1.6;font-family:"Noto Naskh Arabic","Geeza Pro",Georgia,serif}
-#app[hidden]{display:none}#app #install{background:var(--hot);color:var(--onhot)}#tip{color:var(--ink)}#gear.dot::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:#FF8A3D}
+#app[hidden]{display:none}#app #install{background:var(--hot);color:var(--onhot)}#tip{color:var(--ink)}#off[hidden],#offgo[hidden]{display:none}#offgo{width:100%;min-height:48px;margin-top:10px;border-radius:16px;background:var(--btn);font-weight:700}#gear.dot::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:#FF8A3D}
 #install{width:100%;min-height:52px;border-radius:16px;background:var(--btn);font-weight:700}
 html:lang(en) .scene h1:not(.sign){padding-bottom:.08em}html:lang(en) .body{line-height:1.7}html:lang(en) .object h1{line-height:1.15}
 .q figcaption{margin-top:8px;font-size:16px;line-height:1.6}.q span{color:var(--dim);font-size:14px}
@@ -246,7 +248,7 @@ details a{display:block;padding:10px 0}
 <section id="opts" role="dialog" aria-modal="true" aria-labelledby="oh" hidden>
 <form>
 <header><h2 id="oh" tabindex="-1">设置</h2><button id="done" type="button">好了</button></header>
-<fieldset id="app" hidden><legend>手机软件</legend><button id="install" type="button">装到桌面</button><p id="tip"></p></fieldset>
+<fieldset id="app" hidden><legend>软件</legend><button id="install" type="button">装到桌面</button><p id="tip"></p></fieldset>
 <fieldset><legend>白天还是夜晚</legend><div>
 <label><input type="radio" name="mode" value="auto"><span>跟随系统</span></label>
 <label><input type="radio" name="mode" value="day"><span>白天</span></label>
@@ -264,10 +266,71 @@ details a{display:block;padding:10px 0}
 <fieldset><legend>封面照片自动换</legend><div>
 <label><input type="radio" name="play" value="true"><span>自动换</span></label>
 <label><input type="radio" name="play" value="false"><span>我自己滑</span></label></div></fieldset>
+<fieldset id="off" hidden><legend>断网也能看</legend><p id="offn"></p><button id="offgo" type="button">现在全部存好</button></fieldset>
 
 </form>
 </section>
 
+<style>
+/* 电脑版：像翻开的杂志。左边整面是照片，一直在；右边先是大标题，往下滚，文章从下面滑上来盖住标题 */
+@media (min-width:900px) and (min-height:540px){
+:root{--w:55vw;--gap:clamp(36px,4.4vw,96px);--k:1.25;--kh:1.5}
+#stage{max-width:none;scrollbar-width:thin;scrollbar-color:var(--mute) transparent}
+#stage::-webkit-scrollbar{display:block;width:10px}#stage::-webkit-scrollbar-thumb{background:var(--mute);border-radius:5px}
+.m{display:none}.d{display:inline}
+#card,.object#card{justify-content:center;padding:84px var(--gap) 128px calc(var(--w) + var(--gap))}
+.object{background:radial-gradient(circle at 27% 48%,var(--halo),transparent 46%) var(--plain)}
+.photo{right:auto;width:var(--w);height:100%!important}
+.photo.soft{-webkit-mask-image:none;mask-image:none}
+.photo img{height:100%!important;-webkit-mask-image:none!important;mask-image:none!important}
+#card .shade{right:auto;width:var(--w);background:linear-gradient(rgba(12,8,7,.72),rgba(12,8,7,.34) 11%,rgba(12,8,7,0) 21%),linear-gradient(to top,rgba(12,8,7,.5),rgba(12,8,7,0) 12%)}
+.tap,.fig .tap{inset:0 auto 0 0;width:var(--w)}.fig .tap{width:auto;right:0}
+.top{top:26px;left:30px;right:auto;width:calc(var(--w) - 60px);font-size:15px}.top b,.top .when{padding:0}
+.object>.segs{position:absolute;top:28px;left:30px;width:calc(var(--w) - 60px);margin:0}
+#card .credit,.object .note{display:block;position:absolute;top:auto;right:auto;left:30px;bottom:24px;max-width:calc(var(--w) - 60px);margin:0;padding:0;background:none;writing-mode:horizontal-tb;font-size:13px;letter-spacing:0;color:rgba(255,255,255,.86);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.object .note{color:var(--dim)!important;text-shadow:none!important}
+.scene h1{text-shadow:none;margin-left:-.03em}.scene .num1{line-height:1}.scene h1+.gloss{margin-top:20px}.scene .num1+.gloss{margin-top:36px}
+.object h1,.object.low h1{line-height:1.2;margin-top:18px}
+.over{padding:0;font-size:calc(16px*var(--zc))!important}
+.line{margin-top:22px!important;max-width:34em;font-size:calc(20px*var(--zc))!important;line-height:1.65}
+.gloss{margin-top:20px;font-size:calc(23px*var(--zc))}.gloss+.line{margin-top:10px!important}
+.scene .quiet{position:relative;inset:auto!important;text-align:left!important;color:var(--ink);text-shadow:none;font-size:clamp(34px,3.6vw,64px);line-height:1.3;letter-spacing:0}
+.scene .sign{position:relative;left:4px;top:0;align-self:flex-start;writing-mode:horizontal-tb;visibility:visible!important;padding:8px 18px 12px;font-size:clamp(52px,6vw,104px);margin-bottom:20px}
+.fig{position:absolute;inset:0 auto 0 0;width:var(--w);margin:0;padding:78px 34px 72px 54px;gap:24px}
+.side{font-size:16px;max-height:100%}
+.split{margin-top:30px;font-size:calc(17px*var(--zc))}.split i{height:20px}.split b{font-size:24px}
+.bar{margin-top:26px;font-size:calc(17px*var(--zc))}.bar i{height:20px}.bar.big b{font-size:48px}.bar b{font-size:26px}
+.arr{position:absolute;top:50%;z-index:1;display:grid;place-items:center;width:52px;height:52px;margin-top:-26px;padding:0;border-radius:50%;background:rgba(12,8,7,.5);color:#fff;opacity:.72;transition:opacity .2s,background-color .2s}
+.arr:hover,.arr:focus-visible{opacity:1;background:rgba(12,8,7,.8)}
+.prev{left:22px}.fwd{left:calc(var(--w) - 74px)}
+.object .arr{background:var(--btn);color:var(--ink)}
+.acts{left:calc(var(--w) + var(--gap));right:var(--gap);bottom:clamp(28px,5vh,56px);gap:16px}
+#dig{flex:0 1 380px;height:68px;border-radius:34px;transition:filter .2s}
+#dig svg{scale:1 -1}
+#next{width:auto;height:68px;padding:0 28px;border-radius:34px;flex-direction:row;gap:12px;transition:filter .2s}#next span{font-size:18px}#next svg{width:28px;height:28px}
+#dig:hover,#next:hover{filter:brightness(1.12)}
+#gear,#log{top:20px;color:var(--ink)!important;filter:none!important}#log{right:calc(var(--gap) - 12px)}#gear{right:calc(var(--gap) + 36px)}
+#gear:hover,#log:hover{background:var(--btn)}
+#toast{left:calc(var(--w)/2 + 50vw);bottom:calc(clamp(28px,5vh,56px) + 84px)}
+#deep{width:calc(100% - var(--w));margin-left:var(--w);padding:0 var(--gap) 64px;border-radius:0}
+.lift #deep{box-shadow:none}
+#deep header{margin:0 calc(-1*var(--gap));padding:26px var(--gap) 18px;border-radius:0}
+#deep h2{font-size:34px}
+#shut svg{scale:1 1}
+.mins,.body,details,#more{max-width:calc(660px/var(--z))}#more{max-width:660px}
+.body{font-size:18px}
+.pic{margin-inline:0!important}.pic img{border-radius:10px}.pic figcaption{padding:10px 0 0;font-size:14px}
+#past>div{max-width:1180px;padding:0 48px 64px}#past header{margin:0 -48px;padding:28px 48px 18px}
+#past h2{font-size:34px}#find{max-width:560px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));column-gap:44px}#list h3{grid-column:1/-1}
+#list a{grid-template-columns:108px minmax(0,1fr);gap:18px;padding:16px 0}#list img{width:108px;height:84px}#list a:hover b{color:var(--hot)}
+#opts{justify-content:flex-start;background:rgba(12,8,7,.28)}
+#opts form{width:400px;max-height:calc(100% - 96px);margin:72px calc(var(--gap) - 12px) 0 auto;padding:20px 24px 26px;border-radius:22px;box-shadow:0 18px 60px rgba(12,8,7,.35)}
+}
+@media (min-width:900px) and (max-width:1249px) and (min-height:540px){#dig .d{display:none}}
+@media (min-width:1250px) and (min-height:640px){:root{--k:1.6}.bar.big b{font-size:60px}}
+@media (min-width:1700px) and (min-height:820px){:root{--k:2.05}.line{font-size:calc(23px*var(--zc))!important}}
+</style>
 <script src="cards.js"></script>
 <script>
 {
@@ -300,7 +363,7 @@ const UI = {
   "往上滑，看整件事的细节": "Swipe up for the full story", "我想深挖": "Dig deeper", "换一条": "Another", "换一条，随机": "Another one, at random", "设置": "Settings", "看过的": "Seen",
   "好了": "Done", "白天还是夜晚": "Day or night", "跟随系统": "Match device", "白天": "Day", "夜晚": "Night", "字号": "Text size", "小": "S", "标准": "M", "大": "L", "特大": "XL",
   "正文会是这么大的字。": "Articles will be this size.", "语言": "Language", "封面照片自动换": "Cover photos", "自动换": "Auto", "我自己滑": "I'll swipe",
-  "关闭": "Close", "搜地名、东西，正文里的字也行": "Search a place, a thing, any word", "在看过的里面搜": "Search what you've seen", "看下一张照片": "Next photo", "收起": "Back to the cover",
+  "关闭": "Close", "搜地名、东西，正文里的字也行": "Search a place, a thing, any word", "在看过的里面搜": "Search what you've seen", "看下一张照片": "Next photo", "看上一张照片": "Previous photo", "往下滚，看整件事的细节": "Scroll down for the full story", "现在没联网，这张照片还没存下来": "You're offline and this photo isn't saved yet", "收起": "Back to the cover",
   "读完了，换一条": "Done reading, another", "资料来源": "Sources", "正文是根据这些报道写成中文的，不用点开也能看全。": "The article was written from these reports. You don't need to open them to get the whole story.",
   "看过的里面没找到，换个词试试。": "Nothing you've seen matches. Try another word.", "还没有看过的。": "Nothing here yet.", "电脑软件": "Desktop app", "装到这台电脑上": "Install on this computer", "打开软件": "Open the app", "没装上，请再点一次": "That didn't work. Please try again"
 };
@@ -356,12 +419,14 @@ let cur = null, shot = 0;
 //   没看过的权重最高；看过的，隔得越久越高
 //   最近几条看过的领域打折，越近折得越狠；和当前同一地区的也打折
 //   一周内新加的，稍微靠前
+let ready = () => true; // 断网时，哪些条的照片都在手机里
 function weight(c, seen) {
   if (cur && c.id === cur.id) return 0;
   const ago = seen.length - seen.lastIndexOf(c.id);
   let w = seen.includes(c.id) ? (ago <= 2 ? 0 : ago * (seen.length < all.length ? .06 : 1)) : 12;
   const f = seen.slice(-6).reverse().findIndex(id => byId[id].field === c.field);
   if (f >= 0) w *= .15 + f * .14;
+  if (!navigator.onLine && !ready(c)) w *= .001;
   if (cur && c.region === cur.region) w *= .35;
   if (c.added && Date.now() - Date.parse(c.added) < 7 * 864e5) w *= 1.8;
   return w;
@@ -395,10 +460,12 @@ function render(c) {
   const card = $("card"), s = c.shots[0];
   card.className = c.type + (c.low ? " low" : "") + (c.hero === "quiet" ? " hq" : "");
   // 标题按屏宽缩放：size 是 390px 宽时的字号
-  const fs = `font-size:min(${+c.size}px,${(c.size / 3.9).toFixed(2)}cqw,${c.type === "scene" ? 15 : 9}cqh)`;
+  const fs = `font-size:min(calc(var(--k,1)*${+c.size}px),${(c.size / 3.9).toFixed(2)}cqw,calc(var(--kh,1)*${c.type === "scene" ? 15 : 9}cqh))`;
   const many = c.shots.length > 1;
   const segs = many ? `<div class="segs">${c.shots.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : "";
+  const arrow = (k, d, t) => `<button class="arr ${k}" type="button" aria-label="${T(t)}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></button>`;
   const tapBtn = many ? `<button class="tap" type="button" aria-label="${T("看下一张照片")}"></button>` : "";
+  const arrows = many ? arrow("prev", "M14 4l-7 7 7 7", "看上一张照片") + arrow("fwd", "M8 4l7 7-7 7", "看下一张照片") : "";
   if (c.type === "scene") {
     let n = 0;
     const small = c.hero === "sign"; // 有路牌的卡，署名放到下面
@@ -430,7 +497,11 @@ function render(c) {
        ${c.line ? `<p class="line up" style="animation-delay:.95s">${esc(c.line)}</p>` : ""}
        ${(c.bars || []).map(([t, v, w], i) => `<div class="bar up${i ? "" : " big"}" style="animation-delay:${1 + i * .5}s"><p><span>${esc(t)}</span><b>${esc(v)}</b></p><i class="grow" style="width:${+w}%"></i></div>`).join("")}`;
   }
-  if (many) card.querySelector(".tap").onclick = nextShot;
+  if (many) {
+    card.insertAdjacentHTML("beforeend", arrows);
+    card.querySelector(".tap").onclick = card.querySelector(".fwd").onclick = nextShot;
+    card.querySelector(".prev").onclick = () => { clearInterval(timer); showShot((shot + c.shots.length - 1) % c.shots.length); };
+  }
   autoplay();
   drawDeep(c);
   stage.scrollTo({ top: 0, behavior: "instant" });
@@ -441,11 +512,13 @@ function render(c) {
 }
 
 // 标题比屏幕宽就缩到刚好放下（字体没加载出来时也不会出界）
+const wide = matchMedia("(min-width:900px) and (min-height:540px)"); // 电脑和横放的平板用两栏的画面
 function fit() {
-  const h = $("card").querySelector(EN ? "h1:not(.sign):not(.quiet)" : ".num1,.f-serif,.f-sans");
+  const card = $("card"), h = card.querySelector(EN || wide.matches ? "h1:not(.sign):not(.quiet)" : ".num1,.f-serif,.f-sans");
   if (!h) return;
+  h.style.fontSize = h.dataset.fs ||= h.style.fontSize; // 先回到原来的大小再量，窗口变大变小都对
   h.style.width = "max-content";
-  const w = h.offsetWidth, max = $("card").clientWidth - 40;
+  const pad = getComputedStyle(card), w = h.offsetWidth, max = card.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
   h.style.width = "";
   if (w > max) h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) * max / w + "px";
 }
@@ -535,6 +608,19 @@ function drawDeep(c) {
 }
 
 const stage = $("stage");
+// 照片没取到：正文里换成一句话，封面里就空着，不露出破图标；连上网自动再取
+stage.addEventListener("error", e => {
+  const im = e.target;
+  if (im.tagName !== "IMG") return;
+  im.dataset.lost = 1;
+  const f = im.closest(".pic");
+  if (f && !f.querySelector(".lost")) im.insertAdjacentHTML("afterend", `<p class="lost">${T("现在没联网，这张照片还没存下来")}</p>`);
+}, true);
+addEventListener("online", () => stage.querySelectorAll("img[data-lost]").forEach(im => {
+  delete im.dataset.lost;
+  im.parentElement.querySelector(".lost")?.remove();
+  im.src = im.getAttribute("src");
+}));
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 function toDeep() { stage.scrollTo({ top: stage.clientHeight, behavior: calm() }); $("deep").focus({ preventScroll: true }); }
 function toCover() { stage.scrollTo({ top: 0, behavior: calm() }); $("dig").focus({ preventScroll: true }); }
@@ -750,7 +836,7 @@ addEventListener("keydown", e => {
   if (step && $("past").hidden && $("opts").hidden && stage.scrollTop < 5 && cur.shots[shot + step]) { clearInterval(timer); showShot(shot + step); }
 });
 addEventListener("keydown", e => { if (e.key === "Escape") $("past").hidden && $("opts").hidden ? toCover() : quitPast(); });
-addEventListener("resize", onScroll);
+addEventListener("resize", () => { fit(); onScroll(); });
 // 先把接下来最可能看到的图片悄悄取回来，换的时候不等。只取一部分，省流量
 function fetchAhead() {
   const seen = seenList();
@@ -775,6 +861,7 @@ async function refresh() {
     build(extra);
     store.set(K_CARDS, extra.slice(-80));
     route();
+    if ("serviceWorker" in navigator) keep();
   } catch (e) { asked = 0; }
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
@@ -792,10 +879,10 @@ const app = matchMedia("(display-mode: standalone)").matches || navigator.standa
 let ask = null;
 const ua = navigator.userAgent, chat = /MicroMessenger|QQ\//.test(ua), ios = /iPhone|iPad/.test(ua);
 Object.assign(UI, {
-  "手机软件": "App", "装到桌面": "Install",
+  "装到桌面": "Install",
   "聊天软件里装不了。点右上角的“…”，选“在浏览器打开”，再来装。": "Chat apps can't install this. Tap … at the top right, open it in your browser, then install.",
   "点浏览器的分享按钮，选“添加到主屏幕”。": "Tap the browser's Share button, then Add to Home Screen.",
-  "装好了，在手机桌面上": "Installed. Look for it on your home screen"
+  "装好了": "Installed", "软件": "App"
 });
 function offer() {
   const tip = chat ? "聊天软件里装不了。点右上角的“…”，选“在浏览器打开”，再来装。" : ios ? "点浏览器的分享按钮，选“添加到主屏幕”。" : "";
@@ -807,7 +894,7 @@ function offer() {
 }
 FIXED.push(offer);
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; offer(); });
-addEventListener("appinstalled", () => { ask = null; offer(); toast(T("装好了，在手机桌面上")); });
+addEventListener("appinstalled", () => { ask = null; offer(); toast(T("装好了")); });
 $("install").onclick = async () => {
   if (!ask) return;
   const e = ask; ask = null;
@@ -816,23 +903,53 @@ $("install").onclick = async () => {
 };
 offer();
 
-// 离线：看过的自动留在手机里；装成软件、又连着 Wi-Fi 时，把所有照片都备好
+// 离线：看到哪条，就先把哪条的照片全存下来；装成软件、又没在用流量时，把所有条都存好
+const picsOf = c => [...new Set([...c.shots.map(p => p.src), ...(c.long || []).filter(b => b.t === "img").map(b => b.src)])];
+const full = u => new URL(u, location.href).href;
+const have = new Set(); // 已经在手机里的照片
+let filling = false, asked2 = false;
+ready = c => picsOf(c).every(u => have.has(full(u)));
+Object.assign(UI, { "断网也能看": "Offline", "现在全部存好": "Save everything now", "正在存…": "Saving…", "全部存好了，断网也能看。": "Everything is saved. You can read it offline.", "连上 Wi-Fi 打开软件，会自动存好。": "Open the app on Wi-Fi and the rest saves itself." });
+function tally() {
+  const n = all.filter(ready).length, done = n === all.length;
+  $("off").hidden = !app;
+  $("offn").textContent = done ? T("全部存好了，断网也能看。") : EN ? `${n} of ${all.length} saved. ${filling ? "Saving the rest…" : UI["连上 Wi-Fi 打开软件，会自动存好。"]}` : T(`存好了 ${n} / ${all.length} 条。${filling ? "其余的正在存…" : "连上 Wi-Fi 打开软件，会自动存好。"}`);
+  $("offgo").hidden = done || filling;
+}
+async function save(list) { // 同时存四张
+  const todo = list.map(full).filter(u => !have.has(u));
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    for (let u; u = todo.shift();) {
+      try { const r = await fetch(u); if (r.ok) { await r.blob(); have.add(u); tally(); } } catch (e) {}
+    }
+  }));
+}
+const thrift = () => { const n = navigator.connection || {}; return n.saveData || n.type === "cellular"; };
+async function keep() {
+  const sw = navigator.serviceWorker;
+  await sw.ready;
+  if (!sw.controller) await new Promise(r => sw.addEventListener("controllerchange", r, { once: true }));
+  for (const k of await (await caches.open("pics-v2")).keys()) have.add(k.url);
+  tally();
+  if (cur) await save(picsOf(cur));
+  if (filling || !(asked2 || app && !thrift())) return;
+  filling = true; tally();
+  await save([...all].sort((a, b) => !!at[a.id] - !!at[b.id]).flatMap(picsOf)); // 没看过的先存
+  filling = false; tally();
+}
+FIXED.push(tally);
+$("offgo").onclick = () => { asked2 = true; keep(); };
+tally();
 if ("serviceWorker" in navigator) {
+  const old = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js");
-  // 第一次打开时，头几张照片赶在离线功能之前就取了，补存一份
-  if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => {
-    const first = seenList().slice(-8).flatMap(id => byId[id].shots.map(p => p.src));
-    new Set(first).forEach(u => fetch(u).catch(() => {}));
-  }, { once: true });
-  const keep = async () => {
-    const net = navigator.connection || {};
-    if (!app || net.saveData || net.type === "cellular") return;
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
-    const pics = new Set(all.flatMap(c => [...c.shots.map(p => p.src), ...(c.long || []).filter(b => b.t === "img").map(b => b.src)]));
-    for (const u of pics) await fetch(u).then(r => r.blob()).catch(() => {});
-  };
-  addEventListener("load", () => setTimeout(keep, 4000));
+  // 软件升级时，旧版存的照片会清掉，等手头的存完，再按新版重新存一遍
+  const redo = () => { if (filling) return setTimeout(redo, 1000); have.clear(); tally(); keep(); };
+  if (old) navigator.serviceWorker.addEventListener("controllerchange", redo);
+  setTimeout(keep, 1200);
+  addEventListener("hashchange", () => setTimeout(keep, 300));
+  addEventListener("online", keep);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) keep(); });
 }
 refresh();
 

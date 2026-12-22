@@ -12,17 +12,17 @@
   "side": "破绽是：名牌的名字拼错了",
   "shots": [
    {
-    "src": "img/ulf-sword.jpg",
+    "src": "img/ulf-sword.webp",
     "alt": "一把十世纪的铁剑，剑身上嵌着浅色的字母",
     "fill": "50% 72%"
    },
    {
-    "src": "img/ulf-name2.jpg",
+    "src": "img/ulf-name2.webp",
     "alt": "生锈的剑身上，隐约能看出 VLFBERHT 的字样",
     "by": "九世纪的真品，字还看得出来。纽伦堡，日耳曼国家博物馆。摄影 Torana · CC BY-SA 3.0，已裁剪和旋转"
    },
    {
-    "src": "img/ulf-row.jpg",
+    "src": "img/ulf-row.webp",
     "alt": "展柜里竖着排开的七把维京时代的剑",
     "fill": "50% 40%",
     "by": "维京时代的剑，挪威卑尔根博物馆。摄影 Arild Nybø · CC BY-SA 2.0"
@@ -82,7 +82,7 @@
    },
    {
     "t": "img",
-    "src": "img/ulf-row.jpg",
+    "src": "img/ulf-row.webp",
     "alt": "展柜里竖着排开的七把维京时代的剑",
     "cap": "挪威卑尔根博物馆里的维京时代的剑。摄影 Arild Nybø · CC BY-SA 2.0"
    },
@@ -325,14 +325,14 @@
   "line": "韩国济州岛的海女，靠一口气下海。现在只剩 2,371 人，六成多过了七十岁。",
   "shots": [
    {
-    "src": "img/hae-face.jpg",
+    "src": "img/hae-face.webp",
     "fit": "50% 0",
     "cap": "济州海女",
     "when": "资料图，2012 年 9 月",
     "alt": "一位年长的海女，额头上推着圆形潜水镜，刚上岸低头喘气"
    },
    {
-    "src": "img/hae-pair.jpg",
+    "src": "img/hae-pair.webp",
     "fit": "50% 0",
     "cap": "下水前，帮同伴系好腰带",
     "when": "资料图，2012 年 9 月",
@@ -340,7 +340,7 @@
     "alt": "两位穿黑色潜水衣的海女站在浅水里，一位帮另一位整理腰后的带子"
    },
    {
-    "src": "img/hae-mask.jpg",
+    "src": "img/hae-mask.webp",
     "fit": "50% 0",
     "cap": "洗潜水镜。白色浮标下挂着网兜",
     "when": "资料图，2012 年 9 月",
@@ -401,7 +401,7 @@
    },
    {
     "t": "img",
-    "src": "img/hae-old.jpg",
+    "src": "img/hae-old.webp",
     "alt": "黑白老照片，一群穿白色潜水衣的海女带着网兜和葫芦浮标，在礁石边上下水",
     "cap": "1958 年 7 月，济州海女。那时还没有橡胶潜水服，浮标是葫芦做的。照片 韩国政策放送院（KTV） · 公共授权 KOGL 第 1 类"
    },
