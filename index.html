@@ -363,7 +363,8 @@ details a{display:block;padding:10px 0}
 #ai input[type=password]:focus-visible,#ai input[type=text]:focus-visible{outline:none;border-color:var(--hot)}
 #paste{flex:none;padding:0 22px;border-radius:27px;background:var(--btn);font-weight:700}
 #say{min-height:1.7em;margin-top:12px;font-weight:700}#say.ok{color:var(--ink)}#say.no{color:var(--hot)}#say a{display:inline-block;padding:4px 0}
-#lvl{display:flex;gap:4px;margin-top:14px;padding:4px;border-radius:16px;background:var(--btn)}
+#ai #lvlh{margin-top:22px;font-weight:700;color:var(--ink)}#lvlt{margin-top:8px}#lvl.lock{opacity:.6}#lvl.lock label,#lvl.lock input{cursor:default}
+#lvl{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:16px;background:var(--btn)}
 #lvl label{flex:1;position:relative;cursor:pointer}#lvl input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
 #lvl span{display:grid;place-items:center;min-height:44px;border-radius:12px;font-size:16px}
 #lvl input:checked+span{background:var(--sheet);color:var(--hot);font-weight:700}#lvl input:focus-visible+span{outline:3px solid var(--ink)}
@@ -417,8 +418,10 @@ details a{display:block;padding:10px 0}
 <section style="margin-top:14px"><h3><span>想看什么？</span></h3>
 <p style="margin-top:6px">不填也行，让它自己挑一件你没看过的。</p>
 <div class="keybox"><input id="wish" type="text" maxlength="100" placeholder="比如：南美洲的音乐" aria-label="想看什么"></div>
-<div id="lvl" role="radiogroup" aria-label="档次"><label><input type="radio" name="lvl" value="save"><span>省钱</span></label><label><input type="radio" name="lvl" value="smart"><span>更聪明，更贵</span></label></div>
-<button id="make" class="go" type="button">让 AI 去找一条</button>
+<p id="lvlh">用哪种 AI 写，二选一</p>
+<div id="lvl" role="radiogroup" aria-labelledby="lvlh"><label><input type="radio" name="lvl" value="save"><span>省钱</span></label><label><input type="radio" name="lvl" value="smart"><span>更聪明</span></label></div>
+<p id="lvlt" class="dimmed" role="status"></p>
+<button id="make" style="margin-top:20px" class="go" type="button">让 AI 去找一条</button>
 <ol id="run" hidden><li>选题目，上网查</li><li>找照片</li><li>写稿</li><li>重新查一遍，挑错</li></ol>
 <p id="looking" class="dimmed" role="status"></p>
 <p id="oops" role="status"></p></section>
@@ -964,7 +967,9 @@ Object.assign(UI, {
   "钥匙的正式名字叫 API key。软件用它替你去问 AI，花的是你自己账户里的钱，和聊天会员分开算。": "Its proper name is an API key. The app uses it to ask the AI for you. It spends money from your own account, separate from any chat subscription.",
   "长按这里粘贴": "Press and hold to paste", "钥匙": "Key", "粘贴": "Paste", "试一下通不通": "Test it",
   "钥匙只存在这台设备上，只发给你选的那家 AI，不会传给别人，也不会传给做这个软件的人。别在别人的手机上填。钥匙要是不小心给人看到了，去第 2 步那个页面删掉，再领一把就行。": "The key stays on this device and is sent only to the AI you picked, never to anyone else, including whoever made this app. Don't enter it on someone else's phone. If anyone sees it, delete it on the page from step 2 and make a new one.",
-  "想看什么？": "What would you like to read about?", "想看什么": "What to read about", "不填也行，让它自己挑一件你没看过的。": "Leave it empty and it picks something you haven't seen.", "比如：南美洲的音乐": "Such as: music in South America", "档次": "Level", "省钱": "Cheaper", "更聪明，更贵": "Smarter, costs more",
+  "想看什么？": "What would you like to read about?", "想看什么": "What to read about", "不填也行，让它自己挑一件你没看过的。": "Leave it empty and it picks something you haven't seen.", "比如：南美洲的音乐": "Such as: music in South America", "用哪种 AI 写，二选一": "Which AI should write it? Pick one", "省钱": "Cheaper", "更聪明": "Smarter",
+  "便宜的那种，先用它试。选好了，再点下面的按钮开始。": "The cheap one. Try it first. Pick, then press the button below to start.", "想得更细，写得可能更好，价钱贵几倍。选好了，再点下面的按钮开始。": "Thinks harder and may write better, but costs several times more. Pick, then press the button below to start.",
+  "这一条正在用“省钱”的写，写完或者停下以后才能换。": "This one is being written with “Cheaper”. You can switch once it finishes or you stop it.", "这一条正在用“更聪明”的写，写完或者停下以后才能换。": "This one is being written with “Smarter”. You can switch once it finishes or you stop it.",
   "让 AI 去找一条": "Find me one", "选题目，上网查": "Choosing a story and researching", "找照片": "Finding photos", "写稿": "Writing", "重新查一遍，挑错": "Checking it again", "它给你找过的": "Found for you", "换一家，或者换钥匙": "Change the AI or the key", "从这台设备上删掉钥匙": "Delete the key from this device",
   "推荐。最便宜，国内也能直接用，搜索不另外收费。": "Recommended. Cheapest, works in mainland China, no extra charge for searching.", "OpenAI 的。搜索另外收费，有的地区不能用。": "By OpenAI. Searching costs extra, not available in some regions.", "Anthropic 的。文字比较细，价格也高一些，有的地区不能用。": "By Anthropic. Careful writing, costs more, not available in some regions.", "豆包": "Doubao", "它的服务器不让手机软件直接连，暂时用不了。等它开放了就会加上。": "Its server doesn't accept direct connections from an app like this, so it can't be used for now.",
   "用手机号或邮箱注册，登录": "Sign up with a phone number or email and log in", "先充一点钱，最少的那档就行": "Add a little money. The smallest amount will do", "点“创建 API key”，名字随便填，比如：换一条": "Tap “Create API key” and give it any name", "它会显示一长串 sk- 开头的字，点复制。只显示这一次": "Copy the long text starting with sk-. It is shown only once",
@@ -972,7 +977,7 @@ Object.assign(UI, {
   "正在看能不能连…": "Checking…", "能连上": "Reachable", "你的网络连不上": "Not reachable from here", "暂时用不了": "Not available", "先把钥匙贴进来": "Paste the key first", "正在试…": "Testing…", "通了，可以用了。": "It works.",
   "没读到剪贴板，请长按左边的框粘贴。": "Couldn't read the clipboard. Press and hold the box to paste.",
   "钥匙不对。多半是没复制全，回第 2 步重新复制一次。": "That key was refused. It may not have copied fully. Go back to step 2 and copy it again.", "钥匙没问题，但账户里没钱了。": "The key is fine, but the account is out of credit.", "去充值": "Add credit", "它那边太忙，过几分钟再试。": "It's too busy. Try again in a few minutes.", "你的网络连不上它。换个网络，或者换一家 AI。": "Your network can't reach it. Try another network or another AI.", "这次写得不合格，没有采用。再点一次试试。": "This one wasn't good enough, so it was thrown away. Try again.", "它不接受这次请求。": "It didn't accept the request.",
-  "停下": "Stop", "大约要几分钟。开着这个页面，别锁屏。": "This takes a few minutes. Keep this page open and the screen on.", "正在查：": "Looking up: ", "删掉": "Delete", "已经停下了。": "Stopped.", "没联网，连上网再试。": "You're offline. Connect and try again.", "这是草稿预览，还没上线": "Draft preview, not live yet"
+  "停下": "Stop", "大约要几分钟。开着这个页面，别锁屏。": "This takes a few minutes. Keep this page open and the screen on.", "正在查：": "Looking up: ", "正在看：": "Reading: ", "删掉": "Delete", "已经停下了。": "Stopped.", "没联网，连上网再试。": "You're offline. Connect and try again.", "这是草稿预览，还没上线": "Draft preview, not live yet"
 });
 const lib = () => import("./maker.js"), page = { past: 0 };
 const mask = k => k.slice(0, 6) + "…" + k.slice(-4);
@@ -1000,10 +1005,16 @@ function drawAi() {
   if (M) $("keys").href = M.AIS[my.ai].keys;
   $("key").value = my.keys[my.ai] || "";
   $("which").textContent = has ? (EN ? `Using ${w[1]}, key ${mask(my.keys[my.ai])}` : T(`正在用 ${w[1]}，钥匙是 ${mask(my.keys[my.ai])}`)) : "";
-  document.querySelectorAll("#lvl input").forEach(i => { i.checked = i.value === my.level; });
+  levels();
   $("minebox").hidden = !mine2.length;
   $("mine").innerHTML = [...mine2].reverse().map(c => `<div><a href="#${esc(c.id)}">${esc(byId[c.id] ? byId[c.id].name : c.name)}</a><button type="button" data-id="${esc(c.id)}">${T("删掉")}</button></div>`).join("");
   $("goai").textContent = T(my.keys[my.ai] ? "用我的 AI 找一条" : "设置我的 AI");
+}
+function levels() { // 省钱还是更聪明：只是个开关，不会自己开始；跑着的时候锁住
+  const run = !!stopper, smart = my.level === "smart";
+  document.querySelectorAll("#lvl input").forEach(i => { i.checked = i.value === my.level; i.disabled = run; });
+  $("lvl").classList.toggle("lock", run);
+  $("lvlt").textContent = T(run ? (smart ? "这一条正在用“更聪明”的写，写完或者停下以后才能换。" : "这一条正在用“省钱”的写，写完或者停下以后才能换。") : smart ? "想得更细，写得可能更好，价钱贵几倍。选好了，再点下面的按钮开始。" : "便宜的那种，先用它试。选好了，再点下面的按钮开始。");
 }
 async function knock() { // 不带钥匙敲一下门，看这个网络能连上哪几家
   for (const id of ["deepseek", "openai", "claude"]) (async () => {
@@ -1025,7 +1036,7 @@ $("goai").onclick = () => { fromPage = true; location.hash = "my-ai"; };
 $("aiquit").onclick = quitPast;
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("ai").hidden) { e.stopImmediatePropagation(); quitPast(); } }, true);
 $("who").onchange = e => { my.ai = e.target.value; $("say").textContent = ""; saveMy(); drawAi(); $("who").querySelector(":checked").focus(); };
-$("lvl").onchange = e => { my.level = e.target.value; saveMy(); };
+$("lvl").onchange = e => { my.level = e.target.value; saveMy(); levels(); };
 async function tryKey() {
   const k = $("key").value.replace(/\s+/g, "");
   if (!k) { $("say").className = "no"; $("say").textContent = T("先把钥匙贴进来"); return; }
@@ -1062,12 +1073,12 @@ $("make").onclick = async () => {
   const at2 = i => li.forEach((x, k) => { x.className = k < i ? "did" : k === i ? "now" : ""; });
   $("run").hidden = false; $("make").textContent = T("停下"); $("make").classList.add("soft"); $("oops").textContent = "";
   $("looking").textContent = T("大约要几分钟。开着这个页面，别锁屏。");
-  $("wish").disabled = true;
+  $("wish").disabled = true; levels();
   try {
     const { card } = await M.make(me, {
       seen: all.slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region })), wish: $("wish").value, english: !!EN, signal: stopper.signal,
       today: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),
-      on: (s, d) => { if (s in order) { at2(order[s]); $("looking").textContent = T("大约要几分钟。开着这个页面，别锁屏。"); } if (s === "look") $("looking").textContent = T("正在查：") + d; }
+      on: (s, d) => { if (s in order) { at2(order[s]); $("looking").textContent = T("大约要几分钟。开着这个页面，别锁屏。"); } if (s === "look") $("looking").textContent = /^https?:/.test(d) ? T("正在看：") + d.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : T("正在查：") + d; }
     });
     card.mine = true; mine2.push(card); saveMine(); build(plus(base));
     $("wish").value = "";
