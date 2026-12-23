@@ -11,7 +11,7 @@ const P = {
   en: { name: "Whistle", field: "Sea work", title: "x", gloss: "g", line: "l", head: "h", shots: [{ cap: "a", when: "Archive photo" }], links: [], long: h.en.long },
   revise: { fixes: [{ old: "海女的那一声哨", new: "一声哨", why: "短一点" }] }
 };
-const kind = t => t.includes("你是图片编辑") ? "look" : t.includes("请你顺一遍") ? "smooth" : t.includes("主编的要求") ? "revise" : t.includes("请找一件值得写的真事") ? "pick" : t.includes("这是查证好的材料") ? "write" : t.includes("事实核对员，专门挑错") ? "check" : t.includes("自然的英文版") ? "en" : t.includes("这篇稿子要改") ? "revise" : "test";
+const kind = t => t.includes("你是图片编辑") ? "look" : t.includes("请你顺一遍") ? "smooth" : t.includes("主编的要求") ? "revise" : t.includes("博物馆藏品去掉背景") ? "tlook" : t.includes("这次写一件博物馆里的东西") ? "thing" : t.includes("请找一件值得写的真事") ? "pick" : t.includes("这是查证好的材料") ? "write" : t.includes("事实核对员，专门挑错") ? "check" : t.includes("自然的英文版") ? "en" : t.includes("这篇稿子要改") ? "revise" : "test";
 let n = {};
 export const reset = () => { n = {}; log.length = 0; cfg.fail = null; cfg.slip = {}; cfg.pause = false; cfg.break = null; };
 const stream = parts => { const s = parts.map(p => `event: x\r\ndata: ${JSON.stringify(p)}\r\n\r\n`).join(": keep-alive\r\n\r\n") + "data: [DONE]\n\n", b = new TextEncoder().encode(s); return new Response(new ReadableStream({ start(c) { for (let i = 0; i < b.length; i += 777) c.enqueue(b.slice(i, i + 777)); c.close(); } }), { headers: { "content-type": "text/event-stream" } }); };
@@ -23,6 +23,8 @@ globalThis.fetch = async (u, o = {}) => {
   const body = JSON.parse(o.body), msg = !!body.messages, c0 = msg ? body.messages[0].content : body.input[0].content, q = typeof c0 === "string" ? c0 : c0.at(-1).text, k = kind(q); log.push([k, body.model, body.tools && body.tools[0].type, o.headers]);
   if (/v4-pro/.test(body.model) && body.tools) return new Response('{"type":"error","error":{"type":"invalid_request_error","message":"The server-side tool calls are unavailable for model deepseek-v4-pro."}}', { status: 400 });
   if (/v4-pro/.test(body.model) && Array.isArray(c0) && c0.some(x => x.type === "image")) return new Response("pro cannot see", { status: 400 });
+  if (k === "tlook") P.tlook = { pics: c0.filter(x => /image/.test(x.type)).map((_, i) => ({ n: i, hit: i, bad: i === 0 })) };
+  if (k === "thing") { const { event, ...rest } = P.pick; P.thing = { ...rest, clue: 0, cname: "象牙号角", when: "约 1500 年", place: "西非", mus: "克利夫兰艺术博物馆" }; }
   if (k === "look") { cfg.imgs = c0.filter(x => /image/.test(x.type)); const n = cfg.imgs.length; P.look = { pics: Array.from({ length: n }, (_, i) => ({ n: i, see: "看到" + i, match: i === 0 ? 1 : 3, hit: 2, x: 20 + i * 10, y: 140, bad: false })) }; }
   if (cfg.fail) return new Response(cfg.fail[1], { status: cfg.fail[0] });
   n[k] = (n[k] || 0) + 1;

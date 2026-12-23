@@ -210,6 +210,43 @@ ${c.radar.map((x, i) => `${i}. [${x.place}·${x.site}${x.date ? "·" + x.date : 
 "links":[{"t":"媒体或机构名，内容，什么语","u":"网址"}]}
 facts 至少 14 条。links 只放你真的打开看过的网页，至少 4 个。`;
 
+// ---- 1b. 博物馆：从公开藏品里挑一件，查它背后的事 ----
+const thingLook = ts => `你是图片编辑。上面 ${ts.length} 张，是博物馆藏品去掉背景以后的照片，要单独放在黑底上做封面。
+只输出 JSON，每张都要有：{"pics":[{"n":编号,"hit":0到3，一眼看过去抓不抓人,"bad":true 或 false，抠图缺了一块、留着背景、太暗看不清、碎片看不出是什么，填 true}]}`;
+const thingPrompt = (c, ts) => `今天是 ${c.today}。这次写一件博物馆里的东西，不写新闻。
+可以选的藏品，已经按好不好看排过：
+${ts.map((t, i) => `${i}. ${t.title}｜${t.date}｜${t.culture || "产地不详"}｜${t.made || t.kind}｜${t.museum}｜馆方说明：${(t.note || "没有").slice(0, 800)}`).join("\n")}
+
+已经写过的，领域、地区和讲的道理都要避开：
+${c.seen.map(s => `- ${s.name}（${s.field}，${s.region}）`).join("\n")}
+
+挑一件，上网把它查透。要求：
+1. 东西只是入口，要通向人：谁做的、谁用它、用它的那一天会发生什么、后来怎么到了博物馆。挑有意外、有故事的，不挑只能夸“工艺精美”的。
+2. 用制作它的那个地方的语言也查一遍，读博物馆、大学、当地学者的资料，不要只看一家馆的说明。
+3. 至少三家互相独立的来源。年代、用途有争议的，几种说法都写。分清哪些是关于这一件的，哪些是关于这一类东西的。
+4. 来路不明、被掠夺、原主人要求归还的，照实写。还在用于宗教、原主人不愿意公开展示的圣物，不选。
+5. 馆方说明里写着是复制品、后来重铸、真伪有争议的，一定要在正文里说清楚。能选真品就选真品。
+6. 要适合大众看。
+
+最后只输出一个 JSON，不要别的话：
+{"clue":选的编号,"topic":"一句话说清这件东西的故事","field":"领域，2到6个字","region":"大洲或地区","lang":"当地语言代码",
+"cname":"这件东西的中文名，12字以内","when":"年代，中文，10字以内，比如 约公元前800年","place":"产地，中文，8字以内","mus":"博物馆的中文名",
+"word":{"w":"最能代表它的一个当地词","say":"哪国话，读作“……”","x":"什么意思，为什么要紧"},
+"facts":[{"f":"事实，带数字、年份和单位","by":"谁说的","url":"网址"}],
+"quotes":[{"text":"原话，25个词以内","by":"身份","url":"网址"}],
+"sides":[{"who":"","says":""}],"unknown":["还没有定论的地方"],
+"photos":["3到5个英文搜索词，在 Wikimedia Commons 找正文里用的照片：同类的东西正在被使用、产地、做它的人"],
+"links":[{"t":"机构名，内容，什么语","u":"网址"}]}
+facts 至少 12 条。links 只放你真的打开看过的网页，至少 4 个。`;
+const thingWrite = n => `
+
+【这一篇写的是博物馆里的一件东西，和上面不一样的地方，以这里为准】
+- hero 填 title。title 是一句有悬念或者有意外的话，6 到 18 个字，可以用\\n分成两行，每行不超过 11 个字。不要只写东西的名字。
+- shots 只放一张：{"n":0,"cap":"${n.cname}"}。0 号就是这件东西。正文的 img 只能用别的编号。
+- line 45 字以内，说清这是什么、谁用它、意外在哪。
+- 正文从有人拿起它、戴上它、用它的那一刻开始讲，不从尺寸和材质开始。
+- 分清“这一件”和“这一类”，查不到这一件的，就说查不到。`;
+
 // ---- 2. 找能免费用的照片 ----
 const plain = (s, n = 300) => String(s || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim().slice(0, n);
 const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d|public domain|pd\b|kogl type 1|cc by)/i;
@@ -244,6 +281,7 @@ const whenOf = (p, event) => {
 // 真的把照片看一遍：拍的是什么、合不合适、主体在画面哪个位置。不看就写说明，会写错
 const small = u => u.replace(/\/\d+px-/, "/500px-");
 async function fetchPic(p, { signal, headers }) {
+  if (p.data) return { mime: p.mime, data: p.data };
   const url = small(p.src);
   try {
     const r = await fetch(url, { signal, headers }); if (!r.ok) throw 0;
@@ -290,7 +328,8 @@ const RULES = `写法：
 - 机构“愿意研究”“正在考虑”，就这么写，不能写成已经决定或者已经出钱。
 - 每个来源最多引用一句原话，25 个词以内。其余全部用自己的话重新讲，不能照着原文的句子改几个字。
 - 结尾留一个画面或一个问题，不总结。`;
-const writePrompt = (n, ph) => `这是查证好的材料：
+const writePrompt = (n, ph) => paper(n, ph) + (n.thing ? thingWrite(n) : "");
+const paper = (n, ph) => `这是查证好的材料：
 ${JSON.stringify(n)}
 
 ${ph.every(p => p.see) ? "这是可以免费用的照片，已经有人一张张看过，按好坏排好了。照片说明 cap 必须和“看到”对得上；地名可以取自网页说明，画面里没有的东西一个字都不能写" : "这是可以免费用的照片（你看不到图，只能看说明，所以只选说明写得清楚、确实相关的，别猜）"}：
@@ -326,18 +365,25 @@ function shape(o, n, ph, ctx, urls, round = 0) {
   const bad = [], easy = round > 1, // 改了两回还差一点点，小毛病就算了
      s = (v, k, max) => { v = typeof v === "string" ? v.trim() : ""; if (!v) bad.push(k + " 是空的"); else if ([...v].length > max * (easy ? 1.4 : 1)) bad.push(`${k} 太长，最多 ${max} 个字`); return v; };
   const pic = (x, k) => { const p = ph[x && x.n]; if (!p) bad.push(k + " 的照片编号不对"); return p; };
-  const hero = ["word", "num", "title"].includes(o.hero) ? o.hero : "title";
-  const title = s(o.title, "title", hero === "word" ? 14 : hero === "num" ? 11 : 13), wide = [...title].reduce((a, c) => a + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(c) ? 1 : .56), 0);
+  const hero = !n.thing && ["word", "num", "title"].includes(o.hero) ? o.hero : "title";
+  if (n.thing) o.shots = [{ n: 0, cap: n.cname }];
+  const title = s(o.title, "title", hero === "word" ? 14 : hero === "num" ? 11 : n.thing ? 20 : 13), wide = Math.max(...title.split("\n").map(l => [...l].reduce((a, c) => a + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(c) ? 1 : .56), 0)));
   const c = {
     id: ctx.today.replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6), added: ctx.today, event: /^\d{4}-\d\d-\d\d$/.test(n.event) ? n.event : ctx.today,
     name: s(o.name, "name", 18), field: s(n.field, "field", 10), region: s(n.region, "region", 14), type: "scene",
     ...(hero === "title" ? {} : { hero }), title, size: Math.max(30, Math.min(hero === "num" ? 150 : 100, Math.floor(345 / Math.max(2, wide)))),
     line: s(o.line, "line", 75), head: s(o.head, "head", 24), ai: ctx.ai
   };
+  if (n.thing) { // 博物馆的：黑底，一件东西，上面一行小字写年代和地方
+    Object.assign(c, { type: "object", black: true, over: `${n.when}，${n.place}`, size: Math.max(26, Math.min(44, Math.floor(335 / Math.max(6, wide)))) });
+    if (n.thing.tone) c.tone = n.thing.tone;
+    if (wide > 13) bad.push("title 每行最多 11 个字，用\\n分两行");
+  }
   if (hero === "word") { c.lang = String(n.lang || "").slice(0, 8) || "en"; c.face = /[\u0600-\u06ff\u0e00-\u0e7f\u0900-\u097f]/.test(title) ? "sans" : "serif"; }
   if (hero !== "title") c.gloss = s(o.gloss, "gloss", 32);
   if (hero === "num") { c.to = +String(title).replace(/[^\d.]/g, ""); c.from = 0; if (!(c.to > 0) || !Number.isInteger(c.to)) bad.push("num 的 title 要是一个整数"); }
   c.shots = (Array.isArray(o.shots) ? o.shots : []).slice(0, 3).map(x => { const p = pic(x, "shots"); return p && { src: p.src, page: p.page, fit: p.at || "50% 30%", cap: s(x.cap, "照片说明", 24), when: whenOf(p, c.event), alt: s(x.cap, "照片说明", 24), by: `摄影 ${p.by} · ${p.lic}` }; }).filter(Boolean);
+  if (n.thing) c.shots = c.shots.map(p => ({ src: p.src, page: p.page, alt: n.cname, cap: n.cname, when: n.when, by: `${n.cname}，${n.mus}藏 · CC0，已去底` }));
   if (!c.shots.length) bad.push("shots 至少一张");
   c.credit = c.shots.length ? c.shots[0].by : "";
   c.long = (Array.isArray(o.long) ? o.long : []).map((b, i) => {
@@ -369,7 +415,7 @@ function shape(o, n, ph, ctx, urls, round = 0) {
 // ---- 4. 核对：换一个挑错的身份，重新上网查一遍 ----
 const checkPrompt = c => `你是事实核对员，专门挑错。下面这篇稿子准备发布，请上网逐条核对里面的数字、日期、人名机构、因果关系和引文。
 稿子：
-${JSON.stringify({ title: c.title, gloss: c.gloss, line: c.line, long: c.long.filter(b => b.t !== "img"), links: c.links })}
+${JSON.stringify({ title: c.title, over: c.over, gloss: c.gloss, line: c.line, long: c.long.filter(b => b.t !== "img"), links: c.links })}
 
 重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对；有没有把当事方没确认、只有一家转述的说法当成事实写（尤其是 title 和 line），有就改成“据谁说”，在 title 和 line 里的就换成确认过的事实；当地词的音标和意思对不对，音标拿不准就把它写进 fixes 删掉。
 只输出一个 JSON：
@@ -415,8 +461,8 @@ export function mend(card, fixes, pair = false) {
 // 把卡片拆成一格一格的文字，翻译和顺句子都按格子来，不会错位、漏段
 function slots(c) {
   const out = [], put = (k, o, f) => { if (typeof o[f] === "string" && o[f].trim()) out.push([k, o, f]); };
-  for (const f of ["name", "field", "title", "gloss", "line", "head"]) if (!(f === "title" && c.hero)) put(f, c, f);
-  c.shots.forEach((p, i) => { put(`shot${i}.cap`, p, "cap"); put(`shot${i}.when`, p, "when"); });
+  for (const f of ["name", "field", "over", "title", "gloss", "line", "head"]) if (!(f === "title" && c.hero)) put(f, c, f);
+  c.shots.forEach((p, i) => { put(`shot${i}.cap`, p, "cap"); put(`shot${i}.when`, p, "when"); if (c.type === "object") put(`shot${i}.by`, p, "by"); });
   c.long.forEach((b, i) => {
     if (b.t === "h" || b.t === "p") put(`${i}`, b, "x");
     if (b.t === "img") put(`${i}`, b, "cap");
@@ -452,7 +498,7 @@ ${JSON.stringify(Object.fromEntries(all.map(([k, x, f]) => [k, x[f]])))}
 }
 
 const enPrompt = (c, part) => `把这篇稿子写成自然的英文版，给普通读者看，不要逐字直译，事实不能增减。
-下面一格一格的，左边是键，右边是中文。键是 title 时翻成两三个英文词，line 30 个词以内，.say 结尾的写成英文读法提示，比如 Korean, say “soom-bee”。
+下面一格一格的，左边是键，右边是中文。键是 title 时翻成${c.type === "object" ? "一句短的英文，8 个词以内，可用\\n分两行" : "两三个英文词"}，line 30 个词以内，.say 结尾的写成英文读法提示，比如 Korean, say “soom-bee”。
 ${JSON.stringify(part)}
 
 只输出 JSON，键一个都不能少，也不能改：{"键":"英文"}`;
@@ -464,15 +510,15 @@ async function english2(me, card, opt) {
     for (const [k] of left) if (typeof o[k] === "string" && o[k].trim()) got[k] = o[k].trim();
   }
   if (want.some(([k]) => !got[k])) throw new Trouble("bad", "英文没写全");
-  const g = k => got[k] || "", e = { shots: card.shots.map((p, i) => ({ cap: g(`shot${i}.cap`), when: g(`shot${i}.when`), by: p.by.replace("摄影 ", "Photo ") })), links: card.links.map((_, i) => g(`link${i}`)), credit: card.credit.replace("摄影 ", "Photo ") };
-  for (const k of ["name", "field", "gloss", "line", "head"]) if (got[k]) e[k] = got[k];
-  if (!card.hero) { e.title = g("title"); e.size = Math.max(34, Math.min(90, Math.floor(345 / (Math.max(...e.title.split("\n").map(l => l.length)) * .56)))); }
+  const g = k => got[k] || "", e = { shots: card.shots.map((p, i) => ({ cap: g(`shot${i}.cap`), when: g(`shot${i}.when`), by: g(`shot${i}.by`) || p.by.replace("摄影 ", "Photo ") })), links: card.links.map((_, i) => g(`link${i}`)), credit: g("shot0.by") || card.credit.replace("摄影 ", "Photo ") };
+  for (const k of ["name", "field", "over", "gloss", "line", "head"]) if (got[k]) e[k] = got[k];
+  if (!card.hero) { e.title = g("title"); e.size = Math.max(card.type === "object" ? 24 : 34, Math.min(card.type === "object" ? 40 : 90, Math.floor(345 / (Math.max(...e.title.split("\n").map(l => l.length)) * .56)))); }
   e.long = card.long.map((b, i) => b.t === "w" ? [g(`${i}.say`), g(`${i}.x`)] : b.t === "q" ? [g(`${i}.zh`), g(`${i}.by`)] : Array.isArray(b.x) ? b.x.map((row, k) => row.map((_, m) => g(`${i}.${k}.${m}`))) : g(`${i}`));
   return e;
 }
 
 // 从头做一条。on(步骤, 细节) 用来显示进度；save(st) 每做完一步存一次，下次把 st 传回来就接着做
-export async function make(me, { seen = [], radar = [], wish = "", english = true, today = new Date().toISOString().slice(0, 10), on = () => {}, signal, headers, st = {}, save = () => {} } = {}) {
+export async function make(me, { seen = [], radar = [], things = [], wish = "", english = true, today = new Date().toISOString().slice(0, 10), on = () => {}, signal, headers, st = {}, save = () => {} } = {}) {
   const ctx = { today, radar, seen: [...seen], wish: String(wish).slice(0, 200), ai: AIS[me.ai].name };
   if (st.used) me.used = { ...st.used };
   if (!st.o) delete st.card; // 旧版本存下来的半成品，重写这一步
@@ -484,6 +530,27 @@ export async function make(me, { seen = [], radar = [], wish = "", english = tru
     save(st); if (go) throw e;
   }
   async function one() {
+    if (!st.n && things.length) {
+      on("see", things.length);
+      let good = things;
+      try {
+        const { o } = await askJson(me, "你是严谨的图片编辑。", thingLook(things), { on, signal, images: things, cheap: true, think: false }, o => { if (!Array.isArray(o.pics) || o.pics.length < things.length / 2) throw new Error("每张都要写"); return o; });
+        good = o.pics.filter(p => things[p.n] && p.bad !== true).sort((a, b) => (+b.hit || 0) - (+a.hit || 0)).map(p => things[p.n]).slice(0, 14);
+      } catch (e) { if (!["bad", "other"].includes(e.why)) throw e; }
+      if (!good.length) throw new Trouble("bad", "这批藏品的照片都不合适");
+      on("pick");
+      const a = await askJson(me, TASTE, thingPrompt(ctx, good), { search: true, on, signal }, o => {
+        if (!good[o.clue]) throw new Error("clue 要是上面藏品的编号");
+        if (!o.topic || !Array.isArray(o.facts) || o.facts.length < 8) throw new Error("facts 至少 8 条");
+        for (const k of ["cname", "when", "place", "mus"]) if (typeof o[k] !== "string" || !o[k].trim()) throw new Error(k + " 不能空");
+        return o;
+      });
+      const { data, mime, ...t } = good[a.o.clue], n = { ...a.o, thing: t, event: today, photos: Array.isArray(a.o.photos) ? a.o.photos : [], clue: { place: a.o.mus, site: "公开藏品", title: t.title, link: t.link } };
+      const pic = { file: t.title, src: t.src, page: t.link, by: t.museum, lic: "CC0", date: "", about: t.note || "", see: n.cname, at: "50% 50%" };
+      let more = await photos(n.photos.map(String), { signal, headers });
+      if (more.length) try { more = await view(me, n, more, { on, signal, headers }); } catch (e) { if (!["bad", "other"].includes(e.why)) throw e; more = []; }
+      keep({ n, urls: [[t.link, t.title], ...a.urls].slice(0, 300), ph: [pic, ...more] });
+    }
     if (!st.n) {
       on("pick");
       const a = await askJson(me, TASTE, pickPrompt(ctx), { search: true, on, signal }, o => {

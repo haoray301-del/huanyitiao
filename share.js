@@ -60,7 +60,7 @@ export async function poster(c, shot, url, say) {
   if (c.gloss) text(`700 38px ${SANS}`, INK, c.gloss, 12, 1.5);
   if (c.line) text(`400 36px ${SANS}`, "#EADCD1", c.line, 10, 1.62);
   for (const [t, v] of [...(c.bars || []).map(b => [b[0], b[1]]), ...(c.split || []).map(b => [b[0], b[1] + "%"])]) text(`400 34px ${SANS}`, "#EADCD1", `${t}  ${v}`, 2, 1.6);
-  text(`400 24px ${SANS}`, DIM, [s.cap, s.when, s.by || c.credit].filter(Boolean).join(say.comma), 26, 1.5, 14);
+  text(`400 24px ${SANS}`, DIM, (c.black ? [s.by || c.credit] : [s.cap, s.when, s.by || c.credit]).filter(Boolean).join(say.comma), 26, 1.5, 14);
 
   const q = qrcode(0, "M"); q.addData(url); q.make();
   const n = q.getModuleCount(), cell = Math.floor(196 / n), side = cell * n, box = side + 28, fy = y; y += Math.max(box, 200) + 56;

@@ -45,3 +45,14 @@ await T9("ChatGPT 看图", { ai: "openai" }, () => {}); console.log(JSON.stringi
   cfg.slip.pick = { times: 9, to: p => JSON.stringify({ ...p, clue: 1 }) }; const a = await make({ ...D, key: "k", nap: 5 }, { seen, today, radar }); console.log("用了线索 →", a.notes.clue.place, q.includes("[冰岛·RÚV] A"), q.includes("别理它"));
   cfg.slip.pick = { times: 9, to: p => JSON.stringify({ ...p, clue: 99 }) }; const b = await make({ ...D, key: "k", nap: 5 }, { seen, today, radar }); console.log("乱填编号 →", b.notes.clue);
   const c = await make({ ...D, key: "k", nap: 5 }, { seen, today, radar, wish: "音乐" }); console.log("自己点了题目，不用线索 →", c.notes.clue, !q.includes("[冰岛·RÚV] A")); globalThis.fetch = f; }
+
+console.log("==== 博物馆");
+{ const things = [0, 1, 2].map(i => ({ museum: "Cleveland Museum of Art", title: "Thing" + i, date: "1500", culture: "Sapi", kind: "Ivory", made: "ivory", note: "note", link: "https://www.clevelandart.org/art/" + i, tone: "#6b4a2e", src: "file:/tmp/" + i + ".webp", mime: "image/webp", data: "AAAA" }));
+  const M = async (name, f) => { reset(); f(); try { const r = await make({ ...D, key: "k", nap: 5 }, { seen, today, things }), c = r.card; console.log(name, "→", c.type, c.black, c.over, "|", c.title, c.size, c.tone, "|", c.credit, "|", c.shots.length, c.shots[0].src, "| 正文图", c.long.filter(b => b.t === "img").map(b => b.src.slice(0, 30)), "| 线索", r.notes.clue.title, "|", c.en && [c.en.over, c.en.credit, c.en.size], c.links.some(l => /clevelandart/.test(l[1])), log.map(l => l[0]).join(" ")); } catch (e) { console.log(name, "→", e.why, e.message.slice(0, 200)); } };
+  const two = p => JSON.stringify({ ...p, hero: "title", title: "国王的号角，\n只有他能吹" });
+  await M("正常", () => { cfg.slip.write = { times: 99, to: two }; });
+  await M("标题一行太长", () => { cfg.slip.write = { times: 1, to: p => JSON.stringify({ ...p, title: "这个标题只有一行但是实在是太长太长了" }) }; });
+  await M("AI 看不了图", () => { cfg.slip.tlook = { times: 99, to: () => "看不了" }; cfg.slip.write = { times: 99, to: two }; });
+  await M("编号乱写一次", () => { cfg.slip.thing = { times: 1, to: p => JSON.stringify({ ...p, clue: 77 }) }; cfg.slip.write = { times: 99, to: two }; });
+  await M("一直核对不过", () => { cfg.slip.check = { times: 2, to: miss }; cfg.slip.write = { times: 99, to: two }; });
+}
