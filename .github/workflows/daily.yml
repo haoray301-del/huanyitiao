@@ -1,7 +1,7 @@
 name: 每天写一条草稿
 on:
   schedule:
-    - cron: "47 18 * * *" # 北京时间凌晨 2:47，避开 DeepSeek 的高峰价
+    - cron: "23 10 * * *" # DeepSeek 高峰刚过。GitHub 常常晚几个小时才跑，所以定早一点，晚了也还在低价时段
   workflow_dispatch:
     inputs:
       wish:

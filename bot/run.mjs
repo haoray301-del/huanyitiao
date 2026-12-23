@@ -45,7 +45,7 @@ if (process.argv[2] === "make") {
   const waiting = drafts();
   if (waiting.length >= 3 && !WISH) { say(`已经有 ${waiting.length} 条草稿在等你看，先不写新的，免得白花钱。`); process.exit(0); }
   try {
-    const seen = [...cards(), ...waiting].slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region }));
+    const seen = [...cards(), ...waiting].slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region, about: c.line }));
     const { card, notes } = await make(me, { seen, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
     await localPhotos(card);
     fs.mkdirSync("drafts", { recursive: true });

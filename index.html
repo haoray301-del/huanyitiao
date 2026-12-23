@@ -1142,7 +1142,7 @@ async function go(st) {
   $("wish").value = wish; $("wish").disabled = true; tick(); levels(); lastRun();
   try {
     const { card } = await M.make(me, {
-      seen: all.slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region })), wish, english: !!EN, signal: stopper.signal, st: run.st, save: s => saveRun({ st: s }),
+      seen: all.slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region, about: c.line })), wish, english: !!EN, signal: stopper.signal, st: run.st, save: s => saveRun({ st: s }),
       today: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),
       on: (s, d) => {
         if (s in order) { at2(order[s]); doing = ""; }

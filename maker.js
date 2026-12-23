@@ -179,8 +179,8 @@ async function askJson(me, system, user, opt, good) { // 要 JSON。不合格就
 const TASTE = `你是“换一条”的编辑。这个软件一次只给人看一件事，帮普通人跳出信息茧房：让他看到自己平时绝不会刷到、但看完会说“原来还有这种事”的真事。
 读者是普通中国人和海外华人，不是专家。`;
 const pickPrompt = c => `今天是 ${c.today}。
-最近已经写过的，这次领域和地区都要避开：
-${c.seen.map(s => `- ${s.name}（${s.field}，${s.region}）`).join("\n")}
+已经写过的。这次的领域和地区都要避开，讲的道理也不能一样（比如写过“巴西人用假文书抢雨林”，就别再写别的国家抢林地）：
+${c.seen.map(s => `- ${s.name}（${s.field}，${s.region}）${s.about ? "：" + String(s.about).slice(0, 70) : ""}`).join("\n")}
 ${c.wish ? `\n这次读者想看：${c.wish}\n` : ""}
 请上网找一件值得写的真事，然后把它查透。要求：
 1. 最近一两个月里有新进展，或者正赶上某个整数周年、某项新研究。
@@ -237,6 +237,7 @@ const RULES = `写法：
 - 从一个具体的画面或声音开头，不从背景介绍开头。
 - 只写材料里有的事实。材料没说的，宁可不写。数字要带年份和单位，别把估计写成定论，别把相关写成因果。
 - 有争议的，几方说法都写，不替读者下结论。没有定论的地方直接说还不知道。
+- 外国的地名、人名、机构名都写成中文，第一次出现时可以在括号里写一次原文。机构要顺手说明它是干什么的。
 - 不写普通人的真名，用身份代替。官员、学者、机构可以写。
 - 外币和单位顺手换算一下，让人有感觉。
 - 不要写成新闻通稿。少写机构全称、工程数字、谁向谁移交；多写住在那里、做这件事的人会怎么样。
@@ -261,7 +262,7 @@ ${RULES}
 "title":"封面大字。word 就填当地词原文（最多 12 个字母或 6 个字）；title 填 3 到 6 个汉字，要有冲击力但不能夸大；num 填带逗号的数字",
 "num":{"from":0,"to":0},
 "gloss":"对大字的一句解释，24字以内。title 时留空",
-"line":"封面上的一两句话，55字以内，讲清是什么事、为什么意外",
+"line":"封面上的一两句话，45字以内，最多两句话、两个数字，讲清是什么事、为什么意外。不出现读者没听过的机构名",
 "shots":[{"n":照片编号,"cap":"照片拍的是什么，14字以内，只写说明里确认的"}],
 "head":"正文标题，12字以内，可以用\\n分两行",
 "long":[正文，按顺序，每块是下面的一种
@@ -333,6 +334,7 @@ ${JSON.stringify({ title: c.title, gloss: c.gloss, line: c.line, long: c.long.fi
 {"ok":true 或 false。日期、数字、说法写错了，都写进 fixes，这里仍然填 true。只有这件事的核心是假的、怎么改都救不回来，才填 false,
 "why":"false 时说明原因",
 "fixes":[{"old":"稿子里原来的一小段，一字不差","new":"改成什么；要整句删掉就填空","why":"为什么，一句话"}],
+"badlinks":["links 里打不开，或者讲的不是这件事的网址"],
 "unsure":["查不到、需要人看一眼的地方"]}
 没有错就 fixes 给空数组，不要为了改而改。`;
 // 把稿子交回去重写：核对出的错要改掉，或者只是再精简一遍
@@ -367,19 +369,64 @@ export function mend(card, fixes, pair = false) {
 }
 
 // ---- 5. 英文版 ----
-const enPrompt = c => `把这篇稿子写成自然的英文版，给普通读者看，不要逐字直译，事实不能增减。
-${JSON.stringify({ name: c.name, field: c.field, title: c.title, hero: c.hero || "title", gloss: c.gloss, line: c.line, head: c.head, shots: c.shots.map(p => ({ cap: p.cap, when: p.when })), long: c.long.map(b => b.t === "img" ? { t: "img", cap: b.cap } : b), links: c.links.map(l => l[0]) })}
-只输出 JSON：{"name":"","field":"","title":"hero 是 title 时翻成两三个英文词，可用\\n分行；否则原样","gloss":"","line":"30词以内","head":"","shots":[{"cap":"","when":""}],"links":[""],
-"long":[和原文一样多，按顺序：h 和 p 给一句字符串；w 给 ["读法","解释"]；q 给 ["英文翻译","出处"]；img 给说明字符串；nums/time/sides 给同样形状的 [["",""]]]}`;
-const enShape = c => o => {
-  if (!Array.isArray(o.long) || o.long.length !== c.long.length) throw new Error(`long 要有 ${c.long.length} 块，你给了 ${(o.long || []).length} 块`);
-  c.long.forEach((b, i) => { const x = o.long[i], want = ["h", "p", "img"].includes(b.t) ? "string" : "array"; if ((Array.isArray(x) ? "array" : typeof x) !== want || want === "array" && x.length !== (["w", "q"].includes(b.t) ? 2 : b.x.length)) throw new Error(`long 第 ${i + 1} 块形状不对`); });
-  const e = { long: o.long, links: (o.links || []).map(String), shots: c.shots.map((p, i) => ({ cap: String((o.shots && o.shots[i] || {}).cap || ""), when: String((o.shots && o.shots[i] || {}).when || ""), by: p.by.replace("摄影 ", "Photo ") })) };
-  for (const k of ["name", "field", "gloss", "line", "head"]) if (o[k]) e[k] = String(o[k]);
-  if (!c.hero) { e.title = String(o.title || c.name); e.size = Math.max(34, Math.min(90, Math.floor(345 / (Math.max(...e.title.split("\n").map(l => l.length)) * .56)))); }
-  e.credit = c.credit.replace("摄影 ", "Photo ");
+// 把卡片拆成一格一格的文字，翻译和顺句子都按格子来，不会错位、漏段
+function slots(c) {
+  const out = [], put = (k, o, f) => { if (typeof o[f] === "string" && o[f].trim()) out.push([k, o, f]); };
+  for (const f of ["name", "field", "title", "gloss", "line", "head"]) if (!(f === "title" && c.hero)) put(f, c, f);
+  c.shots.forEach((p, i) => { put(`shot${i}.cap`, p, "cap"); put(`shot${i}.when`, p, "when"); });
+  c.long.forEach((b, i) => {
+    if (b.t === "h" || b.t === "p") put(`${i}`, b, "x");
+    if (b.t === "img") put(`${i}`, b, "cap");
+    if (b.t === "w") { put(`${i}.say`, b, "say"); put(`${i}.x`, b, "x"); }
+    if (b.t === "q") { put(`${i}.zh`, b, "zh"); put(`${i}.by`, b, "by"); }
+    if (Array.isArray(b.x)) b.x.forEach((row, k) => row.forEach((_, m) => put(`${i}.${k}.${m}`, row, m)));
+  });
+  c.links.forEach((l, i) => put(`link${i}`, l, 0));
+  return out;
+}
+
+// 核对时东改一句西改一句，读起来会疙疙瘩瘩。最后顺一遍，只动句子，不动事实
+const digits = t => (String(t).replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(\.\d+)?/g) || []);
+async function smooth(me, card, opt) {
+  const c = JSON.parse(JSON.stringify(card)), all = slots(c).filter(([k]) => /^(name|gloss|line|head|\d+|\d+\.x|\d+\.\d+\.1)$/.test(k) && !(c.long[+k] && c.long[+k].t === "img"));
+  const { o } = await askJson(me, TASTE + "\n" + RULES, `这篇稿子核对时改过很多处，句子变得生硬了。请你顺一遍：
+- 断开的、绕口的、补丁一样的句子，改成一个人顺口说出来的话。
+- 封面那句 line 最多两句话、45 个字以内，一听就懂。gloss 只解释那个词是什么意思，24 个字以内。
+- 外国的地名、人名、机构名写成中文。
+- 事实、数字、日期、“据谁说”都不许变，不许加新的，也不许把不确定的说成确定。
+${JSON.stringify(Object.fromEntries(all.map(([k, x, f]) => [k, x[f]])))}
+
+只输出 JSON，只写需要改的格子，键不变：{"格子的键":"改好的整格文字"}`, { ...opt, cheap: me.level !== "smart" });
+  let n = 0;
+  for (const [k, x, f] of all) {
+    const now = typeof o[k] === "string" ? o[k].trim() : "", old = x[f], had = digits(old);
+    if (!now || now === old || now.length > Math.max(old.length * 1.25, 30) || now.length < old.length * .35) continue;
+    if (digits(now).some(d => !had.includes(d)) || k !== "line" && had.some(d => !digits(now).includes(d))) continue; // 数字对不上的，不要
+    if (/据|称|指控|估计|可能/.test(old) && !/据|称|说|指控|估计|可能|或许|大约|约/.test(now)) continue; // 把“据说”说成事实的，不要
+    x[f] = now; n++;
+  }
+  return { card: c, n };
+}
+
+const enPrompt = (c, part) => `把这篇稿子写成自然的英文版，给普通读者看，不要逐字直译，事实不能增减。
+下面一格一格的，左边是键，右边是中文。键是 title 时翻成两三个英文词，line 30 个词以内，.say 结尾的写成英文读法提示，比如 Korean, say “soom-bee”。
+${JSON.stringify(part)}
+
+只输出 JSON，键一个都不能少，也不能改：{"键":"英文"}`;
+async function english2(me, card, opt) {
+  const want = slots(card).map(([k, x, f]) => [k, x[f]]), got = {};
+  for (let i = 0; i < 3; i++) { // 漏了哪格就补哪格
+    const left = want.filter(([k]) => !got[k]); if (!left.length) break;
+    const { o } = await askJson(me, "You are a careful bilingual editor.", enPrompt(card, Object.fromEntries(left)), { ...opt, cheap: true, think: i > 0 });
+    for (const [k] of left) if (typeof o[k] === "string" && o[k].trim()) got[k] = o[k].trim();
+  }
+  if (want.some(([k]) => !got[k])) throw new Trouble("bad", "英文没写全");
+  const g = k => got[k] || "", e = { shots: card.shots.map((p, i) => ({ cap: g(`shot${i}.cap`), when: g(`shot${i}.when`), by: p.by.replace("摄影 ", "Photo ") })), links: card.links.map((_, i) => g(`link${i}`)), credit: card.credit.replace("摄影 ", "Photo ") };
+  for (const k of ["name", "field", "gloss", "line", "head"]) if (got[k]) e[k] = got[k];
+  if (!card.hero) { e.title = g("title"); e.size = Math.max(34, Math.min(90, Math.floor(345 / (Math.max(...e.title.split("\n").map(l => l.length)) * .56)))); }
+  e.long = card.long.map((b, i) => b.t === "w" ? [g(`${i}.say`), g(`${i}.x`)] : b.t === "q" ? [g(`${i}.zh`), g(`${i}.by`)] : Array.isArray(b.x) ? b.x.map((row, k) => row.map((_, m) => g(`${i}.${k}.${m}`))) : g(`${i}`));
   return e;
-};
+}
 
 // 从头做一条。on(步骤, 细节) 用来显示进度；save(st) 每做完一步存一次，下次把 st 传回来就接着做
 export async function make(me, { seen = [], wish = "", english = true, today = new Date().toISOString().slice(0, 10), on = () => {}, signal, headers, st = {}, save = () => {} } = {}) {
@@ -390,7 +437,7 @@ export async function make(me, { seen = [], wish = "", english = true, today = n
   for (let go = 0; ; go++) try { await one(); break; } catch (e) { // 题目站不住，或者没有照片，自动换一个题目，只换一次
     if (e.why !== "wrong") throw e;
     ctx.seen.push({ name: st.n.topic, field: st.n.field, region: st.n.region });
-    for (const k of ["n", "ph", "o", "card", "v", "thin", "first"]) delete st[k];
+    for (const k of ["n", "ph", "o", "card", "v", "thin", "first", "even"]) delete st[k];
     save(st); if (go) throw e;
   }
   async function one() {
@@ -424,12 +471,15 @@ export async function make(me, { seen = [], wish = "", english = true, today = n
       }
       if (!v.ok) throw new Trouble("wrong", "核对没通过：" + String(v.why || ""));
       if (m.done.length) on("mend", m.done.length);
+      const wrong = new Set((Array.isArray(v.badlinks) ? v.badlinks : []).map(String)), fine = m.card.links.filter(l => !wrong.has(l[1]));
+      if (fine.length > 2) m.card.links = fine; // 核对时发现不相干的网址，去掉
       keep({ v: { fixed: [...before, ...m.done], unfixed: m.left, unsure: (v.unsure || []).map(String) }, card: m.card });
     }
   }
   const n = st.n;
+  if (st.v.fixed.length && !st.even) { on("polish"); try { keep({ card: (await smooth(me, st.card, { on, signal })).card, even: true }); } catch (e) { if (e.why !== "bad") throw e; } }
   const card = st.card;
-  if (english) { on("english"); try { card.en = (await askJson(me, "You are a careful bilingual editor.", enPrompt(card), { on, signal, cheap: true, think: false }, enShape(card))).o; } catch (e) { if (e.why !== "bad") throw e; } } // 英文没写好，中文照样能用
+  if (english) { on("english"); try { card.en = await english2(me, card, { on, signal }); } catch (e) { if (e.why !== "bad") throw e; } } // 英文没写好，中文照样能用
   on("done");
   return { card, notes: { topic: n.topic, ...st.v, unknown: (n.unknown || []).map(String) } };
 }
