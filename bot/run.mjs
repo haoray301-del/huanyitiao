@@ -46,9 +46,11 @@ if (process.argv[2] === "make") {
   if (waiting.length >= 3 && !WISH) { say(`已经有 ${waiting.length} 条草稿在等你看，先不写新的，免得白花钱。`); process.exit(0); }
   try {
     const seen = [...cards(), ...waiting].slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region, about: c.line }));
-    // 爬虫抓来的标题：打乱，每家最多四条，一共最多两百多条，够挑又不贵
-    const per = {}, radar = (RADAR ? read(RADAR, []) : []).sort(() => Math.random() - .5).filter(x => (per[x.site] = (per[x.site] || 0) + 1) <= 4).slice(0, 220);
-    console.log(`· radar ${radar.length} 条线索`);
+    // 爬虫抓来的标题：每家最多四条；十个大洲轮流拿，一样多，哪边网站多也不会占便宜
+    const per = {}, bag = {};
+    for (const x of (RADAR ? read(RADAR, []) : []).sort(() => Math.random() - .5)) if ((per[x.site] = (per[x.site] || 0) + 1) <= 4) (bag[x.region] ||= []).push(x);
+    const radar = []; for (let i = 0; i < 22; i++) for (const k in bag) if (bag[k][i]) radar.push(bag[k][i]);
+    console.log(`· radar ${radar.length} 条线索：${Object.keys(bag).map(k => k + Math.min(22, bag[k].length)).join(" ")}`);
     const { card, notes } = await make(me, { seen, radar, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
     await localPhotos(card);
     fs.mkdirSync("drafts", { recursive: true });
