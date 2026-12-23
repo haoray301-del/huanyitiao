@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>编辑台 · 换一条</title><link rel="icon" href="icons/192.png">
+<style>
+:root{color-scheme:light dark;--bg:#FBF4EC;--card:#fff;--ink:#1D1411;--dim:#6B5A50;--hot:#B8420F;--on:#fff;--btn:#F0E2D5;--rule:#E7D8CA}
+@media(prefers-color-scheme:dark){:root{--bg:#14100E;--card:#211A17;--ink:#FBEFE4;--dim:#BBA89B;--hot:#FF8A4C;--on:#1A0E07;--btn:#352A25;--rule:#3B2F29}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 20px 80px}h1{margin:0;font-size:30px;line-height:1.3}h2{margin:40px 0 12px;font-size:21px}p{margin:0}.dim{color:var(--dim);font-size:15px}
+.now{display:flex;gap:16px;align-items:center;margin-top:20px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--rule)}.now b{display:block;font-size:20px;line-height:1.4}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;background:#3C9A5F}.dot.run{background:none;border:3px solid var(--hot);border-right-color:transparent;animation:s 1s linear infinite}.dot.bad{background:#C8321E}@keyframes s{to{transform:rotate(1turn)}}
+article{margin-top:14px;border-radius:20px;background:var(--card);border:1px solid var(--rule);overflow:hidden}article img{display:block;width:100%;height:210px;object-fit:cover;background:var(--btn)}.in{padding:18px 20px 20px}.in h3{margin:0;font-size:24px;line-height:1.35}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.b{display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 14px;border:0;border-radius:26px;background:var(--btn);color:var(--ink);font:inherit;font-weight:700;text-decoration:none;text-align:center;cursor:pointer}.b.hot{background:var(--hot);color:var(--on)}.b.w{grid-column:1/-1}.b:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+textarea{width:100%;min-height:96px;margin-top:12px;padding:12px 16px;border:2px solid var(--rule);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit}
+.tip{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--btn);font-weight:700}.old{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--rule)}.old a{color:inherit}
+</style></head><body><main>
+<h1>编辑台</h1><p class="dim">AI 写好的草稿都在这里等你。你不点头，就不会上线。</p>
+<div class="now" role="status"><i class="dot" id="dot"></i><div><b id="st">正在看…</b><span class="dim" id="sub"></span></div></div>
+<h2 id="wh">等你看的</h2><div id="wait"></div>
+<h2>想马上多写一条</h2><p>点下面的按钮，会打开 GitHub。在那页点右边绿色的 <b>Run workflow</b>（中文是“运行工作流”），弹出小框，再点一次里面绿色的按钮，只点一次。然后回到这里看进度。</p>
+<p class="dim" id="peak"></p><p style="margin-top:12px"><a class="b" target="_blank" rel="noopener" id="go">去写一条</a></p>
+<h2>处理过的</h2><div id="old"></div>
+</main><script>
+const OWN = "haoray301-del", REPO = "huanyitiao", WEB = `https://github.com/${OWN}/${REPO}`, API = `https://api.github.com/repos/${OWN}/${REPO}`;
+const $ = i => document.getElementById(i), esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const when = t => { const d = new Date(t), n = new Date(), k = Math.round((new Date(n.toDateString()) - new Date(d.toDateString())) / 864e5); return (k === 0 ? "今天" : k === 1 ? "昨天" : k === -1 ? "明天" : `${d.getMonth() + 1} 月 ${d.getDate()} 日`) + " " + d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }); };
+const get = async u => { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw r.status; return r.json(); };
+$("go").href = WEB + "/actions/workflows/daily.yml";
+const cards = {}; let last = "";
+async function load() {
+  peak();
+  try {
+    const [iss, { workflow_runs: runs }] = await Promise.all([get(API + "/issues?state=all&per_page=30&labels=" + encodeURIComponent("草稿")), get(API + "/actions/runs?per_page=30")]);
+    const feed = await get("feed.json").catch(() => []);
+    const mine = iss.filter(i => i.user.login === "github-actions[bot]" && !i.pull_request).map(i => ({ ...i, id: (/<!-- draft:([\w-]+) -->/.exec(i.body || "") || [])[1] })).filter(i => i.id);
+    const daily = runs.filter(r => r.path.endsWith("daily.yml")), reply = runs.filter(r => r.path.endsWith("reply.yml")), on = daily.find(r => r.status !== "completed"), fix = reply.find(r => r.status !== "completed"), d = daily.find(r => r.conclusion !== "cancelled"), wait = mine.filter(i => i.state === "open");
+    const next = new Date(); next.setUTCHours(10, 23, 0, 0); if (next < Date.now()) next.setUTCDate(next.getUTCDate() + 1);
+    const nx = `下一次自动写：${when(next)} 以后，GitHub 常常会晚几个小时。`, m = r => Math.max(0, Math.floor((Date.now() - new Date(r.run_started_at)) / 6e4));
+    const wrote = d && mine.some(i => Math.abs(new Date(i.created_at) - new Date(d.updated_at)) < 3e5);
+    $("dot").className = "dot" + (on || fix ? " run" : d && d.conclusion === "failure" ? " bad" : "");
+    $("st").textContent = on ? `正在写，已经 ${m(on)} 分钟` : fix ? `正在处理你的回复，已经 ${m(fix)} 分钟` : d && d.conclusion === "failure" ? "上次没写成" : wait.length ? `现在没在写。有 ${wait.length} 条等你看` : "现在没在写，也没有等你看的";
+    $("sub").innerHTML = on ? "一般要十分钟左右。写好了会自动出现在下面，不用刷新。" : fix ? "一两分钟后，结果会自动出现在这里。" : (d ? `上次运行：${when(d.updated_at)}，${d.conclusion === "failure" ? `出错了，<a href="${esc(d.html_url)}" target="_blank" rel="noopener">看原因</a>` : wrote ? "写好了一条" : "没有写出新的"}。` : "") + (wait.length >= 3 ? "已经攒了 3 条，处理掉一条它才会继续写。" : nx);
+    await Promise.all(wait.map(async i => { try { cards[i.id] = await get(`drafts/${i.id}.json`); } catch (e) {} }));
+    $("wh").textContent = wait.length ? `等你看的，${wait.length} 条` : "等你看的";
+    const key = JSON.stringify(wait.map(i => [i.id, i.comments, cards[i.id]]));
+    if (key !== last && !document.querySelector("textarea:focus")) { last = key; $("wait").innerHTML = wait.map(card).join("") || '<p class="dim">没有。新的写好了，会自动出现在这里。</p>'; }
+    $("old").innerHTML = mine.filter(i => i.state === "closed").slice(0, 10).map(i => { const c = feed.find(c => c.id === i.id); return `<div class="old"><span>${esc(i.title.replace(/^草稿：/, ""))}</span>${c ? `<a href="./#${esc(i.id)}">已上线，打开看</a>` : '<span class="dim">没有用</span>'}</div>`; }).join("") || '<p class="dim">还没有。</p>';
+  } catch (e) { $("dot").className = "dot bad"; $("st").textContent = e === 403 || e === 429 ? "看得太勤了，GitHub 让歇一会儿" : "没连上 GitHub"; $("sub").textContent = e === 403 || e === 429 ? "过一小时再打开就好，不影响它写稿。" : "检查一下网络，过一会儿会自动再试。"; }
+}
+function card(i) {
+  const c = cards[i.id], cost = (/约 ([\d.]+) 元人民币/.exec(i.body) || [])[1];
+  return `<article>${c ? `<img src="${esc(c.shots[0].src)}" alt="" style="object-position:${esc(c.shots[0].fit)}">` : ""}<div class="in"><h3>${esc(c ? c.name : i.title.replace(/^草稿：/, ""))}</h3><p>${esc(c ? c.line : "草稿页还在准备，等一两分钟。")}</p><p class="dim">${when(i.created_at)} 写的${cost ? `，花了约 ${cost} 元` : ""}</p>
+<div class="row"><a class="b hot w" target="_blank" href="./?draft=${esc(i.id)}#${esc(i.id)}">先看这条草稿</a>
+<a class="b" target="_blank" rel="noopener" href="${esc(i.html_url)}" data-say="上线">满意，上线</a><a class="b" target="_blank" rel="noopener" href="${esc(i.html_url)}" data-say="不要">不要这条</a>
+<button class="b w" data-fix="${esc(i.id)}">想改一改</button></div>
+<div hidden><textarea aria-label="想怎么改" placeholder="想怎么改，直接写。比如：标题太平淡，换一个"></textarea><a class="b hot" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(i.html_url)}" data-say="改">让 AI 照着改</a></div>
+<p class="tip" hidden></p></div></article>`;
+}
+$("wait").addEventListener("click", async e => {
+  const f = e.target.closest("[data-fix]"), a = e.target.closest("[data-say]");
+  if (f) { const x = f.closest(".in").querySelector("textarea"); x.parentNode.hidden = !x.parentNode.hidden; if (!x.parentNode.hidden) x.focus(); }
+  if (!a) return;
+  const box = a.closest(".in"), tip = box.querySelector(".tip"); let say = a.dataset.say; tip.hidden = false;
+  if (say === "改") { const t = box.querySelector("textarea").value.trim(); if (!t) { e.preventDefault(); tip.textContent = "先在上面写一下想怎么改。"; return; } say = "改：" + t.replace(/^改[：:]\s*/, ""); }
+  tip.textContent = `已经替你复制好了。在刚打开的 GitHub 页面拉到最下面，在输入框里按 Ctrl + V 粘贴，点绿色的 Comment（中文是“评论”），只点一次。`;
+  try { await navigator.clipboard.writeText(say); } catch (x) { tip.textContent = `在刚打开的 GitHub 页面拉到最下面，在输入框里打上：${say}，再点绿色的 Comment（中文是“评论”）。`; }
+});
+function peak() { const d = new Date(), h = d.getUTCHours(), w = d.getUTCDay() % 6 !== 0, on = w && (h >= 1 && h < 4 || h >= 6 && h < 10), end = new Date(d); end.setUTCHours(h < 4 ? 4 : 10, 0, 0, 0); $("peak").textContent = on ? `现在是 DeepSeek 的高峰时段，价钱是平时的两倍。${when(end)} 以后写更便宜。` : "现在是 DeepSeek 的便宜时段。"; }
+load(); setInterval(() => { if (!document.hidden) load(); }, 15e4); let seen = Date.now(); addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - seen > 2e4) { seen = Date.now(); load(); } });
+</script></body></html>

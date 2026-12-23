@@ -32,7 +32,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(kept(req, FONTS));
   if (/^(upload|thumb)\.wikimedia\.org$/.test(u.hostname)) return e.respondWith(kept(new Request(u.href, { mode: "cors", credentials: "omit" }), PICS).catch(() => fetch(req)));
-  if (u.origin !== location.origin || /\/(sw\.js|check\.html)$|\/drafts\//.test(u.pathname)) return;
+  if (u.origin !== location.origin || /\/(sw\.js|check\.html|desk\.html)$|\/drafts\//.test(u.pathname)) return;
   if (req.mode === "navigate") return e.respondWith(newest(req, "./"));
   e.respondWith(/\/(img|icons|lib)\//.test(u.pathname) ? kept(req, PICS) : newest(req, u.origin + u.pathname));
 });
