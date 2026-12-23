@@ -192,7 +192,7 @@ ${c.radar.map((x, i) => `${i}. [${x.place}·${x.site}${x.date ? "·" + x.date : 
 ` : ""}
 请找一件值得写的真事，然后上网把它查透。要求：
 1. 最近一两个月里有新进展，或者正赶上某个整数周年、某项新研究。
-2. 普通人没听过，但一句话就能说清为什么有意思。不要明星、股市、手机发布、中美政治口水仗。不写自杀，不写血腥细节。
+2. 普通人没听过，但一句话就能说清为什么有意思。不要明星、股市、手机发布、中美政治口水仗。要适合大众看：不写血腥、色情、自杀，不教人做危险或违法的事，不拿普通人的不幸当热闹看，不贬低任何民族、宗教、性别，不公开会让当事人有危险的信息。
 3. 一定要用事发当地的语言去搜，读当地媒体和原始出处（官方数据、论文、机构公告），不要只看英文转述。
 4. 至少三家互相独立的来源。每件事的日期要在原文里看到，不能拿报道的发布日期当事情发生的日期。每个数字都要知道是谁说的、哪一年的、量的是什么（“产量少了”和“东西少了”不是一回事）。
 5. 有争议就把各方的说法都找到。
@@ -374,6 +374,7 @@ ${JSON.stringify({ title: c.title, gloss: c.gloss, line: c.line, long: c.long.fi
 重点看：数字量的是什么（产量还是总量，全国还是一地）、年份、单位；有没有把猜测写成结论、把部分说成全部；引文是不是真的说过；翻译对不对；有没有把当事方没确认、只有一家转述的说法当成事实写（尤其是 title 和 line），有就改成“据谁说”，在 title 和 line 里的就换成确认过的事实；当地词的音标和意思对不对，音标拿不准就把它写进 fixes 删掉。
 只输出一个 JSON：
 {"ok":true 或 false。日期、数字、说法写错了，都写进 fixes，这里仍然填 true。只有这件事的核心是假的、怎么改都救不回来，才填 false,
+"fit":true 或 false。适不适合大众看：有血腥、色情、自杀方法，教人做危险或违法的事，拿普通人的不幸当热闹，贬低某个民族、宗教、性别，或者会让当事人有危险，填 false。题目严肃、有争议不算不适合,
 "why":"false 时说明原因",
 "fixes":[{"old":"稿子里原来的一小段，一字不差","new":"改成什么；要整句删掉就填空","why":"为什么，一句话"}],
 "badlinks":["links 里打不开，或者讲的不是这件事的网址"],
@@ -517,7 +518,7 @@ export async function make(me, { seen = [], radar = [], wish = "", english = tru
         keep({ ...await write(redoPrompt(n, st.ph, st.o, v)), first: v.fixes.length ? v.fixes : [{ old: String(v.why || ""), new: "", why: "已重写" }] });
         continue;
       }
-      if (!v.ok) throw new Trouble("wrong", "核对没通过：" + String(v.why || ""));
+      if (!v.ok || v.fit === false) throw new Trouble("wrong", (v.ok ? "不适合大众看：" : "核对没通过：") + String(v.why || ""));
       if (m.done.length) on("mend", m.done.length);
       const wrong = new Set((Array.isArray(v.badlinks) ? v.badlinks : []).map(String)), fine = m.card.links.filter(l => !wrong.has(l[1]));
       if (fine.length > 2) m.card.links = fine; // 核对时发现不相干的网址，去掉

@@ -1,6 +1,7 @@
 // 每天在 GitHub 上跑的机器人。用法：node bot/run.mjs make | reply
 import fs from "node:fs";
 import { AIS, make, revise, Trouble } from "../maker.js";
+import { pages, cards } from "./pages.mjs";
 
 const { AI = "deepseek", AI_KEY = "", AI_MODEL = "", AI_LEVEL = "save", GITHUB_TOKEN = "", GITHUB_REPOSITORY = "", WISH = "", BODY = "", ISSUE = "", GITHUB_STEP_SUMMARY, AI_URL, RADAR, GITHUB_API_URL = "https://api.github.com" } = process.env;
 const [owner, repo] = GITHUB_REPOSITORY.split("/"), site = `https://${(owner || "").toLowerCase()}.github.io/${repo}/`;
@@ -33,7 +34,6 @@ async function localPhotos(card) { // 照片存进仓库，不靠别人的网站
   for (const p of card.shots) await grab(p);
   for (const b of card.long) if (b.t === "img") await grab(b);
 }
-const cards = () => { const f = new Function(fs.readFileSync("cards.js", "utf8") + ";return CARDS"); return [...f(), ...read("feed.json", [])]; };
 const drafts = () => fs.existsSync("drafts") ? fs.readdirSync("drafts").filter(f => /^[\w-]+\.json$/.test(f)).map(f => read("drafts/" + f)) : [];
 
 if (process.argv[2] === "make") {
@@ -45,7 +45,7 @@ if (process.argv[2] === "make") {
   const waiting = drafts();
   if (waiting.length >= 3 && !WISH) { say(`已经有 ${waiting.length} 条草稿在等你看，先不写新的，免得白花钱。`); process.exit(0); }
   try {
-    const seen = [...cards(), ...waiting].slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region, about: c.line }));
+    const seen = [...cards(), ...waiting].slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region, about: c.line })).concat(read("rejected.json", []).slice(-60));
     // 爬虫抓来的标题：每家最多四条；十个大洲轮流拿，一样多，哪边网站多也不会占便宜
     const per = {}, bag = {};
     for (const x of (RADAR ? read(RADAR, []) : []).sort(() => Math.random() - .5)) if ((per[x.site] = (per[x.site] || 0) + 1) <= 4) (bag[x.region] ||= []).push(x);
@@ -76,10 +76,14 @@ if (process.argv[2] === "reply") {
     const feed = read("feed.json", []), card = read(f);
     card.added = new Date().toISOString().slice(0, 10);
     write("feed.json", [...feed.filter(c => c.id !== id), card]); fs.rmSync(f);
+    pages(site, [card]);
     await done(`已经上线：${site}#${id}\n手机上重新打开软件就能看到，最多等几分钟。`, true);
   } else if (/^不要/.test(said)) {
     const c = read(f); [...c.shots, ...c.long.filter(b => b.t === "img")].forEach(p => { if (/^img\/[\w.-]+$/.test(p.src)) fs.rmSync(p.src, { force: true }); });
-    fs.rmSync(f); await done("已经删掉了。", true);
+    // 记下题目，免得过几天又写一遍。只用来避开同一件事，不用来猜谁喜欢什么
+    const why = said.replace(/^不要[：:，,\s]*/, "").slice(0, 100);
+    write("rejected.json", [...read("rejected.json", []), { name: c.name, field: c.field, region: c.region, about: c.line }].slice(-200));
+    fs.rmSync(f); await done("已经删掉了，同一件事以后不会再写。" + (why ? `\n原因：${md(why)}` : ""), true);
   } else if (/^改/.test(said)) {
     try {
       const m = await revise(me, read(f), said.replace(/^改[：:\s]*/, ""), {});

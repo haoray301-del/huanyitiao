@@ -63,6 +63,7 @@ daylight();
 .fig .tap{inset:0}
 .top b,.top .when{display:block;padding-right:86px}
 .top{position:absolute;top:22px;left:20px;right:20px;pointer-events:none;font-size:13px;line-height:1.5;color:#fff}
+.top .cap,.top .when{display:block;padding-right:122px!important}
 .segs{display:flex;gap:5px;margin-bottom:10px}
 .segs i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}.segs i.on{background:#fff}
 .object .segs i{background:var(--seg)}.object .segs i.on{background:var(--ink)}
@@ -147,10 +148,11 @@ daylight();
 <button id="next" type="button" aria-label="换一条，随机"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 34 34"><rect x="3" y="3" width="28" height="28" rx="7" fill="var(--onhot)"/><g fill="var(--hot)"><circle cx="10.5" cy="10.5" r="2.7"/><circle cx="23.5" cy="10.5" r="2.7"/><circle cx="17" cy="17" r="2.7"/><circle cx="10.5" cy="23.5" r="2.7"/><circle cx="23.5" cy="23.5" r="2.7"/></g></svg><span>换一条</span></button>
 </div>
 <style>
-#log,#gear{position:absolute;top:28px;right:8px;width:44px;height:44px;padding:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
-#gear{right:50px}
-.scene~#log,.scene~#gear{color:#fff;filter:drop-shadow(0 1px 5px rgba(0,0,0,.55))}
+#log,#gear,#give{position:absolute;top:28px;right:8px;width:44px;height:44px;padding:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+#gear{right:50px}#give{right:92px}
+.scene~#log,.scene~#gear,.scene~#give{color:#fff;filter:drop-shadow(0 1px 5px rgba(0,0,0,.55))}
 </style>
+<button id="give" type="button" aria-label="发给朋友"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12v7a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-7"/></svg></button>
 <button id="gear" type="button" aria-label="设置"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.8l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/></svg></button>
 <button id="log" type="button" aria-label="看过的"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.7-6.2L3.5 8.3M3.5 3.8v4.5H8M12 7.5V12l3.2 2"/></svg></button>
 <p id="toast" role="status"></p>
@@ -194,7 +196,7 @@ html:lang(en) .scene h1:not(.sign){padding-bottom:.08em}html:lang(en) .body{line
 .num{display:flex;align-items:baseline;gap:14px;margin-top:8px!important;font-size:15px;line-height:1.5}
 .num b{flex:0 0 108px;font-size:29px;line-height:1.2;color:var(--ink)}.num:last-child b{font-size:36px;color:var(--hot)}
 dl{margin:12px 0 0}dt{margin-top:16px;font-weight:700;color:var(--ink)}dd{margin:2px 0 0}
-#more{display:block;width:100%;margin:44px 0 22px;height:58px;border-radius:29px;background:var(--hot);color:var(--onhot);font-size:17px;font-weight:700}
+#more{display:block;width:100%;margin:0;height:58px;border-radius:29px;background:var(--hot);color:var(--onhot);font-size:17px;font-weight:700}
 details{border-top:1px solid var(--rule);font-size:15px;color:var(--dim)}
 summary{padding:14px 0;cursor:pointer}details p{margin-bottom:6px}
 details a{display:block;padding:10px 0}
@@ -233,6 +235,13 @@ details a{display:block;padding:10px 0}
 </section>
 
 <style>
+#send{position:fixed;inset:0;z-index:7;background:rgba(12,8,7,.72);display:grid;place-items:end center}#send[hidden],#send [hidden]{display:none!important}
+#send>div{display:flex;flex-direction:column;width:100%;max-width:480px;max-height:96dvh;padding:14px 20px max(18px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:var(--bg);animation:rise .35s var(--ease)}
+#send header{display:flex;justify-content:space-between;align-items:center}#send h2{font-size:22px}#send h2:focus{outline:none}#sendquit{width:44px;height:44px;padding:0;border-radius:50%;background:var(--btn);display:grid;place-items:center}
+#poster{flex:1;min-height:180px;margin:10px 0 14px;overflow:hidden auto;border-radius:16px;background:#120D0B;display:grid;place-items:center}#poster img{display:block;width:100%;height:auto;align-self:start}#sendsay{padding:20px;color:#EADCD1;text-align:center}
+#sendacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sendacts button{min-height:50px;border-radius:25px;background:var(--btn);font-weight:700}#sendacts .hot{background:var(--hot);color:var(--onhot);grid-column:1/-1}
+@media(min-width:900px){#send{place-items:center}#send>div{border-radius:26px;max-height:92dvh}}
+.ends{display:grid;grid-template-columns:1fr auto;gap:10px;margin:44px 0 22px}#tell{height:58px;padding:0 24px;border-radius:29px;background:var(--btn);font-weight:700}
 #opts{position:fixed;inset:0;z-index:6;background:rgba(12,8,7,.38);display:flex;flex-direction:column;justify-content:flex-end}
 #opts[hidden]{display:none}
 #opts form{width:100%;max-width:460px;max-height:100%;margin:0 auto;padding:18px 20px 30px;overflow:hidden auto;background:var(--sheet);border-radius:24px 24px 0 0;animation:rise .3s var(--ease)}
@@ -249,6 +258,11 @@ details a{display:block;padding:10px 0}
 #opts input:focus-visible+span{outline:3px solid var(--ink)}
 #sample{margin-top:12px;font-size:calc(17px*var(--z));line-height:1.7}
 </style>
+<section id="send" role="dialog" aria-modal="true" aria-labelledby="sh" hidden>
+<div><header><h2 id="sh" tabindex="-1">发给朋友</h2><button id="sendquit" type="button" aria-label="关闭"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
+<div id="poster"><p id="sendsay" role="status"></p></div>
+<div id="sendacts"><button id="sendgo" class="hot" type="button">发出去</button><button id="sendcopy" type="button">复制图片</button><button id="sendsave" type="button">存成图片</button><button id="sendlink" type="button">复制链接</button></div></div>
+</section>
 <section id="opts" role="dialog" aria-modal="true" aria-labelledby="oh" hidden>
 <form>
 <header><h2 id="oh" tabindex="-1">设置</h2><button id="done" type="button">好了</button></header>
@@ -290,7 +304,7 @@ details a{display:block;padding:10px 0}
 .photo img{height:100%!important;-webkit-mask-image:none!important;mask-image:none!important}
 #card .shade{right:auto;width:var(--w);background:linear-gradient(rgba(12,8,7,.72),rgba(12,8,7,.34) 11%,rgba(12,8,7,0) 21%),linear-gradient(to top,rgba(12,8,7,.5),rgba(12,8,7,0) 12%)}
 .tap,.fig .tap{inset:0 auto 0 0;width:var(--w)}.fig .tap{width:auto;right:0}
-.top{top:26px;left:30px;right:auto;width:calc(var(--w) - 60px);font-size:15px}.top b,.top .when{padding:0}
+.top{top:26px;left:30px;right:auto;width:calc(var(--w) - 60px);font-size:15px}.top .cap,.top .when{padding:0!important}
 .object>.segs{position:absolute;top:28px;left:30px;width:calc(var(--w) - 60px);margin:0}
 #card .credit,.object .note{display:block;position:absolute;top:auto;right:auto;left:30px;bottom:24px;max-width:calc(var(--w) - 60px);margin:0;padding:0;background:none;writing-mode:horizontal-tb;font-size:13px;letter-spacing:0;color:rgba(255,255,255,.86);text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .object .note{color:var(--dim)!important;text-shadow:none!important}
@@ -314,8 +328,8 @@ details a{display:block;padding:10px 0}
 #dig svg{scale:1 -1}
 #next{width:auto;height:68px;padding:0 28px;border-radius:34px;flex-direction:row;gap:12px;transition:filter .2s}#next span{font-size:18px}#next svg{width:28px;height:28px}
 #dig:hover,#next:hover{filter:brightness(1.12)}
-#gear,#log{top:20px;color:var(--ink)!important;filter:none!important}#log{right:calc(var(--gap) - 12px)}#gear{right:calc(var(--gap) + 36px)}
-#gear:hover,#log:hover{background:var(--btn)}
+#gear,#log,#give{top:20px;color:var(--ink)!important;filter:none!important}#log{right:calc(var(--gap) - 12px)}#gear{right:calc(var(--gap) + 36px)}#give{right:calc(var(--gap) + 84px)}
+#gear:hover,#log:hover,#give:hover{background:var(--btn)}
 #toast{left:calc(var(--w)/2 + 50vw);bottom:calc(clamp(28px,5vh,56px) + 84px)}
 #deep{width:calc(100% - var(--w));margin-left:var(--w);padding:0 var(--gap) 64px;border-radius:0}
 .lift #deep{box-shadow:none}
@@ -471,7 +485,7 @@ let conv = null; // 选了繁体才有
 let EN = null; // 选了英文才有：{ id: 英文稿 }
 const UI = {
   "往上滑，看整件事的细节": "Swipe up for the full story", "我想深挖": "Dig deeper", "换一条": "Another", "换一条，随机": "Another one, at random", "设置": "Settings", "看过的": "Seen",
-  "好了": "Done", "听一下": "Listen to", "这台设备念不出来": "This device can't say it", "白天还是夜晚": "Day or night", "跟随系统": "Match device", "白天": "Day", "夜晚": "Night", "字号": "Text size", "小": "S", "标准": "M", "大": "L", "特大": "XL",
+  "好了": "Done", "听一下": "Listen to", "发给朋友": "Share", "发出去": "Send", "复制图片": "Copy image", "存成图片": "Save image", "复制链接": "Copy link", "正在做图…": "Making the image…", "这张图没做成，可以先复制链接。": "The image didn't work. You can copy the link instead.", "长按图片，就能发给朋友": "Press and hold the image to send it", "没发出去，先存成图片再发": "That didn't send. Save the image and send it", "复制好了，去聊天里粘贴": "Copied. Paste it into a chat", "没复制成，先存成图片再发": "Couldn't copy. Save the image and send it", "链接复制好了": "Link copied", "换一条": "换一条", "AI 写的，没有人核对过": "Written by AI, not checked by a person", "一次只看一件你平时看不到的事": "One story at a time, from outside your feed", "扫码打开这个软件": "Scan to open the app", "扫码看整件事": "Scan for the whole story", "这台设备念不出来": "This device can't say it", "白天还是夜晚": "Day or night", "跟随系统": "Match device", "白天": "Day", "夜晚": "Night", "字号": "Text size", "小": "S", "标准": "M", "大": "L", "特大": "XL",
   "正文会是这么大的字。": "Articles will be this size.", "语言": "Language", "封面照片自动换": "Cover photos", "自动换": "Auto", "我自己滑": "I'll swipe",
   "关闭": "Close", "搜地名、东西，正文里的字也行": "Search a place, a thing, any word", "在看过的里面搜": "Search what you've seen", "看下一张照片": "Next photo", "看上一张照片": "Previous photo", "往下滚，看整件事的细节": "Scroll down for the full story", "现在没联网，这张照片还没存下来": "You're offline and this photo isn't saved yet", "收起": "Back to the cover",
   "读完了，换一条": "Done reading, another", "资料来源": "Sources", "正文是根据这些报道写成中文的，不用点开也能看全。": "The article was written from these reports. You don't need to open them to get the whole story.",
@@ -738,7 +752,7 @@ function drawDeep(c) {
     `<header><h2 id="dh">${esc(c.head)}</h2><button id="shut" type="button" aria-label="${T("收起")}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M4 11l6 6 6-6"/></svg></button><i id="prog"></i></header>
      <p class="mins">${esc(c.field)}${EN ? `, about ${Math.max(1, Math.round(count / 220))} min read` : T(`，约 ${Math.max(1, Math.round(words / 300))} 分钟读完`)}${c.ai ? esc(EN ? `. Written by ${c.ai}${c.mine ? ", not checked by a person" : ""}` : T(`。${c.ai} 写的${c.mine ? "，没有人核对过" : ""}`)) : ""}</p>
      <div class="body">${blocks.map(b => draw[b.t](b)).join("")}</div>
-     <button id="more" type="button">${T("读完了，换一条")}</button>
+     <div class="ends"><button id="more" type="button">${T("读完了，换一条")}</button><button id="tell" type="button">${T("发给朋友")}</button></div>
      <details><summary>${T("资料来源")}</summary><p>${T("正文是根据这些报道写成中文的，不用点开也能看全。")}</p>${c.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</details>`;
   $("shut").onclick = toCover;
   $("more").onclick = roll;
@@ -887,19 +901,51 @@ function past(open) {
 const quitPast = () => { if (fromPage) history.back(); else location.hash = cur ? cur.id : ""; };
 
 function route() {
-  const list = location.hash === "#seen-list", set = location.hash === "#options", own = !!panel && location.hash === "#my-ai"; // 走地址栏，手机的“返回”就能关掉
-  if ((list || set || own) && !cur) render(pick());
+  const list = location.hash === "#seen-list", set = location.hash === "#options", own = !!panel && location.hash === "#my-ai", give = location.hash === "#share"; // 走地址栏，手机的“返回”就能关掉
+  if ((list || set || own || give) && !cur) render(pick());
   past(list);
   options(set);
   if (panel) panel(own);
-  stage.inert = list || set || own;
-  if (list || set || own) return;
+  sending(give);
+  stage.inert = list || set || own || give;
+  if (list || set || own || give) return;
   fromPage = false;
   const c = byId[location.hash.slice(1)];
   if (c && (!cur || c.id !== cur.id)) render(c); else if (!cur) render(pick());
 }
 
 $("log").onclick = () => { fromPage = true; location.hash = "seen-list"; };
+// ---- 发给朋友：做成一张图。只存在自己手机上的那几条，二维码打开的是软件首页 ----
+let made = null;
+const linkOf = c => new URL(c.mine || draft && c.id === draft.id ? "./" : `s/${c.id}.html`, location.origin + location.pathname).href;
+async function sending(open) {
+  if (open === !$("send").hidden) return;
+  $("send").hidden = !open;
+  if (!open) { if (made && made.show) URL.revokeObjectURL(made.show); made = null; $("poster").querySelectorAll("img").forEach(i => i.remove()); return; }
+  const c = cur, me = made = { url: linkOf(c) }, acts = [...document.querySelectorAll("#sendacts button")];
+  clearInterval(timer); acts.forEach(b => { b.disabled = true; }); $("sendgo").hidden = true; $("sendcopy").hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && wide.matches);
+  $("sendsay").hidden = false; $("sendsay").textContent = T("正在做图…"); $("sh").focus({ preventScroll: true });
+  try {
+    const { poster } = await import("./share.js");
+    const cv = await poster(c, shot, me.url, { name: T("换一条"), slogan: T(c.mine ? "AI 写的，没有人核对过" : "一次只看一件你平时看不到的事"), scan: T(c.mine ? "扫码打开这个软件" : "扫码看整件事"), comma: EN ? ". " : "，" });
+    const jpg = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .9));
+    if (made !== me) return;
+    me.cv = cv; me.file = new File([jpg], `${T("换一条")}-${c.id}.jpg`, { type: "image/jpeg" }); me.show = URL.createObjectURL(jpg);
+    const i = new Image(); i.src = me.show; i.alt = `${c.title.replace("\n", "")}${EN ? ". " : "。"}${c.line || ""}`; $("poster").append(i);
+    $("sendsay").hidden = true; acts.forEach(b => { b.disabled = false; });
+    const can = navigator.canShare && navigator.canShare({ files: [me.file] }); $("sendgo").hidden = !can || !$("sendcopy").hidden;
+    $("sendcopy").classList.toggle("hot", !$("sendcopy").hidden);
+    if (!can && !wide.matches) toast(T("长按图片，就能发给朋友"));
+  } catch (e) { if (made === me) { $("sendsay").textContent = T("这张图没做成，可以先复制链接。"); $("sendlink").disabled = false; } }
+}
+$("sendgo").onclick = async () => { try { await navigator.share({ files: [made.file] }); } catch (e) { if (e.name !== "AbortError") toast(T("没发出去，先存成图片再发")); } };
+$("sendcopy").onclick = async () => { try { const png = new Promise(ok => made.cv.toBlob(ok, "image/png")); await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]); toast(T("复制好了，去聊天里粘贴")); } catch (e) { toast(T("没复制成，先存成图片再发")); } };
+$("sendsave").onclick = () => { const a = document.createElement("a"); a.href = made.show; a.download = made.file.name; a.click(); };
+$("sendlink").onclick = async () => { try { await navigator.clipboard.writeText(made.url); toast(T("链接复制好了")); } catch (e) { toast(made.url); } };
+$("sendquit").onclick = () => quitPast(); $("send").onclick = e => { if (e.target === e.currentTarget) quitPast(); };
+$("give").onclick = () => { fromPage = true; location.hash = "share"; };
+$("deep").addEventListener("click", e => { if (e.target.closest("#tell")) $("give").onclick(); });
+
 $("gear").onclick = () => { fromPage = true; location.hash = "options"; };
 $("done").onclick = quitPast;
 $("quit").onclick = quitPast;
@@ -975,7 +1021,7 @@ addEventListener("keydown", e => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (step && $("past").hidden && $("opts").hidden && stage.scrollTop < 5 && cur.shots[shot + step]) { clearInterval(timer); showShot(shot + step); }
 });
-addEventListener("keydown", e => { if (e.key === "Escape") $("past").hidden && $("opts").hidden ? toCover() : quitPast(); });
+addEventListener("keydown", e => { if (e.key === "Escape") $("past").hidden && $("opts").hidden && $("send").hidden ? toCover() : quitPast(); });
 addEventListener("resize", () => { fit(); onScroll(); });
 // 先把接下来最可能看到的图片悄悄取回来，换的时候不等。只取一部分，省流量
 function fetchAhead() {
