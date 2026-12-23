@@ -1,0 +1,23 @@
+name: 试一下爬虫
+on:
+  workflow_dispatch:
+  push:
+    paths: ["radar/**"] # 改了网站名单，自动试一遍
+permissions:
+  contents: read
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 去各家网站看看
+        run: |
+          python3 radar/radar.py /tmp/radar.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'P'
+          import json
+          clues = json.load(open("/tmp/radar.json"))
+          print("\n随便看几条：")
+          for c in clues[:40]:
+              print("-", c["date"], c["place"], "|", c["title"])
+          P
