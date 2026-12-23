@@ -21,7 +21,10 @@ from urllib.parse import urlencode
 
 import numpy as np
 from PIL import Image
-from rembg import new_session, remove
+try:
+    from rembg import new_session, remove
+except ImportError:                   # 只有真去背景时才要它；跑测试不用装
+    new_session = remove = None
 
 import radar                          # 旁边那个爬虫，下载的本事直接借来用
 
@@ -31,6 +34,8 @@ WANT = 20                             # 最后留多少件给 AI 挑
 KINDS = ["Sculpture", "Ceramic", "Metalwork", "Jewelry", "Arms and Armor", "Glass", "Ivory", "Wood",
          "Musical Instrument", "Lacquer", "Jade", "Amulets", "Mask", "Enamel", "Stone"]
 ROOMS = [3, 4, 5, 6, 7, 10, 12, 13, 14, 17, 18]          # 大都会的展厅编号，跳过绘画、版画、照片、服装
+DARK = 0.2                            # 藏品亮度低于这个就放暖灰底，页面 index.html 和 share.js 里用的是同一个数
+BLACK, WALL = "#0c0807", "#d8d2c6"    # 普通藏品的黑底；很暗的藏品（黑漆器、铁器、黑曜石）放的暖灰底，像博物馆的展墙
 FLAT = r"paint|print|photo|draw|textile|manuscript|fragment|page|leaf|scroll|book"   # 平的、碎的，放在黑底上不好看
 NOT_FOR_SHOW = r"mumm|skull|skeleton|human (hair|bone|remain)|relic of|scalp"        # 人的遗骸不展示
 
@@ -87,6 +92,22 @@ def main_color(cut):
     return "#%02x%02x%02x" % (int(r * 255), int(g * 255), int(b * 255))
 
 
+def light(cut):
+    """这件东西整体有多亮：0 是全黑，1 是全白。只看抠出来的部分，按人眼的感觉算。
+    取中间值，不取平均：黑漆盒上有一圈金边，平均值会被金边拉高，可大半个盒子还是黑的，放黑底照样看不清。"""
+    a = np.asarray(cut.convert("RGBA"), dtype=np.float32) / 255
+    solid = a[a[..., 3] > 0.5]
+    if not len(solid):
+        return 0.5
+    seen = solid[:, 0] * 0.2126 + solid[:, 1] * 0.7152 + solid[:, 2] * 0.0722
+    return round(float(np.median(seen)), 3)
+
+
+def wall_of(bright):
+    """很暗的藏品放暖灰底，其余黑底。"""
+    return WALL if bright < DARK else BLACK
+
+
 def cut_out(photo, tool):
     """去掉背景。抠得不干净就返回 None。"""
     picture = Image.open(BytesIO(photo)).convert("RGB")
@@ -128,20 +149,22 @@ def main():
         places[one["culture"][:12]] = places.get(one["culture"][:12], 0) + 1
         number = len(kept)
         one["tone"] = main_color(cut)
-        cut.thumbnail((1500, 1500))
-        cut.save(out / f"{number}.webp", quality=86)
+        one["light"] = light(cut)                          # 页面按这个选黑底还是暖灰底
+        ground = wall_of(one["light"])
+        cut.thumbnail((1200, 1200))                        # 手机屏幕三倍清晰度也够了，一张两三百 KB
+        cut.save(out / f"{number}.webp", quality=80, method=6)
         look = cut.copy()
         look.thumbnail((460, 460))
-        black = Image.new("RGB", look.size, "#0c0807")     # 给 AI 看的小图，放在黑底上，跟封面一样
-        black.paste(look, mask=look.getchannel("A"))
-        black.save(out / f"{number}-small.webp", quality=80)
-        share = Image.new("RGB", (1200, 630), "#0c0807")   # 链接发到聊天里时显示的图
+        small = Image.new("RGB", look.size, ground)        # 给 AI 看的小图，底色跟封面一样
+        small.paste(look, mask=look.getchannel("A"))
+        small.save(out / f"{number}-small.webp", quality=80)
+        share = Image.new("RGB", (1200, 630), ground)      # 链接发到聊天里时显示的图
         big = cut.copy()
         big.thumbnail((1100, 570))
         share.paste(big, ((1200 - big.width) // 2, (630 - big.height) // 2), big.getchannel("A"))
         share.save(out / f"{number}-share.jpg", quality=84)
         kept.append({**one, "file": str(out / f"{number}.webp"), "small": str(out / f"{number}-small.webp")})
-        print(f"✅ {one['title'][:60]}，{one['date']}，{one['culture'][:40]}")
+        print(f"✅ {one['title'][:60]}，{one['date']}，{one['culture'][:40]}，亮度 {one['light']}{'，暖灰底' if ground == WALL else ''}")
     (out / "list.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n留下 {len(kept)} 件。")
 

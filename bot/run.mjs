@@ -1,5 +1,6 @@
 // 每天在 GitHub 上跑的机器人。用法：node bot/run.mjs make | reply
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import { AIS, make, revise, Trouble } from "../maker.js";
 import { pages, cards } from "./pages.mjs";
 
@@ -19,7 +20,12 @@ const WHY = { key: "密钥不对，或者已经失效。去仓库的 Settings �
 const cost = () => me.used ? (me.used.usd ? `这次大约花了 ${me.used.usd.toFixed(2)} 美元，约 ${(me.used.usd * 7).toFixed(1)} 元人民币。` : "") + `用的是“${me.level === "smart" ? "更聪明" : "省钱"}”，读 ${me.used.in}，写 ${me.used.out} token。` : "";
 const md = t => String(t).replace(/@/g, "@\u200b").replace(/[<>]/g, "");
 
-async function localPhotos(card) { // 照片存进仓库，不靠别人的网站
+// 压缩成适合手机的大小（WebP，最长边 1280），返回新的文件名。这台电脑上没有 Pillow 就先存原图，不耽误写稿
+function shrink(f) {
+  try { return execFileSync("python3", ["bot/shrink.py", f], { encoding: "utf8" }).trim() || f; }
+  catch (e) { console.log(`::warning::照片没压缩，先存了原图：${f}`); return f; }
+}
+async function localPhotos(card) { // 照片存进仓库，页面只从自己网站拿，不靠别人的网站
   const kept = new Map();
   const grab = async p => {
     if (/^img\//.test(p.src)) return;
@@ -31,7 +37,7 @@ async function localPhotos(card) { // 照片存进仓库，不靠别人的网站
       const r = await fetch(p.src, { headers: UA });
       if (!r.ok) throw new Trouble("bad", "照片下载不下来 " + r.status);
       const f = `img/${card.id}-${kept.size + 1}.${/png/.test(r.headers.get("content-type")) ? "png" : /webp/.test(r.headers.get("content-type")) ? "webp" : "jpg"}`;
-      fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); kept.set(p.src, f);
+      fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); kept.set(p.src, shrink(f));
     }
     p.src = kept.get(p.src); delete p.page;
   };

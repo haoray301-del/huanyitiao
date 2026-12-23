@@ -374,9 +374,10 @@ function shape(o, n, ph, ctx, urls, round = 0) {
     ...(hero === "title" ? {} : { hero }), title, size: Math.max(30, Math.min(hero === "num" ? 150 : 100, Math.floor(345 / Math.max(2, wide)))),
     line: s(o.line, "line", 75), head: s(o.head, "head", 24), ai: ctx.ai
   };
-  if (n.thing) { // 博物馆的：黑底，一件东西，上面一行小字写年代和地方
+  if (n.thing) { // 博物馆的：黑底（很暗的藏品换暖灰底），一件东西，上面一行小字写年代和地方
     Object.assign(c, { type: "object", black: true, over: `${n.when}，${n.place}`, size: Math.max(26, Math.min(44, Math.floor(335 / Math.max(6, wide)))) });
     if (n.thing.tone) c.tone = n.thing.tone;
+    if (typeof n.thing.light === "number" && n.thing.light >= 0 && n.thing.light <= 1) c.light = n.thing.light; // 藏品多亮，页面按它选黑底还是暖灰底
     if (wide > 13) bad.push("title 每行最多 11 个字，用\\n分两行");
   }
   if (hero === "word") { c.lang = String(n.lang || "").slice(0, 8) || "en"; c.face = /[\u0600-\u06ff\u0e00-\u0e7f\u0900-\u097f]/.test(title) ? "sans" : "serif"; }
