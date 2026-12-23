@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { AIS, make, revise, Trouble } from "../maker.js";
 import { pages, cards } from "./pages.mjs";
 
-const { AI = "deepseek", AI_KEY = "", AI_MODEL = "", AI_LEVEL = "save", GITHUB_TOKEN = "", GITHUB_REPOSITORY = "", WISH = "", BODY = "", ISSUE = "", GITHUB_STEP_SUMMARY, AI_URL, RADAR, GITHUB_API_URL = "https://api.github.com" } = process.env;
+const { AI = "deepseek", AI_KEY = "", AI_MODEL = "", AI_LEVEL = "save", GITHUB_TOKEN = "", GITHUB_REPOSITORY = "", WISH = "", BODY = "", ISSUE = "", GITHUB_STEP_SUMMARY, AI_URL, RADAR, MUSEUM, GITHUB_API_URL = "https://api.github.com" } = process.env;
 const [owner, repo] = GITHUB_REPOSITORY.split("/"), site = `https://${(owner || "").toLowerCase()}.github.io/${repo}/`;
 const UA = { "user-agent": `huanyitiao-bot/1.0 (https://github.com/${GITHUB_REPOSITORY})` };
 const me = { ai: AIS[AI] ? AI : "deepseek", key: AI_KEY.trim(), model: AI_MODEL.trim() || undefined, level: AI_LEVEL, url: AI_URL };
@@ -23,6 +23,9 @@ async function localPhotos(card) { // 照片存进仓库，不靠别人的网站
   const kept = new Map();
   const grab = async p => {
     if (/^img\//.test(p.src)) return;
+    if (!kept.has(p.src) && p.src.startsWith("file:")) { // 博物馆的照片，已经在这台机器上去好底了
+      const f = `img/${card.id}-${kept.size + 1}.webp`; fs.copyFileSync(p.src.slice(5), f); kept.set(p.src, f);
+    }
     if (!kept.has(p.src)) {
       const r = await fetch(p.src, { headers: UA });
       if (!r.ok) throw new Trouble("bad", "照片下载不下来 " + r.status);
@@ -51,14 +54,16 @@ if (process.argv[2] === "make") {
     for (const x of (RADAR ? read(RADAR, []) : []).sort(() => Math.random() - .5)) if ((per[x.site] = (per[x.site] || 0) + 1) <= 4) (bag[x.region] ||= []).push(x);
     const radar = []; for (let i = 0; i < 22; i++) for (const k in bag) if (bag[k][i]) radar.push(bag[k][i]);
     console.log(`· radar ${radar.length} 条线索：${Object.keys(bag).map(k => k + Math.min(22, bag[k].length)).join(" ")}`);
-    const { card, notes } = await make(me, { seen, radar, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
+    const things = (MUSEUM && !WISH ? read(MUSEUM, []) : []).map(t => ({ ...t, src: "file:" + t.file, mime: "image/webp", data: fs.readFileSync(t.small).toString("base64") }));
+    if (things.length) console.log(`· museum ${things.length} 件藏品`);
+    const { card, notes } = await make(me, { seen, radar, things, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
     await localPhotos(card);
     fs.mkdirSync("drafts", { recursive: true });
     write(`drafts/${card.id}.json`, card);
     const list = (h, a) => a.length ? `\n**${h}**\n${a.map(x => "- " + md(x)).join("\n")}\n` : "";
     write("/tmp/issue.json", {
       title: `草稿：${md(card.name)}`, labels: ["草稿"],
-      body: `### [点这里看草稿](${site}?draft=${card.id}#${card.id})\n（刚写好时要等一两分钟才打得开）\n\n${md(notes.topic)}\n${notes.clue ? `\n线索来自 ${md(notes.clue.place)}的 ${md(notes.clue.site)}：[${md(notes.clue.title).replace(/[[\]]/g, "")}](${/^https?:\/\/[^\s()]+$/.test(notes.clue.link) ? notes.clue.link : site})\n` : ""}\n**在下面回复：**\n- \`上线\`：放进软件\n- \`不要\`：删掉\n- \`改：标题太平淡\`：按你说的改，可以改很多次\n${list("核对时已经改掉的", notes.fixed.map(x => `${x.old} → ${x.new || "删掉"}（${x.why || ""}）`))}${list("需要你留意的", [...notes.unsure, ...notes.unfixed.map(x => `“${x.old}”可能有问题：${x.why || ""}`)])}${list("本来就没有定论的", notes.unknown)}\n${me.ai === "deepseek" ? "" : ""}<sub>${AIS[me.ai].name} 写的，${notes.seen ? "照片它一张张看过，也请你看一眼。" : "它没能看到照片，请看一眼照片对不对得上。"}${cost()}</sub>\n<!-- draft:${card.id} -->`
+      body: `### [点这里看草稿](${site}?draft=${card.id}#${card.id})\n（刚写好时要等一两分钟才打得开）\n\n${md(notes.topic)}\n${notes.clue ? `\n来自 ${md(notes.clue.place)}的 ${md(notes.clue.site)}：[${md(notes.clue.title).replace(/[[\]]/g, "")}](${/^https?:\/\/[^\s()]+$/.test(notes.clue.link) ? notes.clue.link : site})\n` : ""}\n**在下面回复：**\n- \`上线\`：放进软件\n- \`不要\`：删掉\n- \`改：标题太平淡\`：按你说的改，可以改很多次\n${list("核对时已经改掉的", notes.fixed.map(x => `${x.old} → ${x.new || "删掉"}（${x.why || ""}）`))}${list("需要你留意的", [...notes.unsure, ...notes.unfixed.map(x => `“${x.old}”可能有问题：${x.why || ""}`)])}${list("本来就没有定论的", notes.unknown)}\n${me.ai === "deepseek" ? "" : ""}<sub>${AIS[me.ai].name} 写的，${notes.seen ? "照片它一张张看过，也请你看一眼。" : "它没能看到照片，请看一眼照片对不对得上。"}${cost()}</sub>\n<!-- draft:${card.id} -->`
     });
     say(`写好了一条草稿：${card.name}`);
   } catch (e) { say(`今天没写成。${WHY[e.why] || "程序出错了。"}\n\n\`\`\`\n${String(e.message).slice(0, 400)}\n\`\`\``); process.exit(["busy", "bad", "net", "cut", "no", "wrong"].includes(e.why) ? 0 : 1); }

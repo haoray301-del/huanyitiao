@@ -31,9 +31,10 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 // 页面画出来之前就定好深浅色，免得闪一下
 var OPT = { size: 1, lang: "s", mode: "auto", play: true };
 try { Object.assign(OPT, JSON.parse(localStorage.getItem("huanyitiao-options-v1"))); } catch (e) {}
+var BLACK = false; // 博物馆的东西永远放在黑底上，不跟着白天黑夜变
 function daylight() {
   var out = document.documentElement.dataset.theme;
-  var day = OPT.mode === "day" || OPT.mode !== "night" && (out ? out === "light" : matchMedia("(prefers-color-scheme:light)").matches);
+  var day = !BLACK && (OPT.mode === "day" || OPT.mode !== "night" && (out ? out === "light" : matchMedia("(prefers-color-scheme:light)").matches));
   document.documentElement.classList.toggle("day", day);
   return day;
 }
@@ -571,6 +572,7 @@ let barColor = "#fff";
 function look() { document.querySelector('meta[name="theme-color"]').content = daylight() ? barColor : "#0C0807"; }
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function paint(c) {
+  BLACK = !!c.black;
   const hex = v => /^#[0-9a-f]{6}$/i.test(v), sp = SPARE[[...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % SPARE.length];
   const tone = hex(c.tone) ? c.tone : sp[0], wash = rgb(hex(c.wash) ? c.wash : hex(c.tone) ? c.tone : sp[1]);
   const mix = k => wash.map(v => Math.round(255 - (255 - v) * k)).join(","), set = (k, v) => document.documentElement.style.setProperty(k, v);

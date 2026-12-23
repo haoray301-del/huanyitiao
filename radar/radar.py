@@ -49,11 +49,11 @@ def allowed(url):
     return rules.can_fetch(NAME, url)
 
 
-def clean(text):
+def clean(text, most=160):
     """去掉标题里的网页代码和多余的空格。"""
     text = html.unescape(html.unescape(text or ""))
     text = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"\s+", " ", text).strip()[:160]
+    return re.sub(r"\s+", " ", text).strip()[:most]
 
 
 def read_date(text):

@@ -1,23 +1,13 @@
 name: 试一下爬虫
-on:
-  workflow_dispatch:
-  push:
-    paths: ["radar/**"] # 改了网站名单，自动试一遍
-permissions:
-  contents: read
+on: { push: { branches: [shiyan] } }
+permissions: { contents: write }
 jobs:
-  radar:
+  try:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: 去各家网站看看
-        run: |
-          python3 radar/radar.py /tmp/radar.json | tee -a "$GITHUB_STEP_SUMMARY"
-          python3 - <<'P'
-          import json
-          clues = json.load(open("/tmp/radar.json"))
-          print("\n随便看几条：")
-          for c in clues[:40]:
-              print("-", c["date"], c["place"], "|", c["title"])
-          P
+      - run: |
+          pip install -q "rembg[cpu]==2.0.*" pillow numpy
+          python3 radar/museum.py out/museum
+          git config user.name x; git config user.email x@x
+          git checkout -q --orphan r; git rm -rqf --cached . ; git add -f out/museum; git commit -qm x; git push -qf origin HEAD:shiyan-jieguo
