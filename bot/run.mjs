@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { AIS, make, revise, Trouble } from "../maker.js";
 
-const { AI = "deepseek", AI_KEY = "", AI_MODEL = "", AI_LEVEL = "save", GITHUB_TOKEN = "", GITHUB_REPOSITORY = "", WISH = "", BODY = "", ISSUE = "", GITHUB_STEP_SUMMARY, AI_URL, GITHUB_API_URL = "https://api.github.com" } = process.env;
+const { AI = "deepseek", AI_KEY = "", AI_MODEL = "", AI_LEVEL = "save", GITHUB_TOKEN = "", GITHUB_REPOSITORY = "", WISH = "", BODY = "", ISSUE = "", GITHUB_STEP_SUMMARY, AI_URL, RADAR, GITHUB_API_URL = "https://api.github.com" } = process.env;
 const [owner, repo] = GITHUB_REPOSITORY.split("/"), site = `https://${(owner || "").toLowerCase()}.github.io/${repo}/`;
 const UA = { "user-agent": `huanyitiao-bot/1.0 (https://github.com/${GITHUB_REPOSITORY})` };
 const me = { ai: AIS[AI] ? AI : "deepseek", key: AI_KEY.trim(), model: AI_MODEL.trim() || undefined, level: AI_LEVEL, url: AI_URL };
@@ -46,14 +46,17 @@ if (process.argv[2] === "make") {
   if (waiting.length >= 3 && !WISH) { say(`已经有 ${waiting.length} 条草稿在等你看，先不写新的，免得白花钱。`); process.exit(0); }
   try {
     const seen = [...cards(), ...waiting].slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region, about: c.line }));
-    const { card, notes } = await make(me, { seen, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
+    // 爬虫抓来的标题：打乱，每家最多四条，一共最多两百多条，够挑又不贵
+    const per = {}, radar = (RADAR ? read(RADAR, []) : []).sort(() => Math.random() - .5).filter(x => (per[x.site] = (per[x.site] || 0) + 1) <= 4).slice(0, 220);
+    console.log(`· radar ${radar.length} 条线索`);
+    const { card, notes } = await make(me, { seen, radar, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
     await localPhotos(card);
     fs.mkdirSync("drafts", { recursive: true });
     write(`drafts/${card.id}.json`, card);
     const list = (h, a) => a.length ? `\n**${h}**\n${a.map(x => "- " + md(x)).join("\n")}\n` : "";
     write("/tmp/issue.json", {
       title: `草稿：${md(card.name)}`, labels: ["草稿"],
-      body: `### [点这里看草稿](${site}?draft=${card.id}#${card.id})\n（刚写好时要等一两分钟才打得开）\n\n${md(notes.topic)}\n\n**在下面回复：**\n- \`上线\`：放进软件\n- \`不要\`：删掉\n- \`改：标题太平淡\`：按你说的改，可以改很多次\n${list("核对时已经改掉的", notes.fixed.map(x => `${x.old} → ${x.new || "删掉"}（${x.why || ""}）`))}${list("需要你留意的", [...notes.unsure, ...notes.unfixed.map(x => `“${x.old}”可能有问题：${x.why || ""}`)])}${list("本来就没有定论的", notes.unknown)}\n${me.ai === "deepseek" ? "" : ""}<sub>${AIS[me.ai].name} 写的，${notes.seen ? "照片它一张张看过，也请你看一眼。" : "它没能看到照片，请看一眼照片对不对得上。"}${cost()}</sub>\n<!-- draft:${card.id} -->`
+      body: `### [点这里看草稿](${site}?draft=${card.id}#${card.id})\n（刚写好时要等一两分钟才打得开）\n\n${md(notes.topic)}\n${notes.clue ? `\n线索来自 ${md(notes.clue.place)}的 ${md(notes.clue.site)}：[${md(notes.clue.title).replace(/[[\]]/g, "")}](${/^https?:\/\/[^\s()]+$/.test(notes.clue.link) ? notes.clue.link : site})\n` : ""}\n**在下面回复：**\n- \`上线\`：放进软件\n- \`不要\`：删掉\n- \`改：标题太平淡\`：按你说的改，可以改很多次\n${list("核对时已经改掉的", notes.fixed.map(x => `${x.old} → ${x.new || "删掉"}（${x.why || ""}）`))}${list("需要你留意的", [...notes.unsure, ...notes.unfixed.map(x => `“${x.old}”可能有问题：${x.why || ""}`)])}${list("本来就没有定论的", notes.unknown)}\n${me.ai === "deepseek" ? "" : ""}<sub>${AIS[me.ai].name} 写的，${notes.seen ? "照片它一张张看过，也请你看一眼。" : "它没能看到照片，请看一眼照片对不对得上。"}${cost()}</sub>\n<!-- draft:${card.id} -->`
     });
     say(`写好了一条草稿：${card.name}`);
   } catch (e) { say(`今天没写成。${WHY[e.why] || "程序出错了。"}\n\n\`\`\`\n${String(e.message).slice(0, 400)}\n\`\`\``); process.exit(["busy", "bad", "net", "cut", "no", "wrong"].includes(e.why) ? 0 : 1); }

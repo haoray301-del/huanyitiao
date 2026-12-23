@@ -1,5 +1,5 @@
 """
-选题雷达：每天去各国的当地媒体，把最近几天的标题抓回来，给 AI 当选题线索。
+选题雷达：每天去各国的当地媒体，把最近的标题抓回来，给 AI 当选题线索。
 
 只拿标题、日期和链接，不拿文章内容。只用 Python 自带的工具，不用安装别的东西。
 
@@ -23,7 +23,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).parent          # 这个文件所在的文件夹
-DAYS = 4                              # 只要最近几天的
+DAYS = 14                             # 只要最近两周的。小媒体更新慢，太短就抓不到
 EACH = 10                             # 每家最多拿几条，免得一家独大
 MAX_SIZE = 3_000_000                  # 一个网页最多读 3 MB，防止读到怪东西
 NAME = "huanyitiao-radar"             # 我们的名字，老老实实告诉网站是谁来了

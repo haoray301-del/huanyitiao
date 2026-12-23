@@ -22,6 +22,9 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: 去各国当地媒体抓标题
+        continue-on-error: true # 抓不到也不耽误写稿
+        run: python3 radar/radar.py /tmp/radar.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 写稿
         env:
           AI: ${{ vars.AI || 'deepseek' }}
@@ -29,6 +32,7 @@ jobs:
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_KEY: ${{ secrets.AI_KEY }}
           WISH: ${{ inputs.wish }}
+          RADAR: /tmp/radar.json
         run: node bot/run.mjs make
       - name: 存草稿，通知
         env:

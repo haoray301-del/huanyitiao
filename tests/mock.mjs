@@ -11,7 +11,7 @@ const P = {
   en: { name: "Whistle", field: "Sea work", title: "x", gloss: "g", line: "l", head: "h", shots: [{ cap: "a", when: "Archive photo" }], links: [], long: h.en.long },
   revise: { fixes: [{ old: "海女的那一声哨", new: "一声哨", why: "短一点" }] }
 };
-const kind = t => t.includes("你是图片编辑") ? "look" : t.includes("请你顺一遍") ? "smooth" : t.includes("主编的要求") ? "revise" : t.includes("请上网找一件") ? "pick" : t.includes("这是查证好的材料") ? "write" : t.includes("事实核对员，专门挑错") ? "check" : t.includes("自然的英文版") ? "en" : t.includes("这篇稿子要改") ? "revise" : "test";
+const kind = t => t.includes("你是图片编辑") ? "look" : t.includes("请你顺一遍") ? "smooth" : t.includes("主编的要求") ? "revise" : t.includes("请找一件值得写的真事") ? "pick" : t.includes("这是查证好的材料") ? "write" : t.includes("事实核对员，专门挑错") ? "check" : t.includes("自然的英文版") ? "en" : t.includes("这篇稿子要改") ? "revise" : "test";
 let n = {};
 export const reset = () => { n = {}; log.length = 0; cfg.fail = null; cfg.slip = {}; cfg.pause = false; cfg.break = null; };
 const stream = parts => { const s = parts.map(p => `event: x\r\ndata: ${JSON.stringify(p)}\r\n\r\n`).join(": keep-alive\r\n\r\n") + "data: [DONE]\n\n", b = new TextEncoder().encode(s); return new Response(new ReadableStream({ start(c) { for (let i = 0; i < b.length; i += 777) c.enqueue(b.slice(i, i + 777)); c.close(); } }), { headers: { "content-type": "text/event-stream" } }); };
