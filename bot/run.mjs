@@ -43,6 +43,10 @@ async function localPhotos(card) { // 照片存进仓库，页面只从自己网
   };
   for (const p of card.shots) await grab(p);
   for (const b of card.long) if (b.t === "img") await grab(b);
+  // 封面和左右滑的照片多存一份小图（img/s/），网慢时页面先显示它
+  const covers = [...new Set(card.shots.map(p => p.src))];
+  try { execFileSync("python3", ["bot/shrink.py", "--small", ...covers], { encoding: "utf8" }); }
+  catch (e) { console.log("::warning::封面小图没做成，页面会直接显示大图"); }
 }
 const drafts = () => fs.existsSync("drafts") ? fs.readdirSync("drafts").filter(f => /^[\w-]+\.json$/.test(f)).map(f => read("drafts/" + f)) : [];
 
@@ -91,7 +95,7 @@ if (process.argv[2] === "reply") {
     pages(site, [card]);
     await done(`已经上线：${site}#${id}\n手机上重新打开软件就能看到，最多等几分钟。`, true);
   } else if (/^不要/.test(said)) {
-    const c = read(f); [...c.shots, ...c.long.filter(b => b.t === "img")].forEach(p => { if (/^img\/[\w.-]+$/.test(p.src)) fs.rmSync(p.src, { force: true }); }); fs.rmSync(`s/${id}.jpg`, { force: true });
+    const c = read(f); [...c.shots, ...c.long.filter(b => b.t === "img")].forEach(p => { if (/^img\/[\w.-]+$/.test(p.src)) { fs.rmSync(p.src, { force: true }); fs.rmSync(p.src.replace(/^img\/(.+)\.\w+$/, "img/s/$1.webp"), { force: true }); } }); fs.rmSync(`s/${id}.jpg`, { force: true });
     // 记下题目，免得过几天又写一遍。只用来避开同一件事，不用来猜谁喜欢什么
     const why = said.replace(/^不要[：:，,\s]*/, "").slice(0, 100);
     write("rejected.json", [...read("rejected.json", []), { name: c.name, field: c.field, region: c.region, about: c.line }].slice(-200));
