@@ -53,7 +53,7 @@ if (process.argv[2] === "make") {
     const list = (h, a) => a.length ? `\n**${h}**\n${a.map(x => "- " + md(x)).join("\n")}\n` : "";
     write("/tmp/issue.json", {
       title: `草稿：${md(card.name)}`, labels: ["草稿"],
-      body: `### [点这里看草稿](${site}?draft=${card.id}#${card.id})\n（刚写好时要等一两分钟才打得开）\n\n${md(notes.topic)}\n\n**在下面回复：**\n- \`上线\`：放进软件\n- \`不要\`：删掉\n- \`改：标题太平淡\`：按你说的改，可以改很多次\n${list("核对时已经改掉的", notes.fixed.map(x => `${x.old} → ${x.new || "删掉"}（${x.why || ""}）`))}${list("需要你留意的", [...notes.unsure, ...notes.unfixed.map(x => `“${x.old}”可能有问题：${x.why || ""}`)])}${list("本来就没有定论的", notes.unknown)}\n${me.ai === "deepseek" ? "" : ""}<sub>${AIS[me.ai].name} 写的，AI 看不到照片，请看一眼照片对不对得上。${cost()}</sub>\n<!-- draft:${card.id} -->`
+      body: `### [点这里看草稿](${site}?draft=${card.id}#${card.id})\n（刚写好时要等一两分钟才打得开）\n\n${md(notes.topic)}\n\n**在下面回复：**\n- \`上线\`：放进软件\n- \`不要\`：删掉\n- \`改：标题太平淡\`：按你说的改，可以改很多次\n${list("核对时已经改掉的", notes.fixed.map(x => `${x.old} → ${x.new || "删掉"}（${x.why || ""}）`))}${list("需要你留意的", [...notes.unsure, ...notes.unfixed.map(x => `“${x.old}”可能有问题：${x.why || ""}`)])}${list("本来就没有定论的", notes.unknown)}\n${me.ai === "deepseek" ? "" : ""}<sub>${AIS[me.ai].name} 写的，${notes.seen ? "照片它一张张看过，也请你看一眼。" : "它没能看到照片，请看一眼照片对不对得上。"}${cost()}</sub>\n<!-- draft:${card.id} -->`
     });
     say(`写好了一条草稿：${card.name}`);
   } catch (e) { say(`今天没写成。${WHY[e.why] || "程序出错了。"}\n\n\`\`\`\n${String(e.message).slice(0, 400)}\n\`\`\``); process.exit(["busy", "bad", "net", "cut", "no", "wrong"].includes(e.why) ? 0 : 1); }

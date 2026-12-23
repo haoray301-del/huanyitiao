@@ -16,4 +16,16 @@ for (const [n, u, h] of T) (async () => {
   try { const r = await fetch(u, h ? { method: "POST", headers: h, body: "{}" } : {}); s.textContent = "能连 " + r.status; }
   catch (e) { try { await fetch(u, { mode: "no-cors" }); s.textContent = "网络通，但不让网页直接连"; } catch (e) { s.textContent = "网络连不上"; } }
 })();
+</script><h2>照片</h2><p id="pics">正在取…</p>
+<script type="module">
+import { photos } from "./maker.js";
+const out = document.getElementById("pics");
+try {
+  const ph = await photos(["Sungai Utik", "Wakhan corridor"]); out.textContent = "找到 " + ph.length + " 张。";
+  for (const p of ph.slice(0, 4)) {
+    const u = p.src.replace(/\/\d+px-/, "/500px-");
+    try { const r = await fetch(u), b = await r.blob(); out.textContent += ` [${r.status} ${b.type} ${Math.round(b.size / 1024)}KB ${new URL(u).host} ${p.about.slice(0, 60)}]`; } catch (e) { out.textContent += ` [取不到 ${u}]`; }
+  }
+  out.textContent += " 完";
+} catch (e) { out.textContent = "失败 " + e.message; }
 </script></body></html>

@@ -75,7 +75,7 @@ async function* events(r) { // 边写边收
 }
 
 // 问一次 AI。返回 { text, urls 它真的查到过的网址 }，用量记在 me.used
-export async function ask(me, system, user, { search = false, cheap = false, think = true, max = 32000, on = () => {}, signal } = {}) {
+export async function ask(me, system, user, { search = false, cheap = false, think = true, images = [], max = 32000, on = () => {}, signal } = {}) {
   const ai = AIS[me.ai]; max = ai.max || max;
   const urls = new Map(), go = async body => {
     let r;
@@ -84,6 +84,8 @@ export async function ask(me, system, user, { search = false, cheap = false, thi
     if (!r.ok) await refuse(r);
     return r;
   };
+  // 图片一张一张夹在文字里：先写“第几张”，再放图
+  const mix = (text, img) => images.length ? [...images.flatMap((p, i) => [text(`第 ${i} 张：`), img(p)]), text(user)] : null;
   const model = (search || cheap) && ai.finder || me.model || ai.models[me.level || "save"];
   const seen = (u, t) => { if (/^https?:\/\//.test(u || "")) urls.set(u.split("#")[0], t || ""); };
   const looking = q => { q = [].concat(q || []).filter(Boolean)[0]; if (q) on("look", String(q)); };
@@ -96,7 +98,7 @@ export async function ask(me, system, user, { search = false, cheap = false, thi
   let text = "";
 
   if (ai.kind === "messages") {
-    const messages = [{ role: "user", content: user }];
+    const messages = [{ role: "user", content: mix(t => ({ type: "text", text: t }), p => ({ type: "image", source: p.data ? { type: "base64", media_type: p.mime, data: p.data } : { type: "url", url: p.url } })) || user }];
     for (let turn = 0; turn < 6; turn++) {
       const r = await go({ model, max_tokens: max, system, messages, stream: true, ...ai.extra, ...(ai.extra && !think ? { thinking: { type: "disabled" } } : {}), ...(search ? { tools: ai.search } : {}) });
       const blocks = [], part = {};
@@ -131,7 +133,7 @@ export async function ask(me, system, user, { search = false, cheap = false, thi
       messages.push({ role: "assistant", content: blocks.filter(Boolean) }); // 查到一半停下来了，让它接着查
     }
   } else {
-    const r = await go({ model, instructions: system, input: [{ role: "user", content: [{ type: "input_text", text: user }] }], max_output_tokens: max, stream: true, ...(search ? { tools: ai.search } : {}) });
+    const r = await go({ model, instructions: system, input: [{ role: "user", content: mix(t => ({ type: "input_text", text: t }), p => ({ type: "input_image", image_url: p.data ? `data:${p.mime};base64,${p.data}` : p.url })) || [{ type: "input_text", text: user }] }], max_output_tokens: max, stream: true, ...(search ? { tools: ai.search } : {}) });
     let end = null;
     for await (const e of events(r)) {
       if (e.type === "response.output_text.delta") text += e.delta;
@@ -208,6 +210,7 @@ const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d|public domain|pd\b|kogl type 1|cc by
 export async function photos(terms, { signal, headers } = {}) {
   const got = new Map();
   for (const q of terms.slice(0, 6)) {
+    let some = 0; // 每个词最多留几张，免得全是同一类
     const u = "https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({
       action: "query", format: "json", formatversion: "2", origin: "*", generator: "search", gsrsearch: q + " filetype:bitmap", gsrnamespace: "6", gsrlimit: "20",
       prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1280", iiextmetadatafilter: "LicenseShortName|Artist|DateTimeOriginal|ImageDescription"
@@ -216,7 +219,8 @@ export async function photos(terms, { signal, headers } = {}) {
     try { const r = await fetch(u, { signal, headers }); if (!r.ok) continue; d = await r.json(); } catch (e) { if (e.name === "AbortError") throw e; continue; }
     for (const p of (d.query && d.query.pages) || []) {
       const i = p.imageinfo && p.imageinfo[0], m = i && i.extmetadata || {}, lic = plain(m.LicenseShortName && m.LicenseShortName.value, 40);
-      if (!i || !/^image\/(jpeg|webp|png)$/.test(i.mime) || i.width < 1000 || i.height < 700 || !FREE.test(lic) || /-nc|-nd/i.test(lic) || got.has(p.title)) continue;
+      if (!i || !/^image\/(jpeg|webp|png)$/.test(i.mime) || i.width < 1000 || i.height < 700 || !FREE.test(lic) || /-nc|-nd/i.test(lic) || got.has(p.title) || some >= 8) continue;
+      some++;
       got.set(p.title, { file: p.title, src: i.thumburl || i.url, page: i.descriptionurl, w: i.width, h: i.height, lic, by: plain(m.Artist && m.Artist.value, 90).replace(/^(camera operator|photographer|photograph(ed)? by|photo( by)?|author|artist|creator)\s*:?\s+/i, "").slice(0, 60) || "未署名",
         date: plain(m.DateTimeOriginal && m.DateTimeOriginal.value, 30), about: plain(m.ImageDescription && m.ImageDescription.value) });
     }
@@ -230,6 +234,38 @@ const whenOf = (p, event) => {
   const near = d.m && event.startsWith(`${d.y}-${String(d.m).padStart(2, "0")}`);
   return (near ? "" : "资料图，") + d.y + " 年" + (d.m ? ` ${d.m} 月` : "");
 };
+
+// 真的把照片看一遍：拍的是什么、合不合适、主体在画面哪个位置。不看就写说明，会写错
+const small = u => u.replace(/\/\d+px-/, "/500px-");
+async function fetchPic(p, { signal, headers }) {
+  const url = small(p.src);
+  try {
+    const r = await fetch(url, { signal, headers }); if (!r.ok) throw 0;
+    const b = new Uint8Array(await r.arrayBuffer()), mime = (r.headers.get("content-type") || "").split(";")[0];
+    if (!/^image\/(jpeg|png|webp)$/.test(mime) || b.length > 3e6) throw 0;
+    let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
+    return { mime, data: btoa(s) };
+  } catch (e) { if (e && e.name === "AbortError") throw e; return { url }; } // 自己取不到，就让 AI 去取
+}
+const lookPrompt = (n, ph) => `你是图片编辑。上面 ${ph.length} 张照片，是给这篇稿子挑的：${n.topic}
+只写你在画面里真的看到的，看不清就说看不清。不要猜照片里的人是谁。
+网页上的说明（可能不准，也可能和画面对不上）：
+${ph.map((p, i) => `${i}. ${p.file.replace(/^File:/, "")}｜${p.about.slice(0, 120)}`).join("\n")}
+
+只输出 JSON，每张都要有：{"pics":[{"n":编号,"see":"画面里是什么，10到30字，先说主体","match":0到3，和这篇稿子的关系，0 是没关系,"hit":0到3，画面抓不抓人,"x":主体中心在画面从左数百分之几,"y":从上数百分之几,"bad":true 或 false，模糊、截图、地图、海报、带大片文字的填 true}]}`;
+async function view(me, n, all, opt) {
+  const ph = all.slice(0, 18), images = [];
+  for (let i = 0; i < ph.length; i += 3) images.push(...await Promise.all(ph.slice(i, i + 3).map(p => fetchPic(p, opt)))); // 三张三张地取，太快会被图库拦
+  const { o } = await askJson(me, "你是严谨的图片编辑。", lookPrompt(n, ph), { on: opt.on, signal: opt.signal, images, cheap: true, think: false }, o => { if (!Array.isArray(o.pics) || o.pics.length < ph.length / 2) throw new Error("每张照片都要写"); return o; });
+  const pc = v => Math.max(0, Math.min(100, Math.round(+v))), out = [];
+  for (const v of o.pics) {
+    const p = ph[v && v.n]; if (!p || v.bad === true || !(v.match >= 1) || typeof v.see !== "string" || !v.see.trim() || p.see) continue;
+    p.see = v.see.trim().slice(0, 60); p.rank = +v.match * 2 + (+v.hit || 0);
+    if (Number.isFinite(+v.x) && Number.isFinite(+v.y)) p.at = `${pc(v.x)}% ${pc(v.y)}%`;
+    out.push(p);
+  }
+  return out.sort((a, b) => b.rank - a.rank);
+}
 
 // ---- 3. 写稿 ----
 const RULES = `写法：
@@ -251,8 +287,8 @@ const RULES = `写法：
 const writePrompt = (n, ph) => `这是查证好的材料：
 ${JSON.stringify(n)}
 
-这是可以免费用的照片（你看不到图，只能看说明，所以只选说明写得清楚、确实相关的，别猜）：
-${ph.map((p, i) => `${i}. ${p.file.replace(/^File:/, "")}｜${p.date || "时间不详"}｜${p.w}x${p.h}｜${p.about.slice(0, 200)}`).join("\n")}
+${ph.every(p => p.see) ? "这是可以免费用的照片，已经有人一张张看过，按好坏排好了。照片说明 cap 必须和“看到”对得上；地名可以取自网页说明，画面里没有的东西一个字都不能写" : "这是可以免费用的照片（你看不到图，只能看说明，所以只选说明写得清楚、确实相关的，别猜）"}：
+${ph.map((p, i) => `${i}. ${p.see ? "看到：" + p.see + "｜" : ""}${p.file.replace(/^File:/, "")}｜${p.date || "时间不详"}｜${p.w}x${p.h}｜${p.about.slice(0, 200)}`).join("\n")}
 
 ${RULES}
 
@@ -263,7 +299,7 @@ ${RULES}
 "num":{"from":0,"to":0},
 "gloss":"对大字的一句解释，24字以内。title 时留空",
 "line":"封面上的一两句话，45字以内，最多两句话、两个数字，讲清是什么事、为什么意外。不出现读者没听过的机构名",
-"shots":[{"n":照片编号,"cap":"照片拍的是什么，14字以内，只写说明里确认的"}],
+"shots":[{"n":照片编号,"cap":"照片拍的是什么，14字以内，画面里看得到的"}],
 "head":"正文标题，12字以内，可以用\\n分两行",
 "long":[正文，按顺序，每块是下面的一种
  {"t":"h","x":"小标题"},
@@ -295,7 +331,7 @@ function shape(o, n, ph, ctx, urls, round = 0) {
   if (hero === "word") { c.lang = String(n.lang || "").slice(0, 8) || "en"; c.face = /[\u0600-\u06ff\u0e00-\u0e7f\u0900-\u097f]/.test(title) ? "sans" : "serif"; }
   if (hero !== "title") c.gloss = s(o.gloss, "gloss", 32);
   if (hero === "num") { c.to = +String(title).replace(/[^\d.]/g, ""); c.from = 0; if (!(c.to > 0) || !Number.isInteger(c.to)) bad.push("num 的 title 要是一个整数"); }
-  c.shots = (Array.isArray(o.shots) ? o.shots : []).slice(0, 3).map(x => { const p = pic(x, "shots"); return p && { src: p.src, page: p.page, fit: "50% 30%", cap: s(x.cap, "照片说明", 24), when: whenOf(p, c.event), alt: s(x.cap, "照片说明", 24), by: `摄影 ${p.by} · ${p.lic}` }; }).filter(Boolean);
+  c.shots = (Array.isArray(o.shots) ? o.shots : []).slice(0, 3).map(x => { const p = pic(x, "shots"); return p && { src: p.src, page: p.page, fit: p.at || "50% 30%", cap: s(x.cap, "照片说明", 24), when: whenOf(p, c.event), alt: s(x.cap, "照片说明", 24), by: `摄影 ${p.by} · ${p.lic}` }; }).filter(Boolean);
   if (!c.shots.length) bad.push("shots 至少一张");
   c.credit = c.shots.length ? c.shots[0].by : "";
   c.long = (Array.isArray(o.long) ? o.long : []).map((b, i) => {
@@ -453,8 +489,13 @@ export async function make(me, { seen = [], wish = "", english = true, today = n
     const n = st.n, urls = new Map(st.urls);
     if (!st.ph) {
       on("photo", n.topic);
-      const ph = await photos(n.photos.map(String), { signal, headers });
-      if (!ph.length) throw new Trouble("wrong", "没找到能免费用的照片：" + n.topic);
+      let ph = await photos(n.photos.map(String), { signal, headers });
+      if (ph.length) {
+        on("see", Math.min(18, ph.length));
+        try { ph = await view(me, n, ph, { on, signal, headers }); }
+        catch (e) { if (!["bad", "other"].includes(e.why)) throw e; } // 这家 AI 看不了图，就老老实实只按网页说明写
+      }
+      if (!ph.length) throw new Trouble("wrong", "没找到合适又能免费用的照片：" + n.topic);
       keep({ ph });
     }
     const write = async prompt => (await askJson(me, TASTE, prompt, { on, signal }, (o, _, i) => ({ o, card: shape(o, n, st.ph, ctx, urls, i) }))).o;
@@ -481,7 +522,7 @@ export async function make(me, { seen = [], wish = "", english = true, today = n
   const card = st.card;
   if (english) { on("english"); try { card.en = await english2(me, card, { on, signal }); } catch (e) { if (e.why !== "bad") throw e; } } // 英文没写好，中文照样能用
   on("done");
-  return { card, notes: { topic: n.topic, ...st.v, unknown: (n.unknown || []).map(String) } };
+  return { card, notes: { topic: n.topic, seen: st.ph.every(p => p.see), ...st.v, unknown: (n.unknown || []).map(String) } };
 }
 
 // 按一句话的要求改稿。中文英文一起改，只改提到的地方

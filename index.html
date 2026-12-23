@@ -1149,6 +1149,7 @@ async function go(st) {
         if (s === "look") doing = /^https?:/.test(d) ? T("正在看：") + d.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : T("正在查：") + d;
         if (s === "again") doing = T("刚才断了一下，正在自动重试…");
         if (s === "mend") { doing = T("核对出错的地方，正在改…"); fixed += d; }
+        if (s === "see") doing = EN ? `Looking at ${d} photos…` : T(`正在一张张看照片，共 ${d} 张…`);
         if (s === "polish") doing = T("再精简一遍…");
         tick();
       }
