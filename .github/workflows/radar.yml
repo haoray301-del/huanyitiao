@@ -7,7 +7,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          pip install -q "rembg[cpu]==2.0.*" pillow numpy
-          python3 radar/museum.py out/museum
+          node tests/ph.mjs
           git config user.name x; git config user.email x@x
-          git checkout -q --orphan r; git rm -rqf --cached . ; git add -f out/museum; git commit -qm x; git push -qf origin HEAD:shiyan-jieguo
+          git checkout -q --orphan r; git rm -rqf --cached . ; git add -f out/p; git commit -qm x; git push -qf origin HEAD:shiyan-jieguo
