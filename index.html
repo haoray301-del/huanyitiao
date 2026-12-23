@@ -323,6 +323,7 @@ details a{display:block;padding:10px 0}
 .scene .sign{position:relative;left:4px;top:0;align-self:flex-start;writing-mode:horizontal-tb;visibility:visible!important;padding:8px 18px 12px;font-size:clamp(52px,6vw,104px);margin-bottom:20px}
 .fig{position:absolute;inset:0 auto 0 0;width:var(--w);margin:0;padding:78px 34px 72px 54px;gap:24px}
 .side{font-size:16px;max-height:100%}
+.many .fig{padding-right:96px} /* 有左右箭头时，竖排说明让开右边的箭头 */
 .split{margin-top:30px;font-size:calc(17px*var(--zc))}.split i{height:20px}.split b{font-size:24px}
 .bar{margin-top:26px;font-size:calc(17px*var(--zc))}.bar i{height:20px}.bar.big b{font-size:48px}.bar b{font-size:26px}
 .arr{position:absolute;top:50%;z-index:1;display:grid;place-items:center;width:52px;height:52px;margin-top:-26px;padding:0;border-radius:50%;background:rgba(12,8,7,.5);color:#fff;opacity:.72;transition:opacity .2s,background-color .2s}
@@ -593,7 +594,7 @@ function render(c) {
   paint(c);
   cur = c; shot = 0;
   const card = $("card"), s = c.shots[0];
-  card.className = c.type + (c.low ? " low" : "") + (c.hero === "quiet" ? " hq" : "");
+  card.className = c.type + (c.low ? " low" : "") + (c.hero === "quiet" ? " hq" : "") + (c.shots.length > 1 ? " many" : "");
   // 标题按屏宽缩放：size 是 390px 宽时的字号
   const fs = `font-size:min(calc(var(--k,1)*${+c.size}px),${(c.size / 3.9).toFixed(2)}cqw,calc(var(--kh,1)*${c.type === "scene" ? 15 : 9}cqh))`;
   const many = c.shots.length > 1;
