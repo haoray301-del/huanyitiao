@@ -475,6 +475,16 @@ const store = {
 // ---- 卡片库：随页面带的 10 条，加上数据库里后来加的 ----
 // 数据库的内容当外来数据看：缺了关键字段、图片地址不对的，整条跳过，不让页面坏掉
 const okSrc = u => typeof u === "string" && (/^(img\/|\/_blob\/)[\w.\/-]+$/.test(u) || /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^\s"'<>\\]+$/.test(u));
+// 网慢时先显示小图（img/s/ 里同名的 .webp，二三十 KB），大图下完再换上。小图的规则和 bot/shrink.py 里一样
+const smallOf = u => /^img\/[\w.-]+\.(webp|jpe?g|png)$/i.test(u) ? "img/s/" + u.slice(4).replace(/\.\w+$/, ".webp") : "";
+const pic = u => smallOf(u) ? `src="${esc(smallOf(u))}" data-big="${esc(u)}"` : `src="${esc(u)}"`;
+function sharpen(root) {
+  for (const im of root.querySelectorAll("img[data-big]:not([data-keep])")) {
+    const big = new Image();
+    big.onload = () => { if (im.dataset.big) { im.src = im.dataset.big; delete im.dataset.big; } };
+    big.src = im.dataset.big;
+  }
+}
 const BLOCKS = { h: "x", p: "x", q: "text", w: "w", img: "src", time: "x", nums: "x", sides: "x" };
 function clean(c) {
   if (!c || c.hidden || !["scene", "object"].includes(c.type)) return null;
@@ -607,7 +617,7 @@ function render(c) {
     const small = c.hero === "sign"; // 有路牌的卡，署名放到下面
     const title = [...c.title].map(ch => ch === "\n" ? "\n" : `<span class="ch" style="animation-delay:${(.45 + n++ * .08).toFixed(2)}s">${esc(ch)}</span>`).join("");
     card.innerHTML =
-      `<div class="photo${c.h ? " soft" : ""}" style="height:${(+c.h || .93) * 100}%"><div class="push">${c.shots.map((p, i) => `<img src="${esc(p.src)}" alt="${esc(p.alt || "")}"${i ? ` aria-hidden="true"` : ""} class="${i ? "" : "on"}" style="object-position:${esc(p.fit || "50% 0")}${p.h ? `;height:${+p.h}%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)` : ""}">`).join("")}</div></div>
+      `<div class="photo${c.h ? " soft" : ""}" style="height:${(+c.h || .93) * 100}%"><div class="push">${c.shots.map((p, i) => `<img ${pic(p.src)} alt="${esc(p.alt || "")}"${i ? ` aria-hidden="true"` : ""} class="${i ? "" : "on"}" style="object-position:${esc(p.fit || "50% 0")}${p.h ? `;height:${+p.h}%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)` : ""}">`).join("")}</div></div>
        <div class="shade"></div>
        ${tapBtn}
        <div class="top">${segs}<b class="cap">${esc(s.cap)}</b><span class="when">${esc(s.when)}</span></div>
@@ -628,7 +638,7 @@ function render(c) {
     setTimeout(fit);
     card.innerHTML =
       `${segs}<p class="over up">${esc(c.over)}</p><h1 class="up" style="${fs}">${esc(c.title)}</h1>
-       <div class="fig"><div class="drop">${c.shots.map((p, i) => `<img class="${p.fill ? "fill" : p.plate ? "" : "sway"}${p.round ? " round" : ""}${i ? "" : " on"}"${p.fill ? ` style="object-position:${esc(p.fill)}"` : ""} src="${esc(p.src)}" alt="${esc(p.alt || "")}"${i ? ` aria-hidden="true"` : ""}>`).join("")}${tapBtn}</div><p class="side up" style="animation-delay:.8s">${esc(c.side || "")}</p></div>
+       <div class="fig"><div class="drop">${c.shots.map((p, i) => `<img class="${p.fill ? "fill" : p.plate ? "" : "sway"}${p.round ? " round" : ""}${i ? "" : " on"}"${p.fill ? ` style="object-position:${esc(p.fill)}"` : ""} ${pic(p.src)} alt="${esc(p.alt || "")}"${i ? ` aria-hidden="true"` : ""}>`).join("")}${tapBtn}</div><p class="side up" style="animation-delay:.8s">${esc(c.side || "")}</p></div>
        <p class="note">${esc(c.credit)}</p>
        ${c.line ? `<p class="line up" style="animation-delay:.95s">${esc(c.line)}</p>` : ""}
        ${(c.bars || []).map(([t, v, w], i) => `<div class="bar up${i ? "" : " big"}" style="animation-delay:${1 + i * .5}s"><p><span>${esc(t)}</span><b>${esc(v)}</b></p><i class="grow" style="width:${+w}%"></i></div>`).join("")}`;
@@ -638,6 +648,7 @@ function render(c) {
     card.querySelector(".tap").onclick = card.querySelector(".fwd").onclick = nextShot;
     card.querySelector(".prev").onclick = () => { clearInterval(timer); showShot((shot + c.shots.length - 1) % c.shots.length); };
   }
+  sharpen(card);
   autoplay();
   drawDeep(c);
   stage.scrollTo({ top: 0, behavior: "instant" });
@@ -774,9 +785,14 @@ const stage = $("stage");
 stage.addEventListener("error", e => {
   const im = e.target;
   if (im.tagName !== "IMG") return;
+  if (im.dataset.big) { const big = im.dataset.big; delete im.dataset.big; im.src = big; return; } // 没有小图，直接用大图
   im.dataset.lost = 1;
   const f = im.closest(".pic");
   if (f && !f.querySelector(".lost")) im.insertAdjacentHTML("afterend", `<p class="lost">${T("现在没联网，这张照片还没存下来")}</p>`);
+}, true);
+$("list").addEventListener("error", e => { // 看过的列表里的小图没有，就用大图
+  const im = e.target;
+  if (im.tagName === "IMG" && im.dataset.big) { const big = im.dataset.big; delete im.dataset.big; im.src = big; }
 }, true);
 addEventListener("online", () => stage.querySelectorAll("img[data-lost]").forEach(im => {
   delete im.dataset.lost;
@@ -819,7 +835,7 @@ function drawPast() {
       const i = low.indexOf(words[0]), a = Math.max(0, i - 14), e = i + words[0].length;
       sub = (a ? "…" : "") + esc(all.slice(a, i)) + `<mark>${esc(all.slice(i, e))}</mark>` + esc(all.slice(e, e + 40)) + "…";
     }
-    html += `<a href="#${id}"><img src="${esc(c.shots[0].src)}" alt="" loading="lazy"><div><b>${esc(name)}</b><span>${sub}</span></div></a>`;
+    html += `<a href="#${id}"><img src="${esc(smallOf(c.shots[0].src) || c.shots[0].src)}"${smallOf(c.shots[0].src) ? ` data-big="${esc(c.shots[0].src)}" data-keep="1"` : ""} alt="" loading="lazy"><div><b>${esc(name)}</b><span>${sub}</span></div></a>`;
   }
   $("list").innerHTML = html;
   $("none").textContent = n ? "" : words.length ? T("看过的里面没找到，换个词试试。") : T("还没有看过的。");

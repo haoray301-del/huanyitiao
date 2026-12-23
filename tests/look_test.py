@@ -60,6 +60,17 @@ for f in ["index.html", "cards.js", "cards.en.js", "feed.json", "share.js"]:
 for card in feed:
     for p in card["shots"] + [b for b in card["long"] if b["t"] == "img"]:
         assert p["src"].startswith("img/") and (here / p["src"]).exists(), (card["id"], p["src"])
+# 每张封面和左右滑的照片都有小图（img/s/），几十 KB
+sys.path.insert(0, str(here / "tests"))
+cards_js = (here / "cards.js").read_text(encoding="utf-8")
+covers = set(re.findall(r'shots: \[[^\]]*', cards_js))
+srcs = {p["src"] for card in feed for p in card["shots"]} | set(re.findall(r'src: "(img/[^"]+)"', "".join(covers)))
+assert len(srcs) > 20, len(srcs)
+for src in srcs:
+    tiny = shrink.small_of(here / src)
+    assert tiny.exists(), f"{src} 没有小图"
+    assert tiny.stat().st_size < 80_000, (src, tiny.stat().st_size)
+    assert max(Image.open(tiny).size) <= shrink.SMALL_LONG
 css = (here / "fonts/fonts.css").read_text(encoding="utf-8")
 for url in re.findall(r"url\(([^)]+)\)", css):
     assert not url.startswith("http") and (here / "fonts" / url).exists(), url
@@ -74,5 +85,8 @@ with tempfile.TemporaryDirectory() as d:
     thing((90, 60, 30), 1600).save(cut)
     out = shrink.shrink(cut)
     assert Image.open(out).mode == "RGBA" and max(Image.open(out).size) == 1280
+
+    out = shrink.small(out)
+    assert out == Path(d) / "s" / "b.webp" and max(Image.open(out).size) == shrink.SMALL_LONG and Image.open(out).mode == "RGBA"
 
 print("底色和照片没问题")
