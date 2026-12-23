@@ -62,7 +62,7 @@
 - `sw.js` 断网也能看
 - `desk.html` 编辑台：看进度、处理草稿
 - `check.html` 看各家 AI 和照片库连不连得上
-- `tests/` 测试，不花钱：`node tests/engine.mjs` 用假的 AI 测写稿，`python tests/radar_test.py` 测爬虫，`python tests/look_test.py` 测博物馆底色、照片压缩、有没有外站字体和照片（要有 pillow 和 numpy）
+- `tests/` 测试，不花钱：`node tests/engine.mjs` 用假的 AI 测写稿，`python tests/radar_test.py` 测爬虫，`node tests/sw_test.mjs` 测断网缓存，`python tests/look_test.py` 测博物馆底色、照片压缩、有没有外站字体和照片（要有 pillow 和 numpy）
 
 改完至少看一遍：手机和电脑的画面、三种文字、白天和夜晚、断网。
 
