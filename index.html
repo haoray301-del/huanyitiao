@@ -10,16 +10,17 @@
 <link rel="apple-touch-icon" href="icons/apple.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0C0807">
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&family=Noto+Sans+SC:wght@400;700&family=Barlow+Condensed:wght@800&family=Playfair+Display:ital,wght@1,900&display=swap">
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E7%86%8A%E5%87%BA%E6%B2%A1%E6%B3%A8%E6%84%8F&display=swap">
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<!-- 字体存在自己网站上（fonts/），不去外站拿。标题用的思源宋体、韩文、数字和英文花体照旧；正文用手机和电脑自带的中文字体，见 fonts/fonts.css 开头 -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* 夜晚黑底；白天的底色从每条的照片里取一点淡色。用哪套由下面的脚本定：先看齿轮里的设置，没设就跟着手机或电脑 */
 :root{color-scheme:dark;--bg:#0C0807;--fade:12,8,7;--plain:#000;--ink:#fff;--soft:#F3E7DD;--dim:#BBAAA0;--hot:#FF8A3D;--onhot:#160D09;--link:#FFB27A;--sheet:#17110F;--btn:#3A2F2A;--rule:#3A2C26;--mute:#8A6F61;--seg:rgba(255,255,255,.35);--glow:0 4px 30px rgba(0,0,0,.6);--lift:none;--halo:transparent;--word:#FFD9BD;--onword:#2A1710;--onword2:#77492F;--cut:none;--ease:cubic-bezier(.16,.84,.24,1);--z:1;--zc:1}
 :root.day{color-scheme:light;--bg:var(--t-bg,#fff);--fade:var(--t-fade,255,255,255);--plain:var(--bg);--ink:#17110F;--soft:#3B302B;--dim:#544943;--hot:var(--tone,#CF4A0A);--onhot:#fff;--link:var(--hot);--sheet:var(--t-sheet,#fff);--btn:var(--t-btn,#F1ECE8);--rule:var(--t-rule,#E6DED8);--mute:var(--t-mute,#CDBFB6);--seg:var(--t-mute,#D9D0CA);--glow:0 1px 22px rgba(var(--fade),.8);--lift:0 -10px 40px rgba(23,17,15,.16);--halo:var(--t-halo,transparent);--word:var(--hot);--onword:#fff;--onword2:rgba(255,255,255,.86);--cut:drop-shadow(0 16px 18px rgba(23,17,15,.28))}
+:root.museum{--halo:rgba(255,236,214,.085)}
+:root.wall{color-scheme:light;--bg:#D8D2C6;--fade:216,210,198;--plain:#D8D2C6;--ink:#17110F;--soft:#3B302B;--dim:#574C44;--hot:#8E3B1F;--onhot:#fff;--link:#8E3B1F;--sheet:#ECE8E1;--btn:#C8C0B2;--rule:#C2B9AA;--mute:#9B9083;--seg:rgba(23,17,15,.22);--glow:0 1px 22px rgba(216,210,198,.8);--lift:0 -10px 40px rgba(23,17,15,.16);--halo:rgba(255,253,248,.5);--word:#8E3B1F;--onword:#fff;--onword2:rgba(255,255,255,.86);--cut:drop-shadow(0 14px 16px rgba(23,17,15,.28))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);transition:background-color .5s;color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);transition:background-color .5s;color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
 h1,h2{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;margin:0}
 h3,p{margin:0}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -31,11 +32,15 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 // 页面画出来之前就定好深浅色，免得闪一下
 var OPT = { size: 1, lang: "s", mode: "auto", play: true };
 try { Object.assign(OPT, JSON.parse(localStorage.getItem("huanyitiao-options-v1"))); } catch (e) {}
-var BLACK = false; // 博物馆的东西永远放在黑底上，不跟着白天黑夜变
+// 博物馆的东西底色由藏品定，不跟着白天黑夜变：普通的黑底加一圈淡淡的射灯光；很暗的（黑漆器、铁器）放暖灰底，像博物馆的展墙
+// DARK 和博物馆雷达 radar/museum.py、分享图 share.js 里的是同一个数
+var BLACK = false, WALL = false, DARK = 0.2;
 function daylight() {
-  var out = document.documentElement.dataset.theme;
+  var out = document.documentElement.dataset.theme, root = document.documentElement.classList;
   var day = !BLACK && (OPT.mode === "day" || OPT.mode !== "night" && (out ? out === "light" : matchMedia("(prefers-color-scheme:light)").matches));
-  document.documentElement.classList.toggle("day", day);
+  root.toggle("day", day);
+  root.toggle("museum", BLACK);
+  root.toggle("wall", BLACK && WALL);
   return day;
 }
 daylight();
@@ -569,10 +574,11 @@ function pick() {
 // 白天版的颜色：强调色和底色都从这条的照片来。没写的，按 id 从备用色里固定挑一个
 const SPARE = [["#8E3B1F", "#D3946F"], ["#2D6070", "#7FB0BC"], ["#5C6420", "#B0B56A"], ["#7A3D66", "#BE92B1"], ["#1F5C9E", "#7FAEDD"], ["#855600", "#D8B24A"]];
 let barColor = "#fff";
-function look() { document.querySelector('meta[name="theme-color"]').content = daylight() ? barColor : "#0C0807"; }
+function look() { document.querySelector('meta[name="theme-color"]').content = daylight() ? barColor : BLACK && WALL ? "#D8D2C6" : "#0C0807"; }
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function paint(c) {
   BLACK = !!c.black;
+  WALL = typeof c.light === "number" && c.light < DARK; // 藏品太暗，黑底上看不清
   const hex = v => /^#[0-9a-f]{6}$/i.test(v), sp = SPARE[[...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % SPARE.length];
   const tone = hex(c.tone) ? c.tone : sp[0], wash = rgb(hex(c.wash) ? c.wash : hex(c.tone) ? c.tone : sp[1]);
   const mix = k => wash.map(v => Math.round(255 - (255 - v) * k)).join(","), set = (k, v) => document.documentElement.style.setProperty(k, v);

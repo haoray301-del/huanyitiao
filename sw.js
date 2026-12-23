@@ -1,6 +1,7 @@
 // 离线用。页面和文字：先上网拿最新的，三秒没回音就用手机里存的。照片和字体：存过就直接用
-const SHELL = "shell-v1", PICS = "pics-v2", FONTS = "fonts-v1", MAX = 400;
-const FILES = ["./", "cards.js", "cards.en.js", "feed.json", "manifest.webmanifest", "icons/192.png", "maker.js", "share.js", "lib/qrcode.mjs"];
+// 照片和字体都在自己网站上（img/、fonts/）。只有“我的 AI”在手机上现场写的那条，照片还是从 Wikimedia 拿，也一样存下来
+const SHELL = "shell-v2", PICS = "pics-v2", FONTS = "fonts-v2", MAX = 400;
+const FILES = ["./", "cards.js", "cards.en.js", "feed.json", "manifest.webmanifest", "icons/192.png", "maker.js", "share.js", "lib/qrcode.mjs", "fonts/fonts.css"];
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))));
@@ -30,9 +31,9 @@ async function kept(req, name) {
 self.addEventListener("fetch", e => {
   const req = e.request, u = new URL(req.url);
   if (req.method !== "GET") return;
-  if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(kept(req, FONTS));
   if (/^(upload|thumb)\.wikimedia\.org$/.test(u.hostname)) return e.respondWith(kept(new Request(u.href, { mode: "cors", credentials: "omit" }), PICS).catch(() => fetch(req)));
   if (u.origin !== location.origin || /\/(sw\.js|check\.html|desk\.html)$|\/(drafts|s)\//.test(u.pathname)) return;
   if (req.mode === "navigate") return e.respondWith(newest(req, "./"));
+  if (/\/fonts\/.+\.woff2$/.test(u.pathname)) return e.respondWith(kept(req, FONTS));
   e.respondWith(/\/(img|icons|lib)\//.test(u.pathname) ? kept(req, PICS) : newest(req, u.origin + u.pathname));
 });

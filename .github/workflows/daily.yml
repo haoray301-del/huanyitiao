@@ -51,7 +51,9 @@ jobs:
           WISH: ${{ inputs.wish }}
           RADAR: /tmp/radar.json
           MUSEUM: /tmp/museum/list.json
-        run: node bot/run.mjs make
+        run: | # Pillow 用来把照片压缩成适合手机的大小
+          pip install -q pillow || echo "::warning::Pillow 没装上，照片先存原图"
+          node bot/run.mjs make
       - name: 存草稿，通知
         env:
           GITHUB_TOKEN: ${{ github.token }}
