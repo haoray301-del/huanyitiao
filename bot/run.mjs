@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { AIS, make, revise, Trouble } from "../maker.js";
 import { pages, cards } from "./pages.mjs";
+import { readKinds, recentKinds, choose } from "./kinds.mjs";
 
 const { AI = "deepseek", AI_KEY = "", AI_MODEL = "", AI_LEVEL = "save", GITHUB_TOKEN = "", GITHUB_REPOSITORY = "", WISH = "", BODY = "", ISSUE = "", GITHUB_STEP_SUMMARY, AI_URL, RADAR, MUSEUM, GITHUB_API_URL = "https://api.github.com" } = process.env;
 const [owner, repo] = GITHUB_REPOSITORY.split("/"), site = `https://${(owner || "").toLowerCase()}.github.io/${repo}/`;
@@ -60,14 +61,13 @@ if (process.argv[2] === "make") {
   if (waiting.length >= 3 && !WISH) { say(`已经有 ${waiting.length} 条草稿在等你看，先不写新的，免得白花钱。`); process.exit(0); }
   try {
     const seen = [...cards(), ...waiting].slice(-40).map(c => ({ name: c.name, field: c.field, region: c.region, about: c.line })).concat(read("rejected.json", []).slice(-60));
-    // 爬虫抓来的标题：每家最多四条；十个大洲轮流拿，一样多，哪边网站多也不会占便宜
-    const per = {}, bag = {};
-    for (const x of (RADAR ? read(RADAR, []) : []).sort(() => Math.random() - .5)) if ((per[x.site] = (per[x.site] || 0) + 1) <= 4) (bag[x.region] ||= []).push(x);
-    const radar = []; for (let i = 0; i < 22; i++) for (const k in bag) if (bag[k][i]) radar.push(bag[k][i]);
+    // 先抽一个类（最近写过的类靠后），再拿这个类的线索：每家最多几条，各大洲轮流拿，哪边网站多也不会占便宜
+    const { kind, radar, bag } = WISH ? { kind: null, radar: [], bag: {} } : choose({ kinds: readKinds(), clues: RADAR ? read(RADAR, []) : [], recent: recentKinds([...cards(), ...waiting]) });
+    if (kind) say(`今天抽到的类：${kind.name}`);
     console.log(`· radar ${radar.length} 条线索：${Object.keys(bag).map(k => k + Math.min(22, bag[k].length)).join(" ")}`);
     const things = (MUSEUM && !WISH ? read(MUSEUM, []) : []).map(t => ({ ...t, src: "file:" + t.file, mime: "image/webp", data: fs.readFileSync(t.small).toString("base64") }));
     if (things.length) console.log(`· museum ${things.length} 件藏品`);
-    const { card, notes } = await make(me, { seen, radar, things, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
+    const { card, notes } = await make(me, { seen, radar, kind, things, wish: WISH, headers: UA, on: (s, d) => console.log("·", s, d || "") });
     await localPhotos(card);
     fs.mkdirSync("drafts", { recursive: true });
     write(`drafts/${card.id}.json`, card);
@@ -98,7 +98,7 @@ if (process.argv[2] === "reply") {
     const c = read(f); [...c.shots, ...c.long.filter(b => b.t === "img")].forEach(p => { if (/^img\/[\w.-]+$/.test(p.src)) { fs.rmSync(p.src, { force: true }); fs.rmSync(p.src.replace(/^img\/(.+)\.\w+$/, "img/s/$1.webp"), { force: true }); } }); fs.rmSync(`s/${id}.jpg`, { force: true });
     // 记下题目，免得过几天又写一遍。只用来避开同一件事，不用来猜谁喜欢什么
     const why = said.replace(/^不要[：:，,\s]*/, "").slice(0, 100);
-    write("rejected.json", [...read("rejected.json", []), { name: c.name, field: c.field, region: c.region, about: c.line }].slice(-200));
+    write("rejected.json", [...read("rejected.json", []), { name: c.name, field: c.field, region: c.region, ...(c.kind ? { kind: c.kind } : {}), about: c.line }].slice(-200));
     fs.rmSync(f); await done("已经删掉了，同一件事以后不会再写。" + (why ? `\n原因：${md(why)}` : ""), true);
   } else if (/^改/.test(said)) {
     try {

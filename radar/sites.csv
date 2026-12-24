@@ -1,102 +1,128 @@
-名字,国家或地区,大洲,语言,RSS网址
-RÚV,冰岛,欧洲,冰岛语,https://www.ruv.is/rss/frettir
-Yle,芬兰,欧洲,芬兰语,https://yle.fi/rss/uutiset/paauutiset
-ERR,爱沙尼亚,欧洲,爱沙尼亚语,https://www.err.ee/rss
-Delfi,立陶宛,欧洲,立陶宛语,https://www.delfi.lt/rss/feeds/daily.xml
-VilaWeb,加泰罗尼亚,欧洲,加泰罗尼亚语,https://www.vilaweb.cat/feed/
-Telex,匈牙利,欧洲,匈牙利语,https://telex.hu/rss
-El Salto,西班牙,欧洲,西班牙语,https://www.elsaltodiario.com/general/feed
-efsyn,希腊,欧洲,希腊语,https://www.efsyn.gr/rss.xml
-Netgazeti,格鲁吉亚,欧洲,格鲁吉亚语,https://netgazeti.ge/feed/
-Hetq,亚美尼亚,欧洲,英语,https://hetq.am/en/rss
-Vreme,塞尔维亚,欧洲,塞尔维亚语,https://www.vreme.com/feed/
-Kringvarp Føroya,法罗群岛,欧洲,法罗语,https://kvf.fo/rss/tidindi
-Nation,肯尼亚,非洲,英语,https://nation.africa/kenya/rss.xml
-Taifa Leo,肯尼亚,非洲,斯瓦希里语,https://taifaleo.nation.co.ke/feed/
-Midi Madagasikara,马达加斯加,非洲,法语,https://midi-madagasikara.mg/feed/
-Hespress,摩洛哥,非洲,阿拉伯语,https://www.hespress.com/feed
-Mada Masr,埃及,非洲,阿拉伯语,https://www.madamasr.com/feed/
-Sidwaya,布基纳法索,非洲,法语,https://www.sidwaya.info/feed/
-New Era,纳米比亚,非洲,英语,https://neweralive.na/feed/
-MyJoyOnline,加纳,非洲,英语,https://www.myjoyonline.com/feed/
-Daily Trust,尼日利亚,非洲,英语,https://dailytrust.com/feed/
-GroundUp,南非,非洲,英语,https://groundup.org.za/sitenews/atom/
-Inkyfada,突尼斯,非洲,法语,https://inkyfada.com/fr/feed/
-NewsDay,津巴布韦,非洲,英语,https://www.newsday.co.zw/feed
-Seneplus,塞内加尔,非洲,法语,https://www.seneplus.com/rss.xml
-Evrensel,土耳其,中东,土耳其语,https://www.evrensel.net/rss/haber.xml
-ISNA,伊朗,中东,波斯语,https://www.isna.ir/rss
-Shafaq,伊拉克,中东,阿拉伯语,https://shafaq.com/rss/ar
-Almodon,黎巴嫩,中东,阿拉伯语,https://www.almodon.com/rss
-Al-Monitor,中东,中东,英语,https://www.al-monitor.com/rss
-Asia-Plus,塔吉克斯坦,中亚,俄语,https://asiaplustj.info/ru/rss
-Gazeta.uz,乌兹别克斯坦,中亚,俄语,https://www.gazeta.uz/ru/rss/
-24.kg,吉尔吉斯斯坦,中亚,俄语,https://24.kg/rss/
-Tengrinews,哈萨克斯坦,中亚,俄语,https://tengrinews.kz/news.rss
-Economist.kg,吉尔吉斯斯坦,中亚,俄语,https://economist.kg/feed/
-Kun.uz,乌兹别克斯坦,中亚,乌兹别克语,https://kun.uz/news/rss
-Daryo,乌兹别克斯坦,中亚,乌兹别克语,https://daryo.uz/feed/
-Novastan,中亚五国,中亚,法语,https://novastan.org/fr/feed/
-Avesta,塔吉克斯坦,中亚,俄语,https://avesta.tj/feed/
-Khovar,塔吉克斯坦,中亚,塔吉克语,https://khovar.tj/feed/
-Turkmen.news,土库曼斯坦,中亚,俄语,https://turkmen.news/feed/
-Chronicles of Turkmenistan,土库曼斯坦,中亚,俄语,https://www.hronikatm.com/feed/
-Times of Central Asia,中亚五国,中亚,英语,https://timesca.com/feed/
-Eurasianet,中亚和高加索,中亚,英语,https://eurasianet.org/rss
-8am Media,阿富汗,中亚,波斯语,https://8am.media/fa/feed/
-Etilaatroz,阿富汗,中亚,波斯语,https://www.etilaatroz.com/feed/
-Prothom Alo,孟加拉国,南亚,孟加拉语,https://www.prothomalo.com/feed/
-Onlinekhabar,尼泊尔,南亚,尼泊尔语,https://www.onlinekhabar.com/feed
-Dawn,巴基斯坦,南亚,英语,https://www.dawn.com/feeds/home
-The News Minute,印度南部,南亚,英语,https://www.thenewsminute.com/feed
-EastMojo,印度东北部,南亚,英语,https://eastmojo.com/feed/
-The Bhutanese,不丹,南亚,英语,https://thebhutanese.bt/feed/
-Mongabay Indonesia,印度尼西亚,东南亚,印尼语,https://mongabay.co.id/feed/
-Rappler,菲律宾,东南亚,英语,https://www.rappler.com/feed/
-Prachatai,泰国,东南亚,泰语,https://prachatai.com/rss.xml
-VnExpress,越南,东南亚,越南语,https://vnexpress.net/rss/thoi-su.rss
-Malaysiakini,马来西亚,东南亚,英语,https://www.malaysiakini.com/rss/en/news.rss
-NHK,日本,东亚,日语,https://www.nhk.or.jp/rss/news/cat1.xml
-济州之声,韩国济州,东亚,韩语,https://www.jejusori.net/rss/allArticle.xml
-ikon,蒙古国,东亚,蒙古语,https://ikon.mn/rss
-公视,台湾,东亚,中文,https://news.pts.org.tw/xml/newsfeed.xml
-OhmyNews,韩国,东亚,韩语,http://rss.ohmynews.com/rss/ohmynews.xml
-報導者,台湾,东亚,中文,https://www.twreporter.org/a/rss2.xml
-獨立媒體,香港,东亚,中文,https://www.inmediahk.net/rss.xml
-RNZ Pacific,太平洋岛国,大洋洲,英语,https://www.rnz.co.nz/rss/pacific.xml
-Post-Courier,巴布亚新几内亚,大洋洲,英语,https://www.postcourier.com.pg/feed/
-Tahiti Infos,法属波利尼西亚,大洋洲,法语,https://www.tahiti-infos.com/xml/syndication.rss
-Samoa News,美属萨摩亚,大洋洲,英语,https://www.samoanews.com/rss.xml
-Te Ao Māori News,新西兰毛利人,大洋洲,英语,https://www.teaonews.co.nz/arc/outboundfeeds/rss/
-Pie de Página,墨西哥,北美洲,西班牙语,https://piedepagina.mx/feed/
-Jamaica Observer,牙买加,北美洲,英语,https://www.jamaicaobserver.com/feed/
-Cabin Radio,加拿大北极地区,北美洲,英语,https://cabinradio.ca/feed/
-ICT News,美国原住民,北美洲,英语,https://ictnews.org/feed/
-High Country News,美国西部,北美洲,英语,https://www.hcn.org/feed/
-Civil Beat,夏威夷,北美洲,英语,https://www.civilbeat.org/feed/
-Alaska Beacon,阿拉斯加,北美洲,英语,https://alaskabeacon.com/feed/
-Mountain State Spotlight,美国阿巴拉契亚山区,北美洲,英语,https://mountainstatespotlight.org/feed/
-The Narwhal,加拿大,北美洲,英语,https://thenarwhal.ca/feed/
-APTN News,加拿大原住民,北美洲,英语,https://www.aptnnews.ca/feed/
-Le Devoir,加拿大魁北克,北美洲,法语,https://www.ledevoir.com/rss/manchettes.xml
-Contracorriente,洪都拉斯,北美洲,西班牙语,https://contracorriente.red/feed/
-Confidencial,尼加拉瓜,北美洲,西班牙语,https://confidencial.digital/feed/
-Semanario Universidad,哥斯达黎加,北美洲,西班牙语,https://semanariouniversidad.com/feed/
-14ymedio,古巴,北美洲,西班牙语,https://www.14ymedio.com/rss/
-Havana Times,古巴,北美洲,英语,https://havanatimes.org/feed/
-Haitian Times,海地,北美洲,英语,https://haitiantimes.com/feed/
-Le Nouvelliste,海地,北美洲,法语,https://lenouvelliste.com/rss
-CPI,波多黎各,北美洲,西班牙语,https://periodismoinvestigativo.com/feed/
-Barbados Today,巴巴多斯,北美洲,英语,https://barbadostoday.bb/feed/
-St Lucia Times,圣卢西亚,北美洲,英语,https://stluciatimes.com/feed/
-ZonaDocs,墨西哥哈利斯科,北美洲,西班牙语,https://www.zonadocs.mx/feed/
-Chiapas Paralelo,墨西哥恰帕斯,北美洲,西班牙语,https://www.chiapasparalelo.com/feed/
-la diaria,乌拉圭,南美洲,西班牙语,https://ladiaria.com.uy/feeds/articulos/
-CIPER,智利,南美洲,西班牙语,https://www.ciperchile.cl/feed/
-Kaieteur News,圭亚那,南美洲,英语,https://www.kaieteurnewsonline.com/feed/
-Servindi,秘鲁原住民地区,南美洲,西班牙语,https://www.servindi.org/rss.xml
-Wayka,秘鲁,南美洲,西班牙语,https://wayka.pe/feed/
-Agência Brasil,巴西,南美洲,葡萄牙语,https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml
-Agência Pública,巴西,南美洲,葡萄牙语,https://apublica.org/feed/
-Marco Zero,巴西东北部,南美洲,葡萄牙语,https://marcozero.org/feed/
-GK,厄瓜多尔,南美洲,西班牙语,https://gk.city/feed/
+名字,国家或地区,大洲,语言,RSS网址,类
+RÚV,冰岛,欧洲,冰岛语,https://www.ruv.is/rss/frettir,时事新闻
+Yle,芬兰,欧洲,芬兰语,https://yle.fi/rss/uutiset/paauutiset,时事新闻
+ERR,爱沙尼亚,欧洲,爱沙尼亚语,https://www.err.ee/rss,时事新闻
+Delfi,立陶宛,欧洲,立陶宛语,https://www.delfi.lt/rss/feeds/daily.xml,时事新闻
+VilaWeb,加泰罗尼亚,欧洲,加泰罗尼亚语,https://www.vilaweb.cat/feed/,时事新闻
+Telex,匈牙利,欧洲,匈牙利语,https://telex.hu/rss,时事新闻
+El Salto,西班牙,欧洲,西班牙语,https://www.elsaltodiario.com/general/feed,时事新闻
+efsyn,希腊,欧洲,希腊语,https://www.efsyn.gr/rss.xml,时事新闻
+Netgazeti,格鲁吉亚,欧洲,格鲁吉亚语,https://netgazeti.ge/feed/,时事新闻
+Hetq,亚美尼亚,欧洲,英语,https://hetq.am/en/rss,时事新闻
+Vreme,塞尔维亚,欧洲,塞尔维亚语,https://www.vreme.com/feed/,时事新闻
+Kringvarp Føroya,法罗群岛,欧洲,法罗语,https://kvf.fo/rss/tidindi,时事新闻
+Nation,肯尼亚,非洲,英语,https://nation.africa/kenya/rss.xml,时事新闻
+Taifa Leo,肯尼亚,非洲,斯瓦希里语,https://taifaleo.nation.co.ke/feed/,时事新闻
+Midi Madagasikara,马达加斯加,非洲,法语,https://midi-madagasikara.mg/feed/,时事新闻
+Hespress,摩洛哥,非洲,阿拉伯语,https://www.hespress.com/feed,时事新闻
+Mada Masr,埃及,非洲,阿拉伯语,https://www.madamasr.com/feed/,时事新闻
+Sidwaya,布基纳法索,非洲,法语,https://www.sidwaya.info/feed/,时事新闻
+New Era,纳米比亚,非洲,英语,https://neweralive.na/feed/,时事新闻
+MyJoyOnline,加纳,非洲,英语,https://www.myjoyonline.com/feed/,时事新闻
+Daily Trust,尼日利亚,非洲,英语,https://dailytrust.com/feed/,时事新闻
+GroundUp,南非,非洲,英语,https://groundup.org.za/sitenews/atom/,时事新闻
+Inkyfada,突尼斯,非洲,法语,https://inkyfada.com/fr/feed/,时事新闻
+NewsDay,津巴布韦,非洲,英语,https://www.newsday.co.zw/feed,时事新闻
+Seneplus,塞内加尔,非洲,法语,https://www.seneplus.com/rss.xml,时事新闻
+Evrensel,土耳其,中东,土耳其语,https://www.evrensel.net/rss/haber.xml,时事新闻
+ISNA,伊朗,中东,波斯语,https://www.isna.ir/rss,时事新闻
+Shafaq,伊拉克,中东,阿拉伯语,https://shafaq.com/rss/ar,时事新闻
+Almodon,黎巴嫩,中东,阿拉伯语,https://www.almodon.com/rss,时事新闻
+Al-Monitor,中东,中东,英语,https://www.al-monitor.com/rss,时事新闻
+Asia-Plus,塔吉克斯坦,中亚,俄语,https://asiaplustj.info/ru/rss,时事新闻
+Gazeta.uz,乌兹别克斯坦,中亚,俄语,https://www.gazeta.uz/ru/rss/,时事新闻
+24.kg,吉尔吉斯斯坦,中亚,俄语,https://24.kg/rss/,时事新闻
+Tengrinews,哈萨克斯坦,中亚,俄语,https://tengrinews.kz/news.rss,时事新闻
+Economist.kg,吉尔吉斯斯坦,中亚,俄语,https://economist.kg/feed/,时事新闻
+Kun.uz,乌兹别克斯坦,中亚,乌兹别克语,https://kun.uz/news/rss,时事新闻
+Daryo,乌兹别克斯坦,中亚,乌兹别克语,https://daryo.uz/feed/,时事新闻
+Novastan,中亚五国,中亚,法语,https://novastan.org/fr/feed/,时事新闻
+Avesta,塔吉克斯坦,中亚,俄语,https://avesta.tj/feed/,时事新闻
+Khovar,塔吉克斯坦,中亚,塔吉克语,https://khovar.tj/feed/,时事新闻
+Turkmen.news,土库曼斯坦,中亚,俄语,https://turkmen.news/feed/,时事新闻
+Chronicles of Turkmenistan,土库曼斯坦,中亚,俄语,https://www.hronikatm.com/feed/,时事新闻
+Times of Central Asia,中亚五国,中亚,英语,https://timesca.com/feed/,时事新闻
+Eurasianet,中亚和高加索,中亚,英语,https://eurasianet.org/rss,时事新闻
+8am Media,阿富汗,中亚,波斯语,https://8am.media/fa/feed/,时事新闻
+Etilaatroz,阿富汗,中亚,波斯语,https://www.etilaatroz.com/feed/,时事新闻
+Prothom Alo,孟加拉国,南亚,孟加拉语,https://www.prothomalo.com/feed/,时事新闻
+Onlinekhabar,尼泊尔,南亚,尼泊尔语,https://www.onlinekhabar.com/feed,时事新闻
+Dawn,巴基斯坦,南亚,英语,https://www.dawn.com/feeds/home,时事新闻
+The News Minute,印度南部,南亚,英语,https://www.thenewsminute.com/feed,时事新闻
+EastMojo,印度东北部,南亚,英语,https://eastmojo.com/feed/,时事新闻
+The Bhutanese,不丹,南亚,英语,https://thebhutanese.bt/feed/,时事新闻
+Mongabay Indonesia,印度尼西亚,东南亚,印尼语,https://mongabay.co.id/feed/,时事新闻
+Rappler,菲律宾,东南亚,英语,https://www.rappler.com/feed/,时事新闻
+Prachatai,泰国,东南亚,泰语,https://prachatai.com/rss.xml,时事新闻
+VnExpress,越南,东南亚,越南语,https://vnexpress.net/rss/thoi-su.rss,时事新闻
+Malaysiakini,马来西亚,东南亚,英语,https://www.malaysiakini.com/rss/en/news.rss,时事新闻
+NHK,日本,东亚,日语,https://www.nhk.or.jp/rss/news/cat1.xml,时事新闻
+济州之声,韩国济州,东亚,韩语,https://www.jejusori.net/rss/allArticle.xml,时事新闻
+ikon,蒙古国,东亚,蒙古语,https://ikon.mn/rss,时事新闻
+公视,台湾,东亚,中文,https://news.pts.org.tw/xml/newsfeed.xml,时事新闻
+OhmyNews,韩国,东亚,韩语,http://rss.ohmynews.com/rss/ohmynews.xml,时事新闻
+報導者,台湾,东亚,中文,https://www.twreporter.org/a/rss2.xml,时事新闻
+獨立媒體,香港,东亚,中文,https://www.inmediahk.net/rss.xml,时事新闻
+RNZ Pacific,太平洋岛国,大洋洲,英语,https://www.rnz.co.nz/rss/pacific.xml,时事新闻
+Post-Courier,巴布亚新几内亚,大洋洲,英语,https://www.postcourier.com.pg/feed/,时事新闻
+Tahiti Infos,法属波利尼西亚,大洋洲,法语,https://www.tahiti-infos.com/xml/syndication.rss,时事新闻
+Samoa News,美属萨摩亚,大洋洲,英语,https://www.samoanews.com/rss.xml,时事新闻
+Te Ao Māori News,新西兰毛利人,大洋洲,英语,https://www.teaonews.co.nz/arc/outboundfeeds/rss/,时事新闻
+Pie de Página,墨西哥,北美洲,西班牙语,https://piedepagina.mx/feed/,时事新闻
+Jamaica Observer,牙买加,北美洲,英语,https://www.jamaicaobserver.com/feed/,时事新闻
+Cabin Radio,加拿大北极地区,北美洲,英语,https://cabinradio.ca/feed/,时事新闻
+ICT News,美国原住民,北美洲,英语,https://ictnews.org/feed/,时事新闻
+High Country News,美国西部,北美洲,英语,https://www.hcn.org/feed/,时事新闻
+Civil Beat,夏威夷,北美洲,英语,https://www.civilbeat.org/feed/,时事新闻
+Alaska Beacon,阿拉斯加,北美洲,英语,https://alaskabeacon.com/feed/,时事新闻
+Mountain State Spotlight,美国阿巴拉契亚山区,北美洲,英语,https://mountainstatespotlight.org/feed/,时事新闻
+The Narwhal,加拿大,北美洲,英语,https://thenarwhal.ca/feed/,时事新闻
+APTN News,加拿大原住民,北美洲,英语,https://www.aptnnews.ca/feed/,时事新闻
+Le Devoir,加拿大魁北克,北美洲,法语,https://www.ledevoir.com/rss/manchettes.xml,时事新闻
+Contracorriente,洪都拉斯,北美洲,西班牙语,https://contracorriente.red/feed/,时事新闻
+Confidencial,尼加拉瓜,北美洲,西班牙语,https://confidencial.digital/feed/,时事新闻
+Semanario Universidad,哥斯达黎加,北美洲,西班牙语,https://semanariouniversidad.com/feed/,时事新闻
+14ymedio,古巴,北美洲,西班牙语,https://www.14ymedio.com/rss/,时事新闻
+Havana Times,古巴,北美洲,英语,https://havanatimes.org/feed/,时事新闻
+Haitian Times,海地,北美洲,英语,https://haitiantimes.com/feed/,时事新闻
+Le Nouvelliste,海地,北美洲,法语,https://lenouvelliste.com/rss,时事新闻
+CPI,波多黎各,北美洲,西班牙语,https://periodismoinvestigativo.com/feed/,时事新闻
+Barbados Today,巴巴多斯,北美洲,英语,https://barbadostoday.bb/feed/,时事新闻
+St Lucia Times,圣卢西亚,北美洲,英语,https://stluciatimes.com/feed/,时事新闻
+ZonaDocs,墨西哥哈利斯科,北美洲,西班牙语,https://www.zonadocs.mx/feed/,时事新闻
+Chiapas Paralelo,墨西哥恰帕斯,北美洲,西班牙语,https://www.chiapasparalelo.com/feed/,时事新闻
+la diaria,乌拉圭,南美洲,西班牙语,https://ladiaria.com.uy/feeds/articulos/,时事新闻
+CIPER,智利,南美洲,西班牙语,https://www.ciperchile.cl/feed/,时事新闻
+Kaieteur News,圭亚那,南美洲,英语,https://www.kaieteurnewsonline.com/feed/,时事新闻
+Servindi,秘鲁原住民地区,南美洲,西班牙语,https://www.servindi.org/rss.xml,时事新闻
+Wayka,秘鲁,南美洲,西班牙语,https://wayka.pe/feed/,时事新闻
+Agência Brasil,巴西,南美洲,葡萄牙语,https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml,时事新闻
+Agência Pública,巴西,南美洲,葡萄牙语,https://apublica.org/feed/,时事新闻
+Marco Zero,巴西东北部,南美洲,葡萄牙语,https://marcozero.org/feed/,时事新闻
+GK,厄瓜多尔,南美洲,西班牙语,https://gk.city/feed/,时事新闻
+Quanta Magazine,美国,北美洲,英语,https://www.quantamagazine.org/feed/,科学发现
+Futura Sciences,法国,欧洲,法语,https://www.futura-sciences.com/rss/actualites.xml,科学发现
+NASA,美国,北美洲,英语,https://www.nasa.gov/feed/,太空
+Universe Today,加拿大,北美洲,英语,https://www.universetoday.com/feed/,太空
+Mongabay,全球热带地区,全球,英语,https://news.mongabay.com/feed/,动物与自然
+Carbon Brief,英国,欧洲,英语,https://www.carbonbrief.org/feed/,环境与气候
+Grist,美国,北美洲,英语,https://grist.org/feed/,环境与气候
+Smithsonian Magazine,美国,北美洲,英语,https://www.smithsonianmag.com/rss/latest_articles/,历史与考古
+Arkeonews,土耳其,中东,英语,https://arkeonews.net/feed/,历史与考古
+HeritageDaily,英国,欧洲,英语,https://www.heritagedaily.com/feed,历史与考古
+Colossal,美国,北美洲,英语,https://www.thisiscolossal.com/feed/,艺术
+Dezeen,英国,欧洲,英语,https://www.dezeen.com/feed/,建筑与设计
+NPR Music,美国,北美洲,英语,https://feeds.npr.org/1039/rss.xml,音乐
+Words Without Borders,美国,北美洲,英语,https://wordswithoutborders.org/feed/,书与文学
+Literary Hub,美国,北美洲,英语,https://lithub.com/feed/,书与文学
+Smithsonian 饮食历史,美国,北美洲,英语,https://www.smithsonianmag.com/rss/tag/food-history/,吃的
+Roads & Kingdoms,美国,北美洲,英语,https://roadsandkingdoms.com/category/food/feed/,吃的
+ESPN 奥运项目,美国,北美洲,英语,https://www.espn.com/espn/rss/oly/news,体育与探险
+Explorersweb,加拿大,北美洲,英语,https://explorersweb.com/feed/,体育与探险
+Rest of World,全球,全球,英语,https://restofworld.org/feed/latest,科技在世界各地
+IEEE Spectrum,美国,北美洲,英语,https://spectrum.ieee.org/feeds/feed.rss,科技在世界各地
+STAT,美国,北美洲,英语,https://www.statnews.com/feed/,健康与身体
+Medical Xpress,英国,欧洲,英语,https://medicalxpress.com/rss-feed/,健康与身体
+Global Voices,全球,全球,英语,https://globalvoices.org/feed/,各地的人与奇地
+Atlas Obscura,全球,全球,英语,https://www.atlasobscura.com/feeds/latest,各地的人与奇地
+Aeon,英国,欧洲,英语,https://aeon.co/feed.rss,想法与心理
