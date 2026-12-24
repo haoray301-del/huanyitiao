@@ -130,7 +130,7 @@ def main():
             seen.add(one["title"].lower())
             clues.append({
                 "site": site["名字"], "place": site["国家或地区"], "region": site["大洲"], "lang": site["语言"],
-                "title": one["title"], "link": one["link"],
+                "kind": (site.get("类") or "时事新闻").strip(), "title": one["title"], "link": one["link"],
                 "date": one["date"].strftime("%Y-%m-%d") if one["date"] else "",
             })
 

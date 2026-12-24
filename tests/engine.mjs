@@ -59,3 +59,17 @@ console.log("==== 博物馆");
   { const r = await make({ ...D, key: "k", nap: 5 }, { seen, today, things }), t = things.find(x => x.title === r.notes.clue.title);
     if (r.card.light !== t.light) throw new Error(`藏品亮度没带进卡片：${r.card.light} ≠ ${t.light}`); console.log("藏品亮度带进卡片 →", r.card.light); }
 }
+
+console.log("==== 先抽类");
+{ reset(); let q = ""; const f = globalThis.fetch; globalThis.fetch = (u, o = {}) => { if (o.body && o.body.includes("值得写的真事")) q = o.body; return f(u, o); };
+  const radar = [{ place: "美国", site: "Colossal", title: "A painter", link: "https://c.com/1", kind: "艺术" }], kind = { name: "艺术", about: "某个艺术家和他的作品" };
+  const a = await make({ ...D, key: "k", nap: 5 }, { seen, today, radar, kind });
+  if (a.card.kind !== "艺术") throw new Error("卡片没记下类：" + a.card.kind);
+  if (!q.includes("这次写「艺术」这一类") || !q.includes("不强求冷门") || !q.includes("英文来源可以用")) throw new Error("提示里没有类或新的选题原则");
+  console.log("抽到的类写进提示和卡片 →", a.card.kind);
+  q = ""; const b = await make({ ...D, key: "k", nap: 5 }, { seen, today, radar, kind, wish: "音乐" });
+  if (b.card.kind || q.includes("这次写「")) throw new Error("自己点了题目，就不该按类写"); console.log("自己点了题目，不按类 →", b.card.kind);
+  reset(); cfg.slip.write = { times: 99, to: p => JSON.stringify({ ...p, hero: "title", title: "国王的号角，\n只有他能吹" }) };
+  const things = [0, 1, 2].map(i => ({ museum: "Cleveland Museum of Art", title: "Thing" + i, date: "1500", culture: "Sapi", kind: "Ivory", made: "ivory", note: "note", link: "https://www.clevelandart.org/art/" + i, tone: "#6b4a2e", light: .4, src: "file:/tmp/" + i + ".webp", mime: "image/webp", data: "AAAA" }));
+  const m = await make({ ...D, key: "k", nap: 5 }, { seen, today, things, kind }); if (m.card.kind !== "博物馆藏品") throw new Error("博物馆那条的类不对：" + m.card.kind);
+  console.log("博物馆那条记成 →", m.card.kind); globalThis.fetch = f; }
