@@ -450,8 +450,10 @@ export function mend(card, fixes, pair = false) {
     if (!x || typeof x.old !== "string" || x.old.length < 2 || typeof x.new !== "string") continue;
     let hit = 0;
     const like = new RegExp([...x.old.replace(/\s+/g, "")].slice(0, 400).map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*"), "g"); // 差几个空格也认得
-    const { links, ...rest } = card, next = walk(rest, t => t.replace(like, () => (hit++, x.new)));
-    if (hit && next.title && next.line) { card = { ...next, links }; done.push(x); } else left.push(x);
+    // 参考链接只改标题文字，网址一个字都不动（网址是查证过的）
+    const f = t => t.replace(like, () => (hit++, x.new)), { links = [], ...rest } = card, next = walk(rest, f);
+    const nextLinks = links.map(([t, u, ...more]) => { const n = typeof t === "string" ? f(t).trim() : ""; return [n || t, u, ...more]; }); // 标题删空了就留原样
+    if (hit && next.title && next.line) { card = { ...next, links: nextLinks }; done.push(x); } else left.push(x);
   }
   card.long = card.long.map(b => ["nums", "time", "sides"].includes(b.t) && !pair ? { ...b, x: b.x.filter(([a, t]) => a.trim() && t.trim()) } : b) // 删空了的行和段落一起去掉
     .map((b, i) => [b, i]).filter(([b, i]) => { const ok = Array.isArray(b.x) ? b.x.length : typeof b.x !== "string" || b.x.trim(); if (!ok && pair && card.en) card.en.long[i] = null; return ok; }).map(([b]) => b);
@@ -604,13 +606,17 @@ export async function make(me, { seen = [], radar = [], kind = null, things = []
 
 // 按一句话的要求改稿。中文英文一起改，只改提到的地方
 export async function revise(me, card, want, opt = {}) {
-  const text = c => ({ name: c.name, title: c.title, gloss: c.gloss, line: c.line, head: c.head, long: c.long });
+  // 照片说明和参考链接的标题也给它看，这样才改得到；网址不给，也不让改
+  const text = c => ({ name: c.name, title: c.title, gloss: c.gloss, line: c.line, head: c.head, long: c.long,
+    shots: (c.shots || []).map(p => ({ cap: p.cap, when: p.when, by: p.by })),
+    links: (c.links || []).map(l => Array.isArray(l) ? l[0] : l) });
   const { o } = await askJson(me, TASTE + "\n" + RULES, `这篇稿子要改。主编的要求：${String(want).slice(0, 800)}
 
 中文稿：${JSON.stringify(text(card))}
 ${card.en ? `英文稿：${JSON.stringify(text(card.en))}` : ""}
 
 主编说的每一条都要做到，一条都不能漏。只改要求涉及的地方，不要加稿子里没有的新事实。中文改了的，英文对应的地方也改。
+shots 是封面照片的说明，links 是文末参考链接的标题，都可以改文字。链接的网址不在这里，改不了；要换网址、加新链接、换照片的，写进 missed。
 只输出 JSON：
 {"fixes":[{"old":"原来的一小段，一字不差","new":"改成什么，删掉就填空"}],
 "drop":[要整块删掉的 long 块编号，从 0 数起],
