@@ -73,3 +73,32 @@ console.log("==== 先抽类");
   const things = [0, 1, 2].map(i => ({ museum: "Cleveland Museum of Art", title: "Thing" + i, date: "1500", culture: "Sapi", kind: "Ivory", made: "ivory", note: "note", link: "https://www.clevelandart.org/art/" + i, tone: "#6b4a2e", light: .4, src: "file:/tmp/" + i + ".webp", mime: "image/webp", data: "AAAA" }));
   const m = await make({ ...D, key: "k", nap: 5 }, { seen, today, things, kind }); if (m.card.kind !== "博物馆藏品") throw new Error("博物馆那条的类不对：" + m.card.kind);
   console.log("博物馆那条记成 →", m.card.kind); globalThis.fetch = f; }
+
+console.log("==== 回复「改」：参考链接标题和照片说明也能改，网址不能改");
+{ reset(); const { execFileSync } = await import("node:child_process");
+  const card = JSON.parse(execFileSync("git", ["show", "20bd082:drafts/20261223-lkxs.json"], { encoding: "utf8" })), urls = card.links.map(l => l[1]);
+  let q = ""; const f = globalThis.fetch; globalThis.fetch = (u, o = {}) => { if (o.body && o.body.includes("主编的要求")) q = o.body; return f(u, o); };
+  cfg.slip.revise = { times: 9, to: () => JSON.stringify({ fixes: [
+    { old: "署名却是因纽诗人", new: "署名却是伊努诗人" }, { old: "因纽女作家谈被冒充", new: "伊努女作家谈被冒充" },
+    { old: "侧脸对着麦克风的长发女性", new: "侧脸对着麦克风的长发女性，不是那张AI生成的假照片" },
+    { old: "A long-haired woman in profile facing a microphone", new: "A long-haired woman in profile facing a microphone, not the AI-generated fake photo" },
+    { old: "摄影 DeuxPlusQuatre", new: "摄影 DeuxPlusQuatre（法国）" },
+    { old: "ici.radio-canada.ca/rci", new: "fake.example/rci" }, // 想偷偷改网址
+    { old: "（蒙特利尔日报）", new: "" } ], missed: [] }) };
+  const m = await revise({ ai: "deepseek", key: "k", nap: 5 }, card, "参考链接的因纽改伊努，封面说明注明不是假照片", {}), c = m.card;
+  const ok = (v, why) => { if (!v) throw new Error(why); };
+  ok(q.includes("署名却是因纽诗人") && q.includes("侧脸对着麦克风的长发女性"), "AI 没看到参考链接标题或照片说明");
+  ok(!q.includes("ici.radio-canada.ca"), "网址不该交给 AI");
+  ok(c.links[0][0].endsWith("署名却是伊努诗人") && c.links[1][0] === "Le Devoir，伊努女作家谈被冒充", "参考链接标题没改到：" + c.links[1][0]);
+  ok(JSON.stringify(c.links.map(l => l[1])) === JSON.stringify(urls), "网址被改了");
+  ok(!JSON.stringify(c).includes("fake.example") && m.left.some(x => x.old === "ici.radio-canada.ca/rci"), "改网址的那条应该做不到");
+  ok(c.shots[0].cap.endsWith("，不是那张AI生成的假照片") && c.en.shots[0].cap.endsWith(", not the AI-generated fake photo"), "照片说明没改到");
+  ok(c.shots[0].src === card.shots[0].src, "照片本身不该动");
+  ok(c.shots[0].by.endsWith("（法国） · CC BY-SA 4.0") && c.credit === c.shots[0].by, "署名和封面署名要一起改");
+  ok(!JSON.stringify(c).includes("因纽"), "还剩因纽");
+  console.log("改到了 →", c.links[0][0].slice(-8), "|", c.links[1][0], "|", c.shots[0].cap, "| 网址没动，改网址那条没做到");
+  // 标题被改成空的，留原样
+  cfg.slip.revise = { times: 9, to: () => JSON.stringify({ fixes: [{ old: "原照片和授权", new: "" }], missed: [] }) };
+  const e = await revise({ ai: "deepseek", key: "k", nap: 5 }, card, "删掉", {}); ok(e.card.links.at(-1)[0] === "原照片和授权", "链接标题被删空了");
+  console.log("链接标题删空 → 留原样");
+  globalThis.fetch = f; }
