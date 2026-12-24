@@ -2,7 +2,7 @@
  "id": "20261223-lkxs",
  "added": "2026-12-23",
  "event": "2026-12-18",
- "name": "不存在的因纽诗人",
+ "name": "不存在的伊努族诗人",
  "field": "文学与AI",
  "region": "北美",
  "type": "scene",
@@ -10,7 +10,7 @@
  "title": "supercherie",
  "size": 56,
  "line": "一个不存在的人，进了加拿大广播电台诗歌奖前五。诗是ChatGPT拼的，人是作家编的。",
- "head": "一个不存在的\n因纽诗人",
+ "head": "一个不存在的伊努族诗人",
  "ai": "DeepSeek",
  "lang": "fr",
  "face": "serif",
@@ -37,7 +37,7 @@
  "long": [
   {
    "t": "p",
-   "x": "“闭着眼也能给你修雪地摩托。”这句话登在加拿大广播电台（Radio-Canada，法语公共广播）的诗歌奖决赛者介绍里。写它的人叫加布·培根-沃朗（Gab Bacon-Volant），自称因纽（Innu）双灵诗人，出生在魁北克北岸的马利奥泰纳姆（Maliotenam）保留地。"
+   "x": "“闭着眼也能给你修雪地摩托。”这句话登在加拿大广播电台（Radio-Canada，法语公共广播）的诗歌奖决赛者介绍里。写它的人叫加布·培根-沃朗（Gab Bacon-Volant），自称伊努（Innu）双灵诗人，出生在魁北克北岸的马利奥泰纳姆（Maliotenam）保留地。"
   },
   {
    "t": "time",
@@ -66,14 +66,14 @@
   },
   {
    "t": "p",
-   "x": "决赛者介绍里附了照片和自述：他在德国给无政府女权团体讲过因纽文化，没上过大学，学过汽车维修。"
+   "x": "决赛者介绍里附了照片和自述：TA在德国给无政府女权团体讲过伊努文化，没上过大学，学过汽车维修。"
   },
   {
    "t": "w",
    "lang": "fr",
    "w": "supercherie",
-   "say": "加拿大魁北克法语，读作“苏佩尔什里”",
-   "x": "骗局、作假。媒体没把这件事叫“玩笑”或“实验”：被伪造的不只是一首诗，还有一个民族的身份。",
+   "say": "法语，读作“叙佩尔舍里”",
+   "x": "骗局、作假。被伪造的不只是一首诗，还有一个民族的身份。",
    "ipa": "/sy.pɛʁ.ʃə.ʁi/"
   },
   {
@@ -86,7 +86,7 @@
   },
   {
    "t": "p",
-   "x": "做法是让ChatGPT把六位原住民女作家的文字拼起来，再加几个因纽语词。里面包括Joséphine Bacon、Naomi Fontaine、Maya Cousineau Mollen。他说，加词是整个写作里唯一真正算创作的部分。"
+   "x": "做法是让ChatGPT把六位原住民女作家的文字拼起来，再加几个伊努语词。里面包括Joséphine Bacon、Naomi Fontaine、Maya Cousineau Mollen。他说，加词是整个写作里唯一真正算创作的部分。"
   },
   {
    "t": "p",
@@ -98,22 +98,22 @@
   },
   {
    "t": "p",
-   "x": "被拼进诗里的作家不觉得这是实验。玛雅·库西诺·莫兰2022年凭《Enfants du lichen》拿过总督文学奖法语诗歌奖，是首位获该法语诗歌奖的原住民作家。她说，第一反应是“又来了一个想利用原住民女人的白人”。"
+   "x": "被拼进诗里的作家不觉得这是实验。玛雅·库西诺·莫兰2022年凭《Enfants du lichen》拿过总督文学奖法语诗歌奖。她说，第一反应是“又来了一个想利用原住民女人的白人”。"
   },
   {
    "t": "q",
    "lang": "fr",
    "text": "Est-ce qu'on est en train de me dire que ce que je fais, c'est de la marde ?",
    "zh": "这是不是在说，我做的这些东西就是一堆狗屎？",
-   "by": "因纽诗人Maya Cousineau Mollen，2026年12月对《Le Devoir》说"
+   "by": "伊努诗人Maya Cousineau Mollen，2026年12月对《Le Devoir》说"
   },
   {
    "t": "p",
-   "x": "因纽小说家娜奥米·方丹说，因纽文学真正成形是2010年前后，到现在才16年，写的人本来就少。一次假冒，伤的是整个刚起步的群体。"
+   "x": "伊努小说家娜奥米·方丹说，伊努文学真正成形是2010年前后，到现在才16年，写的人本来就少。一次假冒，伤的是整个刚起步的群体。"
   },
   {
    "t": "p",
-   "x": "12月18日，魁北克作家联盟（UNEQ，当地法语作家的行业组织）和因纽艺术家娜塔莎·卡纳佩·方丹（Natasha Kanapé Fontaine）发联名信，说这是蓄意羞辱原住民声音，也损害第一民族文学创作者。"
+   "x": "12月18日，魁北克作家联盟（UNEQ，当地法语作家的行业组织）和伊努艺术家娜塔莎·卡纳佩·方丹（Natasha Kanapé Fontaine）发联名信，说这是蓄意羞辱原住民声音，也损害第一民族文学创作者。"
   },
   {
    "t": "h",
@@ -141,7 +141,7 @@
   },
   {
    "t": "p",
-   "x": "电台发言人说，规则写得清楚，虚假申报会自动带来该采取的措施。那名虚构决赛者的1000加元不会发，电台也在跟合作方加拿大艺术委员会沟通。乌埃莱特曾说，要是拿了首奖，就把钱捐给蒙特利尔帮原住民的机构。"
+   "x": "电台发言人说，规则写得清楚，虚假申报会自动带来该采取的措施。那名虚构决赛者的1000加元不会发，电台也在跟合作方加拿大艺术委员会沟通。乌埃莱特曾说，要是拿了首奖，就把钱捐给蒙特利尔一家叫Toit-Rouge的流浪者收容所。"
   },
   {
    "t": "h",
@@ -159,9 +159,87 @@
    "t": "img",
    "src": "img/20261223-lkxs-3.webp",
    "alt": "黑白素描里的长发女性",
-   "cap": "黑白素描里的长发女性。资料图，2022 年 3 月。摄影 Claire Gaudriot · CC BY 4.0"
+   "cap": "黑白素描里的长发女性，不是那张AI生成的假照片。资料图，2022 年 3 月。绘 Claire Gaudriot · CC BY 4.0"
   }
  ],
+ "en": {
+  "shots": [
+   {
+    "cap": "A long-haired woman in profile facing a microphone",
+    "when": "File photo, May 2023",
+    "by": "Photo DeuxPlusQuatre · CC BY-SA 4.0"
+   },
+   {
+    "cap": "A long-haired woman in black, mouth open and hand raised",
+    "when": "File photo, April 2014",
+    "by": "Photo Thérèse Ottawa · CC BY-SA 4.0"
+   }
+  ],
+  "links": [
+   "Radio-Canada (French-language public broadcaster), report: the poem was written by AI but signed as an Innu poet",
+   "Le Devoir (Montreal daily), Innu women writers on being impersonated",
+   "La Presse (Montreal daily), statement from the Quebec writers' union",
+   "APTN News (Aboriginal Peoples Television Network), reaction from Indigenous artists and activists",
+   "Discordia Review (literary website), the submitter's own account, “Le prix du simulacre”",
+   "Actualitté (French publishing trade outlet), the prize money and the dispute over AI detection tools",
+   "Le Devoir, organizers respond: the rules are clear and the award will not be paid",
+   "Radio-Canada, the 2026 finalists list and that fictitious bio",
+   "The original photo and its license"
+  ],
+  "credit": "Photo DeuxPlusQuatre · CC BY-SA 4.0",
+  "name": "The Innu poet who never existed",
+  "field": "Literature and AI",
+  "gloss": "Fraud or fabrication; the poet was invented.",
+  "line": "A nonexistent person made the top five of Radio-Canada's poetry prize. ChatGPT assembled the poem, and a writer made up the poet.",
+  "head": "The Innu poet\nwho never existed",
+  "long": [
+   "“I could fix your snowmobile blindfolded.” That line appeared in Radio-Canada's poetry prize shortlist profile. Its author, Gab Bacon-Volant, described themselves as an Innu two-spirit poet born in the Maliotenam reserve on Quebec's North Shore.",
+   [
+    [
+     "2026-11-05",
+     "The French-language poetry prize announces its longlist of 20 poems."
+    ],
+    [
+     "2026-11-19",
+     "Five finalists are named, including the fictitious author."
+    ],
+    [
+     "2026-11-26",
+     "First prize announced"
+    ]
+   ],
+   "Strangers on the list",
+   "The prize is open to amateur and professional poets and received nearly 670 submissions for 2026. A reading committee drew up the longlist, and three judges chose the finalists.",
+   "The finalist's profile came with a photo and a bio: they had spoken on Innu culture to anarchist feminist groups in Germany, never attended university, and trained as an auto mechanic.",
+   [
+    "French, say “soo-per-shree”",
+    "Fraud or fabrication. What was faked was not just a poem but a people's identity."
+   ],
+   "Who made it up",
+   "On December 17, Montreal writer Francis Ouellette admitted in a post on the literary site Discordia Review that the poem was written by AI and the author's identity was his invention. He had twice won the broadcaster's narrative prize, in 2019 and 2021.",
+   "His method was to have ChatGPT splice together text by six Indigenous women writers and add a few Innu words. Among them were Joséphine Bacon, Naomi Fontaine and Maya Cousineau Mollen. He said adding the words was the only genuinely creative part of the whole exercise.",
+   "He also gave the nonexistent author a photo. According to APTN News, it was AI-generated; by Ouellette's own account, it combined faces and physical features of several well-known First Nations figures.",
+   "What they heard",
+   "The writers whose words were stitched into the poem did not see it as an experiment. Maya Cousineau Mollen won the Governor General's Literary Award for French poetry in 2022 for Enfants du lichen. She said her first reaction was “yet another white man trying to exploit Indigenous women.”",
+   [
+    "Isn't that saying everything I make is a pile of crap?",
+    "Innu poet Maya Cousineau Mollen, speaking to Le Devoir in December 2026"
+   ],
+   "Innu novelist Naomi Fontaine said Innu literature only really took shape around 2010—just 16 years ago—and there were already few writers. One impersonation wounds an entire fledgling community.",
+   "On December 18, the Union des écrivaines et des écrivains québécois (UNEQ), the province's French-language writers' association, and Innu artist Natasha Kanapé Fontaine issued a joint letter calling it a deliberate insult to Indigenous voices and harmful to First Nations literary creators.",
+   "Only the poem, not the person",
+   "Ouellette said he wanted to see whether the judges and the host broadcaster had preconceptions—whether Indigenous or queer identity would earn a bonus. He also admitted he could not prove that the “identity clues” planted in the poem actually influenced the judges.",
+   "The organizers said the judging was anonymous and blind, based only on the work, not on photos or author bios; the submission rules already barred authors' names from manuscripts and filenames.",
+   "AI detection didn't help either. According to Actualitté, media outlets ran the poem through several tools and the results contradicted each other: one declared it 100 percent machine-generated, another concluded the opposite.",
+   "Money and what comes next",
+   "The first prize is 6,000 Canadian dollars (about 31,000 RMB), plus a two-week writing residency at the Banff Centre for Arts and Creativity; the other four finalists each get 1,000 Canadian dollars (about 5,200 RMB). This year's first prize went to Isabelle Duval's Autopsie.",
+   "A broadcaster spokesperson said the rules were clear and false declarations automatically trigger the appropriate measures. The fictitious finalist's 1,000 dollars will not be paid, and the broadcaster is in talks with its partner, the Canada Council for the Arts. Ouellette had said that if he won the top prize, he would donate the money to Toit-Rouge, a Montreal homeless shelter.",
+   "Still unanswered",
+   "There are two accounts of the submission date: he said he sent it on April 17, while other reports say it was submitted in June along with the photo. As for whether the hoax proves the judges were biased, there is no evidence so far. The broadcaster says it will rethink how the prize operates, but whether the rules will change has not been announced.",
+   "If that poem had been signed by a stranger nobody knew, how far would it have gone?",
+   "A black-and-white sketch of a long-haired woman, not the AI-generated fake photo. File image, March 2022. Drawing: Claire Gaudriot · CC BY 4.0"
+  ]
+ },
  "links": [
   [
    "Radio-Canada（加拿大法语公共广播），事件报道：诗是AI写的，署名却是因纽诗人",
@@ -199,83 +277,5 @@
    "原照片和授权",
    "https://commons.wikimedia.org/wiki/File:Natasha_Kanape_Fontaine.jpg"
   ]
- ],
- "en": {
-  "shots": [
-   {
-    "cap": "A long-haired woman in profile facing a microphone",
-    "when": "File photo, May 2023",
-    "by": "Photo DeuxPlusQuatre · CC BY-SA 4.0"
-   },
-   {
-    "cap": "A long-haired woman in black, mouth open and hand raised",
-    "when": "File photo, April 2014",
-    "by": "Photo Thérèse Ottawa · CC BY-SA 4.0"
-   }
-  ],
-  "links": [
-   "Radio-Canada (French-language public broadcaster), report: the poem was written by AI but signed as an Innu poet",
-   "Le Devoir (Montreal daily), Innu women writers on being impersonated",
-   "La Presse (Montreal daily), statement from the Quebec writers' union",
-   "APTN News (Aboriginal Peoples Television Network), reaction from Indigenous artists and activists",
-   "Discordia Review (literary website), the submitter's own account, “Le prix du simulacre”",
-   "Actualitté (French publishing trade outlet), the prize money and the dispute over AI detection tools",
-   "Le Devoir, organizers respond: the rules are clear and the award will not be paid",
-   "Radio-Canada, the 2026 finalists list and that fictitious bio",
-   "The original photo and its license"
-  ],
-  "credit": "Photo DeuxPlusQuatre · CC BY-SA 4.0",
-  "name": "The Innu poet who never existed",
-  "field": "Literature and AI",
-  "gloss": "Fraud or fabrication; the poet was invented.",
-  "line": "A nonexistent person made the top five of Radio-Canada's poetry prize. ChatGPT assembled the poem, and a writer made up the man.",
-  "head": "The Innu poet\nwho never existed",
-  "long": [
-   "“I could fix your snowmobile blindfolded.” That line appeared in Radio-Canada's poetry prize shortlist profile. Its author, Gab Bacon-Volant, described himself as an Innu two-spirit poet born in the Maliotenam reserve on Quebec's North Shore.",
-   [
-    [
-     "2026-11-05",
-     "The French-language poetry prize announces its longlist of 20 poems."
-    ],
-    [
-     "2026-11-19",
-     "Five finalists are named, including the fictitious author."
-    ],
-    [
-     "2026-11-26",
-     "First prize announced"
-    ]
-   ],
-   "Strangers on the list",
-   "The prize is open to amateur and professional poets and received nearly 670 submissions for 2026. A reading committee drew up the longlist, and three judges chose the finalists.",
-   "The finalist's profile came with a photo and a bio: he had spoken on Innu culture to anarchist feminist groups in Germany, never attended university, and trained as an auto mechanic.",
-   [
-    "Québécois French, say “soo-per-shree”",
-    "Fraud or fabrication. The media did not call this a “joke” or an “experiment”: what was faked was not just a poem but a people's identity."
-   ],
-   "Who made it up",
-   "On December 17, Montreal writer Francis Ouellette admitted in a post on the literary site Discordia Review that the poem was written by AI and the author's identity was his invention. He had twice won the broadcaster's narrative prize, in 2019 and 2021.",
-   "His method was to have ChatGPT splice together text by six Indigenous women writers and add a few Innu words. Among them were Joséphine Bacon, Naomi Fontaine and Maya Cousineau Mollen. He said adding the words was the only genuinely creative part of the whole exercise.",
-   "He also gave the nonexistent author a photo. According to APTN News, it was AI-generated; by Ouellette's own account, it combined faces and physical features of several well-known First Nations figures.",
-   "What they heard",
-   "The writers whose words were stitched into the poem did not see it as an experiment. Maya Cousineau Mollen won the Governor General's Literary Award for French poetry in 2022 for Enfants du lichen, the first Indigenous writer to take that French-language poetry award. She said her first reaction was “yet another white man trying to exploit Indigenous women.”",
-   [
-    "Isn't that saying everything I make is a pile of crap?",
-    "Innu poet Maya Cousineau Mollen, speaking to Le Devoir in December 2026"
-   ],
-   "Innu novelist Naomi Fontaine said Innu literature only really took shape around 2010—just 16 years ago—and there were already few writers. One impersonation wounds an entire fledgling community.",
-   "On December 18, the Union des écrivaines et des écrivains québécois (UNEQ), the province's French-language writers' association, and Innu artist Natasha Kanapé Fontaine issued a joint letter calling it a deliberate insult to Indigenous voices and harmful to First Nations literary creators.",
-   "Only the poem, not the person",
-   "Ouellette said he wanted to see whether the judges and the host broadcaster had preconceptions—whether Indigenous or queer identity would earn a bonus. He also admitted he could not prove that the “identity clues” planted in the poem actually influenced the judges.",
-   "The organizers said the judging was anonymous and blind, based only on the work, not on photos or author bios; the submission rules already barred authors' names from manuscripts and filenames.",
-   "AI detection didn't help either. According to Actualitté, media outlets ran the poem through several tools and the results contradicted each other: one declared it 100 percent machine-generated, another concluded the opposite.",
-   "Money and what comes next",
-   "The first prize is 6,000 Canadian dollars (about 31,000 RMB), plus a two-week writing residency at the Banff Centre for Arts and Creativity; the other four finalists each get 1,000 Canadian dollars (about 5,200 RMB). This year's first prize went to Isabelle Duval's Autopsie.",
-   "A broadcaster spokesperson said the rules were clear and false declarations automatically trigger the appropriate measures. The fictitious finalist's 1,000 dollars will not be paid, and the broadcaster is in talks with its partner, the Canada Council for the Arts. Ouellette had said that if he won the top prize, he would donate the money to a Montreal organization helping Indigenous people.",
-   "Still unanswered",
-   "There are two accounts of the submission date: he said he sent it on April 17, while other reports say it was submitted in June along with the photo. As for whether the hoax proves the judges were biased, there is no evidence so far. The broadcaster says it will rethink how the prize operates, but whether the rules will change has not been announced.",
-   "If that poem had been signed by a stranger nobody knew, how far would it have gone?",
-   "A black-and-white sketch of a long-haired woman. File photo, March 2022. Photo: Claire Gaudriot · CC BY 4.0"
-  ]
- }
+ ]
 }
