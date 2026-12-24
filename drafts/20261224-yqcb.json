@@ -1,0 +1,241 @@
+{
+ "id": "20261224-yqcb",
+ "added": "2026-12-24",
+ "event": "2026-12-24",
+ "name": "一件很可能没跳过舞的面具",
+ "field": "艺术市场",
+ "region": "非洲中部",
+ "type": "object",
+ "title": "博物馆说“很可能没跳过舞”的面具，算不算假",
+ "size": 44,
+ "line": "刚果（金）彭德小面具，用牙咬住绳子，压在额头。博物馆说它很可能从没跳过舞——这不等于假。",
+ "head": "很可能没跳过舞的\n面具",
+ "ai": "DeepSeek",
+ "kind": "博物馆藏品",
+ "black": true,
+ "over": "1958年以前，刚果（金）",
+ "tone": "#6b3f2e",
+ "light": 0.365,
+ "shots": [
+  {
+   "src": "img/20261224-yqcb-1.webp",
+   "alt": "彭德族额头面具",
+   "cap": "彭德族额头面具",
+   "when": "1958年以前",
+   "by": "彭德族额头面具，克利夫兰艺术博物馆藏 · CC0，已去底"
+  }
+ ],
+ "credit": "彭德族额头面具，克利夫兰艺术博物馆藏 · CC0，已去底",
+ "long": [
+  {
+   "t": "p",
+   "x": "有人把它斜压在额头上，牙齿咬住一根绳子。绳子穿过面具的牙缝，打了个结。眼睛和鼻子都露在外面——它比人脸还小。俄亥俄州的克利夫兰艺术博物馆（Cleveland Museum of Art）在藏品记录里写：这一件很可能从没被跳过舞。"
+  },
+  {
+   "t": "h",
+   "x": "牙咬住的绳结"
+  },
+  {
+   "t": "p",
+   "x": "这件高20厘米。连公羊毛须和纤维一起量，馆方记录是25×20×25厘米。材质是木、颜料、织物、纤维和公羊毛。它不盖脸，是压在额头上的——牙齿一咬紧，它就稳住。"
+  },
+  {
+   "t": "w",
+   "lang": "pem",
+   "w": "munyangi",
+   "say": "刚果（金）彭德语，读作“穆尼扬吉”",
+   "x": "一种比人脸还小的额头面具，不遮眼睛和鼻子，靠牙咬的绳子固定。这个词本身是个类型标签：彭德人会给面具分类，还会不断造出新类型。"
+  },
+  {
+   "t": "h",
+   "x": "名字就是分类"
+  },
+  {
+   "t": "p",
+   "x": "彭德人自己给面具分门别类。哥伦比亚大学艺术史教授佐伊·斯特罗瑟（Zoë S. Strother）在扎伊尔做过近三年田野。她写道，彭德假面舞并不守着一成不变的“部落传统”。"
+  },
+  {
+   "t": "q",
+   "lang": "en",
+   "text": "Far from being unchanging, Pende masquerades promote unceasing innovation within genres and invention of new genres.",
+   "zh": "彭德假面舞远非一成不变，它在类型内部不断推新，也在不断发明新类型。",
+   "by": "艺术史教授佐伊·斯特罗瑟，专著《Inventing Masks》"
+  },
+  {
+   "t": "h",
+   "x": "1958年的展柜"
+  },
+  {
+   "t": "p",
+   "x": "1958年4月17日到10月19日，它出现在布鲁塞尔世界博览会的“L'Art au Congo”展，图录图版12、编号105。那届世博会约有4150万人次参观；同一个比利时刚果展区还把活人当展品陈列，也就是所谓“人类动物园”。"
+  },
+  {
+   "t": "h",
+   "x": "只有一句口头传统"
+  },
+  {
+   "t": "p",
+   "x": "佳士得说，按口头传统，它来自一位布鲁塞尔收藏家（1916年生），但没有交易单据。2015年6月23日，它在巴黎佳士得“Art d'Afrique”专场第77号上拍，估价8000到12000欧元，成交价是估价上限的两倍多。"
+  },
+  {
+   "t": "h",
+   "x": "另一件在比利时"
+  },
+  {
+   "t": "p",
+   "x": "1953年，人类学家阿尔贝·马埃森（Albert Maesen）在卢阿亚-恩丹博村（Luaya-Ndambo）采集过一件同类面具，现藏比利时皇家中非博物馆。两件常被看作同一位雕刻者或同一作坊的作品。克利夫兰把这一件定为东部彭德雕刻师吉约瓦（Kiyova）所作，生卒年和性别一栏都写“dates unknown”。"
+  },
+  {
+   "t": "h",
+   "x": "没跳过，算不算假"
+  },
+  {
+   "t": "p",
+   "x": "克利夫兰的藏品说明并不认为“没跳过舞”就是假：最好的面具常常直接被送进市场，卖给彭德人或外国买家。斯特罗瑟也记过这个市场的转向——刚果独立后，雕刻师被逼复制殖民前的古物形态，仿“前殖民古董”的价钱一路往下掉。"
+  },
+  {
+   "t": "nums",
+   "x": [
+    [
+     "一㖊布",
+     "1906年，一名荷兰商业代理人报告了小面具的价钱；㖊是量布的老单位"
+    ],
+    [
+     "0.25美元",
+     "1989年，一件仿“前殖民古董”面具的平均售价"
+    ],
+    [
+     "25000欧元",
+     "2015年6月23日巴黎佳士得成交价，估价8000到12000欧元，当年约合17万元人民币"
+    ]
+   ]
+  },
+  {
+   "t": "sides",
+   "x": [
+    [
+     "比利时人类学家德·苏斯贝格，1958年《L'art Pende》",
+     "minyangi比人脸小，女人能看见，由酋长的随从和家族佩戴；世上只有两件，另一件在比利时。"
+    ],
+    [
+     "德国Hammer Auctions拍卖行（引F. Neyt）",
+     "重病或反复流产时，nganga会下令演minyangi，由酋长家的女性佩戴"
+    ],
+    [
+     "德国Zemanek-Münster拍卖行（2019年）",
+     "这类小面具也出现在mukanda入会仪式里，而mukanda通常不许女人靠近"
+    ],
+    [
+     "克利夫兰艺术博物馆",
+     "这一件很可能从没跳过舞，但这不说明它“不真实”。"
+    ]
+   ]
+  },
+  {
+   "t": "p",
+   "x": "这些说的都是“这一类”面具；落到“这一件”上，还有空白：它跳过舞没有，馆方只说“likely not”，没公布检测数据；它什么时候离开刚果、经过谁的手，只有一句口头传统；吉约瓦的学艺经历也完全不明。"
+  },
+  {
+   "t": "p",
+   "x": "2017年克利夫兰办“African Master Carvers”展，它还是私人借来的展品；2025年馆方把它买下，编号2025.136。它现在不在展厅，待在库房里。牙齿上那根绳子还穿着——要是真没人咬过，那是谁把结系上的？"
+  }
+ ],
+ "links": [
+  [
+   "克利夫兰艺术博物馆，开放数据接口，英文",
+   "https://openaccess-api.clevelandart.org/api/artworks/2025.136"
+  ],
+  [
+   "克利夫兰艺术博物馆，2017年African Master Carvers展览新闻稿，英文",
+   "https://www.clevelandart.org/about/press/cleveland-museum-art-presents-african-master-carvers-known-and-famous"
+  ],
+  [
+   "弗吉尼亚美术馆，Munyangi面具，英文",
+   "https://www.vmfa.museum/index.php/artworks/munyangi-mask-108719"
+  ],
+  [
+   "比利时皇家中非博物馆，Strother论彭德面具的论文PDF，英文",
+   "https://www.africamuseum.be/sites/default/files/media/docs/publications/ENG_Remaking_collections_avec%20cover%20online%20def.pdf"
+  ]
+ ],
+ "en": {
+  "shots": [
+   {
+    "cap": "Pende forehead mask",
+    "when": "Before 1958",
+    "by": "Pende forehead mask, Cleveland Museum of Art · CC0, background removed"
+   }
+  ],
+  "links": [
+   "Cleveland Museum of Art, Open Access API, in English",
+   "Cleveland Museum of Art, 2017 African Master Carvers exhibition press release, in English",
+   "Virginia Museum of Fine Arts, Munyangi mask, in English",
+   "Royal Museum for Central Africa, PDF of Strother's paper on Pende masks, in English"
+  ],
+  "credit": "Pende forehead mask, Cleveland Museum of Art · CC0, background removed",
+  "name": "A mask very likely never danced",
+  "field": "Art market",
+  "over": "Before 1958, Congo (DRC)",
+  "line": "A small Pende forehead mask from the Congo (DRC), held in place by biting a cord. The museum says it was very likely never danced — which doesn't mean it's fake.",
+  "head": "A mask that very likely\nnever danced",
+  "title": "Museum says this mask was “likely never danced” — so is it fake?",
+  "size": 24,
+  "long": [
+   "Someone might press it diagonally against the forehead, gripping a cord between the teeth. The cord runs through a gap in the mask's teeth and is knotted. The eyes and nose stay exposed — it is smaller than a human face. In its collection records, the Cleveland Museum of Art writes that this piece was very likely never danced.",
+   "The cord knotted between the teeth",
+   "This piece is 20 cm tall. Measured together with the goat-hair beard and fibres, the museum records it as 25 × 20 × 25 cm. The materials are wood, pigment, fabric, fibre and goat hair. It does not cover the face; it rests on the forehead — once the teeth clamp down, it stays put.",
+   [
+    "Pende, Congo (DRC): say “moon-yahn-ghee”",
+    "A forehead mask smaller than a human face that leaves the eyes and nose uncovered and is held in place by a cord bitten between the teeth. The word itself is a type label: the Pende classify their masks and keep inventing new types."
+   ],
+   "The name is the category",
+   "The Pende themselves classify their masks. Columbia University art history professor Zoë S. Strother did nearly three years of fieldwork in Zaire. She writes that Pende masquerade does not cling to an unchanging “tribal tradition.”",
+   [
+    "Pende masquerade is far from static: it keeps innovating within types and keeps inventing new types.",
+    "Art history professor Zoë Strother, author of Inventing Masks"
+   ],
+   "The 1958 display case",
+   "From 17 April to 19 October 1958 it appeared in the “L'Art au Congo” exhibition at the Brussels World's Fair, catalogue plate 12, number 105. That fair drew roughly 41.5 million visitors; the same Belgian Congo pavilion also displayed living people as exhibits — the so-called “human zoo.”",
+   "Only one line of oral tradition",
+   "Christie's says that, according to oral tradition, it comes from a Brussels collector (born 1916), but there is no bill of sale. On 23 June 2015 it went under the hammer as lot 77 in Christie's Paris “Art d'Afrique” sale, estimated at €8,000–12,000 and selling for more than twice the high estimate.",
+   "The other one is in Belgium",
+   "In 1953 the anthropologist Albert Maesen collected a comparable mask in the village of Luaya-Ndambo; it is now in Belgium's Royal Museum for Central Africa. The two are often regarded as the work of the same carver or workshop. Cleveland attributes this one to the Eastern Pende carver Kiyova and lists “dates unknown” for both his dates and his gender.",
+   "Never danced — does that make it fake?",
+   "Cleveland's catalogue note does not treat “never danced” as meaning fake: the finest masks were often taken straight to market and sold to Pende or foreign buyers. Strother also records this shift in the market — after Congolese independence, carvers were pushed to reproduce pre-colonial antique forms, and prices for imitation “pre-colonial antiques” slid steadily downward.",
+   [
+    [
+     "One ell of cloth",
+     "In 1906 a Dutch commercial agent reported the price of small masks; the ell was an old measure of cloth"
+    ],
+    [
+     "$0.25",
+     "In 1989, the average selling price of a mask imitating a “pre-colonial antique”"
+    ],
+    [
+     "€25,000",
+     "Sale price at Christie's Paris, 23 June 2015, against an estimate of €8,000–12,000; about ¥170,000 at the time"
+    ]
+   ],
+   [
+    [
+     "Belgian anthropologist De Sousberghe, L'art Pende, 1958",
+     "The minyangi is smaller than a face, can be seen by women, and is worn by the chief's attendants and family; only two exist in the world, the other in Belgium."
+    ],
+    [
+     "Hammer Auctions, Germany (citing F. Neyt)",
+     "In cases of serious illness or repeated miscarriage, a nganga would order a minyangi performance, with the masks worn by women of the chief's family"
+    ],
+    [
+     "Zemanek-Münster, Germany (2019)",
+     "Small masks of this kind also appear in mukanda initiation rites, which women are normally barred from approaching"
+    ],
+    [
+     "Cleveland Museum of Art",
+     "This piece was very likely never danced, but that does not make it “inauthentic.”"
+    ]
+   ],
+   "All of this concerns masks “of this type”; for “this piece” gaps remain: whether it was ever danced, for which the museum says only “likely not” without publishing test data; when it left the Congo and through whose hands, for which there is only one line of oral tradition; and Kiyova's training is entirely unknown.",
+   "In 2017 Cleveland held the exhibition “African Master Carvers,” where it appeared as a private loan; in 2025 the museum bought it, accession number 2025.136. It is not on display now, but in storage. The cord is still threaded through the teeth — if no one ever bit down, then who tied the knot?"
+  ]
+ }
+}
