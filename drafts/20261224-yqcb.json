@@ -59,7 +59,7 @@
    "lang": "en",
    "text": "Far from being unchanging, Pende masquerades promote unceasing innovation within genres and invention of new genres.",
    "zh": "彭德假面舞远非一成不变，它在类型内部不断推新，也在不断发明新类型。",
-   "by": "艺术史教授佐伊·斯特罗瑟，专著《Inventing Masks》"
+   "by": "斯特罗瑟专著《Inventing Masks》的简介"
   },
   {
    "t": "h",
@@ -75,7 +75,7 @@
   },
   {
    "t": "p",
-   "x": "佳士得说，按口头传统，它来自一位布鲁塞尔收藏家（1916年生），但没有交易单据。2015年6月23日，它在巴黎佳士得“Art d'Afrique”专场第77号上拍，估价8000到12000欧元，成交价是估价上限的两倍多。"
+   "x": "有据可查的是，它至少从1958年起归布鲁塞尔的雅克和德妮丝·施沃布夫妇（Jacques、Denise Schwob，德妮丝1916–2008）所有，后来传给家人。佳士得说，按口头传统，施沃布夫妇是从布鲁塞尔艺术家兼收藏家维利·梅斯塔赫（Willy Mestach，1926–2014）那里买来的，但没有交易单据。2015年6月23日，它在巴黎佳士得“Art d'Afrique”专场第77号上拍，估价8000到12000欧元，成交价是估价上限的两倍多。"
   },
   {
    "t": "h",
@@ -83,7 +83,7 @@
   },
   {
    "t": "p",
-   "x": "1953年，人类学家阿尔贝·马埃森（Albert Maesen）在卢阿亚-恩丹博村（Luaya-Ndambo）采集过一件同类面具，现藏比利时皇家中非博物馆。两件常被看作同一位雕刻者或同一作坊的作品。克利夫兰把这一件定为东部彭德雕刻师吉约瓦（Kiyova）所作，生卒年和性别一栏都写“dates unknown”。"
+   "x": "1953年，人类学家阿尔贝·马埃森（Albert Maesen）在卢阿亚-恩丹博村（Luaya-Ndambo）采集过一件同类面具，现藏比利时皇家中非博物馆。克利夫兰把这件定为东部彭德雕刻师基约瓦（Kiyova）的作品，而1953年马埃森正是在这个村子采到另一件。馆方只写了“dates unknown”。"
   },
   {
    "t": "h",
@@ -91,7 +91,7 @@
   },
   {
    "t": "p",
-   "x": "克利夫兰的藏品说明并不认为“没跳过舞”就是假：最好的面具常常直接被送进市场，卖给彭德人或外国买家。斯特罗瑟也记过这个市场的转向——刚果独立后，雕刻师被逼复制殖民前的古物形态，仿“前殖民古董”的价钱一路往下掉。"
+   "x": "克利夫兰的藏品说明并不认为“没跳过舞”就是假：最好的面具常常直接被送进市场，卖给彭德人或外国买家。斯特罗瑟1999年在《African Arts》上写过这个市场的转向：市场要的是1903年开贸易站之前那一刻的样子，雕刻师成了反复照旧样复制的“仿造者”。"
   },
   {
    "t": "nums",
@@ -118,7 +118,7 @@
      "minyangi比人脸小，女人能看见，由酋长的随从和家族佩戴；世上只有两件，另一件在比利时。"
     ],
     [
-     "德国Hammer Auctions拍卖行（引F. Neyt）",
+     "瑞士巴塞尔Hammer Auctions拍卖行（引F. Neyt）",
      "重病或反复流产时，nganga会下令演minyangi，由酋长家的女性佩戴"
     ],
     [
@@ -139,24 +139,6 @@
    "t": "p",
    "x": "2017年克利夫兰办“African Master Carvers”展，它还是私人借来的展品；2025年馆方把它买下，编号2025.136。它现在不在展厅，待在库房里。牙齿上那根绳子还穿着——要是真没人咬过，那是谁把结系上的？"
   }
- ],
- "links": [
-  [
-   "克利夫兰艺术博物馆，开放数据接口，英文",
-   "https://openaccess-api.clevelandart.org/api/artworks/2025.136"
-  ],
-  [
-   "克利夫兰艺术博物馆，2017年African Master Carvers展览新闻稿，英文",
-   "https://www.clevelandart.org/about/press/cleveland-museum-art-presents-african-master-carvers-known-and-famous"
-  ],
-  [
-   "弗吉尼亚美术馆，Munyangi面具，英文",
-   "https://www.vmfa.museum/index.php/artworks/munyangi-mask-108719"
-  ],
-  [
-   "比利时皇家中非博物馆，Strother论彭德面具的论文PDF，英文",
-   "https://www.africamuseum.be/sites/default/files/media/docs/publications/ENG_Remaking_collections_avec%20cover%20online%20def.pdf"
-  ]
  ],
  "en": {
   "shots": [
@@ -192,16 +174,16 @@
    "The Pende themselves classify their masks. Columbia University art history professor Zoë S. Strother did nearly three years of fieldwork in Zaire. She writes that Pende masquerade does not cling to an unchanging “tribal tradition.”",
    [
     "Pende masquerade is far from static: it keeps innovating within types and keeps inventing new types.",
-    "Art history professor Zoë Strother, author of Inventing Masks"
+    "From the description of Strother's book Inventing Masks"
    ],
    "The 1958 display case",
    "From 17 April to 19 October 1958 it appeared in the “L'Art au Congo” exhibition at the Brussels World's Fair, catalogue plate 12, number 105. That fair drew roughly 41.5 million visitors; the same Belgian Congo pavilion also displayed living people as exhibits — the so-called “human zoo.”",
    "Only one line of oral tradition",
-   "Christie's says that, according to oral tradition, it comes from a Brussels collector (born 1916), but there is no bill of sale. On 23 June 2015 it went under the hammer as lot 77 in Christie's Paris “Art d'Afrique” sale, estimated at €8,000–12,000 and selling for more than twice the high estimate.",
+   "There is a documented record that, from at least 1958, it belonged to Jacques and Denise Schwob of Brussels (Denise, 1916–2008), and later passed to the family. Christie's says that, according to oral tradition, the Schwobs bought it from the Brussels artist and collector Willy Mestach (1926–2014), but there is no bill of sale. On 23 June 2015 it went under the hammer as lot 77 in Christie's Paris “Art d'Afrique” sale, estimated at €8,000–12,000 and selling for more than twice the high estimate.",
    "The other one is in Belgium",
-   "In 1953 the anthropologist Albert Maesen collected a comparable mask in the village of Luaya-Ndambo; it is now in Belgium's Royal Museum for Central Africa. The two are often regarded as the work of the same carver or workshop. Cleveland attributes this one to the Eastern Pende carver Kiyova and lists “dates unknown” for both his dates and his gender.",
+   "In 1953 the anthropologist Albert Maesen collected a comparable mask in the village of Luaya-Ndambo; it is now in Belgium's Royal Museum for Central Africa. Cleveland attributes this one to the Eastern Pende carver Kiyova, and it was in that same village that Maesen collected the other piece in 1953. The museum lists only “dates unknown.”",
    "Never danced — does that make it fake?",
-   "Cleveland's catalogue note does not treat “never danced” as meaning fake: the finest masks were often taken straight to market and sold to Pende or foreign buyers. Strother also records this shift in the market — after Congolese independence, carvers were pushed to reproduce pre-colonial antique forms, and prices for imitation “pre-colonial antiques” slid steadily downward.",
+   "Cleveland's catalogue note does not treat “never danced” as meaning fake: the finest masks were often taken straight to market and sold to Pende or foreign buyers. Strother wrote about this shift in the market in African Arts in 1999: what the market wanted was the look of the moment before the trading posts opened in 1903, and carvers became “fakers” who copied old models over and over.",
    [
     [
      "One ell of cloth",
@@ -222,7 +204,7 @@
      "The minyangi is smaller than a face, can be seen by women, and is worn by the chief's attendants and family; only two exist in the world, the other in Belgium."
     ],
     [
-     "Hammer Auctions, Germany (citing F. Neyt)",
+     "Hammer Auctions, Basel, Switzerland (citing F. Neyt)",
      "In cases of serious illness or repeated miscarriage, a nganga would order a minyangi performance, with the masks worn by women of the chief's family"
     ],
     [
@@ -237,5 +219,23 @@
    "All of this concerns masks “of this type”; for “this piece” gaps remain: whether it was ever danced, for which the museum says only “likely not” without publishing test data; when it left the Congo and through whose hands, for which there is only one line of oral tradition; and Kiyova's training is entirely unknown.",
    "In 2017 Cleveland held the exhibition “African Master Carvers,” where it appeared as a private loan; in 2025 the museum bought it, accession number 2025.136. It is not on display now, but in storage. The cord is still threaded through the teeth — if no one ever bit down, then who tied the knot?"
   ]
- }
+ },
+ "links": [
+  [
+   "克利夫兰艺术博物馆，开放数据接口，英文",
+   "https://openaccess-api.clevelandart.org/api/artworks/2025.136"
+  ],
+  [
+   "克利夫兰艺术博物馆，2017年African Master Carvers展览新闻稿，英文",
+   "https://www.clevelandart.org/about/press/cleveland-museum-art-presents-african-master-carvers-known-and-famous"
+  ],
+  [
+   "弗吉尼亚美术馆，Munyangi面具，英文",
+   "https://www.vmfa.museum/index.php/artworks/munyangi-mask-108719"
+  ],
+  [
+   "比利时皇家中非博物馆，Strother论彭德面具的论文PDF，英文",
+   "https://www.africamuseum.be/sites/default/files/media/docs/publications/ENG_Remaking_collections_avec%20cover%20online%20def.pdf"
+  ]
+ ]
 }
