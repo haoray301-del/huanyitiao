@@ -1,0 +1,307 @@
+{
+ "id": "20261226-b8sf",
+ "added": "2026-12-26",
+ "event": "2026-12-26",
+ "name": "肚子妈妈",
+ "field": "社会与法律",
+ "region": "中亚",
+ "type": "scene",
+ "hero": "word",
+ "title": "карын эне",
+ "size": 68,
+ "line": "吉尔吉斯斯坦民宅找到22名婴儿。2024至2025年，登记代孕孩子约九成给外国人。",
+ "head": "一栋民宅里的\n22名婴儿",
+ "ai": "DeepSeek",
+ "kind": "时事新闻",
+ "lang": "ky",
+ "face": "serif",
+ "gloss": "吉尔吉斯语，指代孕母亲",
+ "shots": [
+  {
+   "src": "img/20261226-b8sf-1.webp",
+   "fit": "48% 30%",
+   "cap": "高旗杆上的红旗和骑马雕像",
+   "when": "资料图，2018 年 7 月",
+   "alt": "高旗杆上的红旗和骑马雕像",
+   "by": "摄影 Ninara from Helsinki, Finland · CC BY 2.0"
+  },
+  {
+   "src": "img/20261226-b8sf-2.webp",
+   "fit": "35% 45%",
+   "cap": "树木与平房之间的浅色楼房",
+   "when": "资料图，2018 年 7 月",
+   "alt": "树木与平房之间的浅色楼房",
+   "by": "摄影 Ninara from Helsinki, Finland · CC BY 2.0"
+  },
+  {
+   "src": "img/20261226-b8sf-3.webp",
+   "fit": "50% 42%",
+   "cap": "花坛后一排彩色遮阳棚小摊车",
+   "when": "资料图，2018 年 7 月",
+   "alt": "花坛后一排彩色遮阳棚小摊车",
+   "by": "摄影 Ninara from Helsinki, Finland · CC BY 2.0"
+  }
+ ],
+ "credit": "摄影 Ninara from Helsinki, Finland · CC BY 2.0",
+ "long": [
+  {
+   "t": "h",
+   "x": "傍晚，一栋民宅"
+  },
+  {
+   "t": "p",
+   "x": "2026年12月24日傍晚，比什凯克一栋民宅里找到22名婴儿，最小的刚出生，最大的5个月。他们都被送到市里的儿童康复与家庭支持中心，那里原来叫“婴儿之家”。7人被送医：2人诊断为急性呼吸道感染并疑似肺炎，5人出现黄疸。"
+  },
+  {
+   "t": "h",
+   "x": "当地人管这叫“肚子妈妈”"
+  },
+  {
+   "t": "w",
+   "lang": "ky",
+   "w": "карын эне",
+   "say": "吉尔吉斯语，读作“卡伦 艾涅”",
+   "x": "字面就是“肚子妈妈”，指代孕母亲。议会和媒体用这个词，说国家正在变成“肚子妈妈中心”。"
+  },
+  {
+   "t": "h",
+   "x": "九成孩子登记给外国人"
+  },
+  {
+   "t": "nums",
+   "x": [
+    [
+     "153",
+     "2024到2025年登记代孕出生的孩子"
+    ],
+    [
+     "138",
+     "其中登记给外国公民的"
+    ],
+    [
+     "15",
+     "其中登记给吉尔吉斯公民的"
+    ],
+    [
+     "14万多",
+     "2025年吉尔吉斯斯坦全国出生的婴儿数，代孕占很小一部分"
+    ]
+   ]
+  },
+  {
+   "t": "p",
+   "x": "这组数字来自卫生部，被写进了修法草案的说明。议员说，吉尔吉斯斯坦从2005年开始有代孕，全国大约有10家诊所、十几家中介在做。"
+  },
+  {
+   "t": "h",
+   "x": "一笔账"
+  },
+  {
+   "t": "p",
+   "x": "当地媒体按中介报价整理：代孕母亲的基础报酬是150万到190万索姆（约1.7万到2.2万美元），每月还有4万到4.5万索姆；剖腹产加15万到20万索姆，双胞胎加20万到35万索姆，一个周期可超过200万索姆。委托方那边，整套最高460万索姆（约5.3万美元）。"
+  },
+  {
+   "t": "p",
+   "x": "2026年1到9月，吉尔吉斯斯坦的平均名义月工资是55,525索姆，约合635美元。"
+  },
+  {
+   "t": "h",
+   "x": "法律现在是什么样"
+  },
+  {
+   "t": "p",
+   "x": "现行《公民健康保护法》第104条规定，代孕母亲要20到35岁、至少有一个健康的孩子、和胎儿没有基因关系，还要签公证合同。卫生部2026年12月26日说，法律没有禁止代孕，但卫生部不把代孕作为单独业务发牌，也不监管合同关系，法律基础需要完善。"
+  },
+  {
+   "t": "h",
+   "x": "想改的人，和不想一刀切的人"
+  },
+  {
+   "t": "sides",
+   "x": [
+    [
+     "2026年11月26日公开征求意见的议会草案",
+     "禁止吉尔吉斯女性为外国人和无国籍人士代孕；禁止中介找人和打广告；代孕母亲年龄改为25到40岁；出生登记要做DNA检测；还要建代孕母亲和捐卵者的国家登记册"
+    ],
+    [
+     "2026年8月19日议长提出的另一份法案",
+     "只允许吉尔吉斯公民使用代孕；以代孕贩卖儿童，判8到15年；涉及外国人等加重情节，判10到20年"
+    ],
+    [
+     "循证医学专家巴雷克塔巴索娃",
+     "禁令不会消除需求，只会把市场推进灰色地带，让代孕女性和孩子更缺法律和医疗保障；不如严格发牌、设保证金、限制医疗指征"
+    ],
+    [
+     "代孕中介",
+     "多数女性是自愿的，也接受过医学和法律咨询；新限制会让项目减少，已经怀孕的代孕母亲怎么过渡，还不清楚"
+    ],
+    [
+     "儿童权利专员钦巴耶娃（据媒体报道）",
+     "应该重新审视代孕立法；眼下最重要的是孩子都安全、都在医疗监护下"
+    ]
+   ]
+  },
+  {
+   "t": "h",
+   "x": "还没查清的部分"
+  },
+  {
+   "t": "p",
+   "x": "22名婴儿的委托父母是谁、是哪国人，都没公布。内务部按刑法第262条“建立或参加犯罪共同体”立案，没有用绑架或贩卖人口的条款，也还没确认存在买卖儿童。婴儿衣服和床上的编号是做什么用的，官方没解释；网上有人说编号不止90个，这种说法没有依据。被拘留的是“吉尔吉斯-美国生殖中心”的代理主任，吉尔吉斯斯坦公民；有报道称此人50岁；那栋民宅和这家诊所是什么关系，也没说。"
+  },
+  {
+   "t": "q",
+   "lang": "ky",
+   "text": "Кыргызстан карын энелер борборуна айланып бара жатат деп айтууга толук негиз бар.",
+   "zh": "说吉尔吉斯斯坦正在变成“肚子妈妈中心”，有充分根据。",
+   "by": "议员钦吉兹·阿日别克夫，对BBC吉尔吉斯语"
+  },
+  {
+   "t": "h",
+   "x": "然后呢"
+  },
+  {
+   "t": "p",
+   "x": "22个孩子现在都在康复中心，由医生照看。他们的出生证明上，母亲那一栏该写谁的名字？"
+  }
+ ],
+ "links": [
+  [
+   "Kabar通讯社：比什凯克民宅发现22名婴儿及卫生部通报，俄语",
+   "https://ru.kabar.kg/news/v-chastnom-dome-bishkeka-nashli-22-mladenca-v-minzdrave-rasskazali-ob-ix-sostoyanii/"
+  ],
+  [
+   "Kaktus.media：22名婴儿案中生殖中心代理主任被拘留，俄语",
+   "https://oper.kaktus.media/doc/559204_delo_22_mladencev._zaderjana_i._o._glavy_kyrgyzsko_amerikanskogo_reprodyktivnogo_centra.html"
+  ],
+  [
+   "Reporter.kg：代孕市场如何运转、报酬与费用，俄语",
+   "https://reporter.kg/ru/rodit-za-milliony-chto-proiskhodit-na-rynke-surrogatnogo-materinstva/"
+  ],
+  [
+   "BBC Kyrgyz：吉尔吉斯斯坦会成为“代孕母亲中心”吗，吉尔吉斯语",
+   "https://www.bbc.com/kyrgyz/articles/cvgvzvjrvz5o"
+  ],
+  [
+   "24.kg English：九成代孕孩子登记给外国人及法案罚则，英语",
+   "https://24.kg/english/386130_Nine_out_of_10_children_born_via_surrogacy_registered_to_foreign_nationals/"
+  ],
+  [
+   "KyrTag：议会提案禁止外国人和无国籍人士使用代孕，俄语",
+   "https://kyrtag.kg/kg/news/v-kyrgyzstane-khotyat-zapretit-surrogatnoe-materinstvo"
+  ],
+  [
+   "Kabar通讯社：卫生部称代孕未被禁止但须在法内进行，俄语",
+   "https://ru.kabar.kg/news/minzdrav-surrogatnoe-materinstvo-v-kyrgyzstane-dolzhno-osushhestvlyatsya-v-ramkax-zakona/"
+  ],
+  [
+   "24.kg：22名婴儿案中生殖中心负责人被拘留及诊所登记信息，俄语",
+   "https://24.kg/article/po-delu-o-22-mladencah-zaderzhana-rukovoditel-reproduktivnogo-centra"
+  ],
+  [
+   "原照片和授权",
+   "https://commons.wikimedia.org/wiki/File:Bishkek,_Kyrgyzstan_(44612463022).jpg"
+  ]
+ ],
+ "en": {
+  "shots": [
+   {
+    "cap": "A red flag on a tall flagpole and an equestrian statue",
+    "when": "File photo, July 2018",
+    "by": "Photo Ninara from Helsinki, Finland · CC BY 2.0"
+   },
+   {
+    "cap": "A light-colored building among trees and low houses",
+    "when": "File photo, July 2018",
+    "by": "Photo Ninara from Helsinki, Finland · CC BY 2.0"
+   },
+   {
+    "cap": "A row of colorful canopied stalls behind a flower bed",
+    "when": "File photo, July 2018",
+    "by": "Photo Ninara from Helsinki, Finland · CC BY 2.0"
+   }
+  ],
+  "links": [
+   "Kabar: 22 babies found in a Bishkek house and the Health Ministry's statement (Russian)",
+   "Kaktus.media: acting director of reproductive center detained in the 22-babies case (Russian)",
+   "Reporter.kg: how the surrogacy market works, fees and costs (Russian)",
+   "BBC Kyrgyz: will Kyrgyzstan become a \"surrogate mother center\"? (Kyrgyz)",
+   "24.kg English: nine in ten surrogate babies registered to foreigners, and bill penalties (English)",
+   "KyrTag: parliamentary proposal to bar foreigners and stateless persons from surrogacy (Russian)",
+   "Kabar: Health Ministry says surrogacy is not banned but must stay within the law (Russian)",
+   "24.kg: reproductive center head detained in the 22-babies case, and clinic registration details (Russian)",
+   "Original photos and licensing"
+  ],
+  "credit": "Photo Ninara from Helsinki, Finland · CC BY 2.0",
+  "name": "Belly Mom",
+  "field": "Society and Law",
+  "gloss": "Kyrgyz for a surrogate mother",
+  "line": "22 babies found in a house in Kyrgyzstan. In 2024–2025, about 9 in 10 registered surrogate births were to foreigners.",
+  "head": "22 babies in a\nsingle house",
+  "long": [
+   "A house at dusk",
+   "On the evening of December 24, 2026, 22 babies were found in a house in Bishkek. The youngest had just been born; the oldest was 5 months old. All were taken to the city's Center for Child Rehabilitation and Family Support, formerly known as the \"Baby House.\" Seven were hospitalized: two were diagnosed with acute respiratory infection and suspected pneumonia, and five had jaundice.",
+   "Locals call them \"belly mothers\"",
+   [
+    "Kyrgyz, say \"ka-ROON EH-neh\"",
+    "Literally \"belly mother,\" meaning surrogate mother. Parliament and media use the term to say the country is becoming a \"belly mother center.\""
+   ],
+   "Nine in ten registered to foreigners",
+   [
+    [
+     "153",
+     "surrogate babies registered in 2024–2025"
+    ],
+    [
+     "138",
+     "of them registered to foreign nationals"
+    ],
+    [
+     "15",
+     "of them registered to Kyrgyz citizens"
+    ],
+    [
+     "more than 140,000",
+     "babies born nationwide in Kyrgyzstan in 2025; surrogacy accounts for a small share"
+    ]
+   ],
+   "The figures come from the Health Ministry and appear in the explanatory note to a draft law. Lawmakers say surrogacy has existed in Kyrgyzstan since 2005, with roughly 10 clinics and a dozen agencies operating nationwide.",
+   "The going rate",
+   "Local media compiled agency quotes: a surrogate's base fee is 1.5 to 1.9 million som (about $17,000 to $22,000), plus 40,000 to 45,000 som a month; a C-section adds 150,000 to 200,000 som, twins add 200,000 to 350,000 som, and one cycle can exceed 2 million som. On the client side, the full package tops out at 4.6 million som (about $53,000).",
+   "From January to September 2026, the average nominal monthly wage in Kyrgyzstan was 55,525 som, about $635.",
+   "What the law says now",
+   "Article 104 of the current Law on Citizens' Health Protection requires a surrogate to be 20 to 35 years old, to have at least one healthy child, to have no genetic link to the fetus, and to sign a notarized contract. On December 26, 2026, the Health Ministry said surrogacy is not prohibited by law, but the ministry does not license it as a separate business and does not regulate the contractual relationship; the legal framework needs improvement.",
+   "Those who want change, and those who resist a blanket ban",
+   [
+    [
+     "Parliamentary draft opened for public comment on November 26, 2026",
+     "Bars Kyrgyz women from acting as surrogates for foreigners and stateless persons; bans agencies from recruiting and from advertising; raises the surrogate's age to 25–40; requires DNA testing for birth registration; and creates a state registry of surrogates and egg donors"
+    ],
+    [
+     "Another bill introduced by the parliamentary speaker on August 19, 2026",
+     "Allows surrogacy for Kyrgyz citizens only; trafficking children through surrogacy carries 8 to 15 years; aggravated cases, including those involving foreigners, 10 to 20 years"
+    ],
+    [
+     "Evidence-based medicine specialist Baryktabasova",
+     "A ban won't eliminate demand, only push the market into the gray zone and leave surrogates and children with even less legal and medical protection; better to license strictly, require deposits, and limit medical indications"
+    ],
+    [
+     "Surrogacy agencies",
+     "Most women act voluntarily and have received medical and legal counseling; new restrictions will shrink the number of programs, and how already-pregnant surrogates will be transitioned is unclear"
+    ],
+    [
+     "Children's rights commissioner Chynbayeva (according to media reports)",
+     "Surrogacy legislation should be reexamined; right now the priority is that all the children are safe and under medical supervision"
+    ]
+   ],
+   "What remains unclear",
+   "The intended parents of the 22 babies—who they are and what nationality—have not been disclosed. The Interior Ministry opened a case under Article 262 of the Criminal Code, \"establishing or participating in a criminal community,\" not under kidnapping or trafficking provisions, and has not confirmed any sale of children. Officials have not explained what the numbers on the babies' clothes and beds were for; online claims that there were more than 90 numbers are unsupported. Detained was the acting director of the Kyrgyz-American Reproductive Center, a Kyrgyz citizen; reports say the person is 50. The relationship between the house and the clinic has not been explained either.",
+   [
+    "There is ample basis for saying Kyrgyzstan is turning into a \"belly mother center.\"",
+    "Lawmaker Chingiz Azhibekov, to BBC Kyrgyz"
+   ],
+   "What happens next",
+   "All 22 children are now at the rehabilitation center under doctors' care. On their birth certificates, whose name goes in the mother's field?"
+  ]
+ }
+}
