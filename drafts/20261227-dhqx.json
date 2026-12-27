@@ -1,0 +1,297 @@
+{
+ "id": "20261227-dhqx",
+ "added": "2026-12-27",
+ "event": "2026-12-27",
+ "name": "五岁王储的盔甲",
+ "field": "童年与王权",
+ "region": "欧洲",
+ "type": "object",
+ "title": "五岁的王储\n穿盔甲去游行",
+ "size": 44,
+ "line": "一副给五岁孩子做的盔甲，是穿去游行的，不是打仗用的。它可能是欧洲最后一套皇家盔甲。",
+ "head": "五岁王储的\n游行盔甲",
+ "ai": "DeepSeek",
+ "kind": "博物馆藏品",
+ "black": true,
+ "over": "1712年，法国巴黎",
+ "tone": "#6b4a2d",
+ "light": 0.303,
+ "shots": [
+  {
+   "src": "img/20261227-dhqx-1.webp",
+   "alt": "路易斯王子儿童盔甲",
+   "cap": "路易斯王子儿童盔甲",
+   "when": "1712年",
+   "by": "路易斯王子儿童盔甲，大都会艺术博物馆藏 · CC0，已去底"
+  }
+ ],
+ "credit": "路易斯王子儿童盔甲，大都会艺术博物馆藏 · CC0，已去底",
+ "long": [
+  {
+   "t": "h",
+   "x": "队伍里有个五岁孩子"
+  },
+  {
+   "t": "p",
+   "x": "一个五岁的男孩身上套着一副盔甲，走在游行队伍里。他不打仗。纽约的大都会艺术博物馆（The Metropolitan Museum of Art，收藏世界各地艺术品的博物馆）给孩子写的导览里，就是这么讲这副甲的。"
+  },
+  {
+   "t": "q",
+   "lang": "en",
+   "text": "“a five-year-old prince named Luis dressed up in this armor to participate in royal parades.”",
+   "zh": "“一个叫路易斯的五岁王子穿上这副甲，去参加皇家游行。”",
+   "by": "大都会艺术博物馆家庭指南"
+  },
+  {
+   "t": "p",
+   "x": "是哪一年、哪一场游行，没有详细记录。能确定的只有一点：这副甲是给他做的，不是玩具。"
+  },
+  {
+   "t": "h",
+   "x": "博物馆把它归进儿童盔甲"
+  },
+  {
+   "t": "p",
+   "x": "今天这副甲还留着蓝金色的表面，大部分原来的红色丝绸衬里也在。铆钉头是镀金的，上面刻了纹章。"
+  },
+  {
+   "t": "img",
+   "src": "img/20261227-dhqx-2.webp",
+   "alt": "盔甲正面，红衬里与金饰",
+   "cap": "盔甲正面，红衬里与金饰。资料图，1712 年。摄影 Creator:Jean Drouart · CC0"
+  },
+  {
+   "t": "w",
+   "lang": "fr",
+   "w": "armure d'enfant",
+   "say": "法语，读作“阿米尔 当方”",
+   "x": "王位继承人游行时穿的仪式装备。",
+   "ipa": "/aʁmyʁ dɑ̃fɑ̃/"
+  },
+  {
+   "t": "nums",
+   "x": [
+    [
+     "71.1厘米",
+     "这副盔甲的高度"
+    ],
+    [
+     "3种",
+     "镀金铆钉头上的纹章：莱昂的狮子、卡斯蒂利亚的城堡、法国的百合花"
+    ]
+   ]
+  },
+  {
+   "t": "h",
+   "x": "背面那行落款"
+  },
+  {
+   "t": "p",
+   "x": "甲背上刻着一行落款：巴黎的“国王的普通盔甲师”，1712年。博物馆说，这行字“可能”指的是让·德鲁阿尔（Jean Drouart）。他在1715年10月以前就去世了。1712年的法国，还开张做盔甲的师傅已经没剩几个，他算最后一批。"
+  },
+  {
+   "t": "h",
+   "x": "也可能是国王送的"
+  },
+  {
+   "t": "p",
+   "x": "这副甲怎么到了孩子手里，同样没有定论。博物馆用的是“认为”：可能是路易十四送给这个五岁孩子的礼物。没找到正式的赠礼文书，所以只能停在“可能”两个字上。"
+  },
+  {
+   "t": "img",
+   "src": "img/20261227-dhqx-3.webp",
+   "alt": "拆下的红布衬里和护颈片",
+   "cap": "拆下的红布衬里和护颈片。资料图，1712 年。摄影 Creator:Jean Drouart · CC0"
+  },
+  {
+   "t": "h",
+   "x": "这个孩子后来当了国王"
+  },
+  {
+   "t": "p",
+   "x": "他叫路易斯。西班牙皇家学院（Real Academia Española，负责西班牙语的机构）的档案馆里，记着这孩子的生卒。"
+  },
+  {
+   "t": "time",
+   "x": [
+    [
+     "1707年8月25日",
+     "路易斯生于马德里"
+    ],
+    [
+     "1724年1月10日",
+     "继承王位"
+    ],
+    [
+     "1724年8月31日",
+     "死于天花，17岁"
+    ]
+   ]
+  },
+  {
+   "t": "q",
+   "lang": "es",
+   "text": "“Su fallecimiento por viruela poco después, obligó a Felipe V a retomar la corona.”",
+   "zh": "“他不久后死于天花，腓力五世只得重新把王冠接回去。”",
+   "by": "西班牙皇家学院档案馆，Luis I 词条"
+  },
+  {
+   "t": "p",
+   "x": "他死后，父亲腓力五世把王冠重新接了回来。只戴了几个月的王冠回到父亲头上，这副五岁时的甲留了下来。"
+  },
+  {
+   "t": "h",
+   "x": "“可能”是欧洲最后一套"
+  },
+  {
+   "t": "p",
+   "x": "藏品页上写着一句：这可能是欧洲最后一套皇家盔甲。原话就是“可能”。除了游行，它有没有别的用场，材料里查不到。"
+  },
+  {
+   "t": "sides",
+   "x": [
+    [
+     "大都会艺术博物馆",
+     "落款“可能”说的是让·德鲁阿尔，没完全确认"
+    ],
+    [
+     "部分转载资料",
+     "把制作者写成安德烈·德鲁阿尔（André Drouart），没有档案支持"
+    ],
+    [
+     "大都会家庭指南",
+     "这套甲用于皇家游行；没有资料说它上过战场，也没写游行在哪一年"
+    ]
+   ]
+  },
+  {
+   "t": "h",
+   "x": "它后来的去处"
+  },
+  {
+   "t": "p",
+   "x": "1983年，它被借到里斯本的贝伦塔展出。进博物馆之前，它在康涅狄格州布里奇沃特一位藏家手里。1989年，博物馆把它买下，钱来自阿曼德·哈默和西方石油公司的捐赠。"
+  },
+  {
+   "t": "p",
+   "x": "现在它立在纽约的展柜里，铁片缝里还露着一圈红。站在旁边，很难不想起穿它的那个人只有五岁。队伍走过的那天，他看见的是什么？"
+  }
+ ],
+ "links": [
+  [
+   "大都会艺术博物馆，Armor of Infante Luis 藏品页，英语",
+   "https://artistproject.metmuseum.org/art/collection/search/24937"
+  ],
+  [
+   "西班牙皇家学院档案馆，Luis I 记录，西班牙语",
+   "https://archivo.rae.es/index.php/luis-i-1707-1724-rey-de-espana"
+  ],
+  [
+   "维基百科，Louis I of Spain，英语",
+   "https://en.wikipedia.org/wiki/Louis_I_of_Spain"
+  ],
+  [
+   "Wikimedia Commons，Armor of Infante Luis 分类，英语",
+   "https://commons.wikimedia.org/wiki/Category:Armor_of_Infante_Luis,_Prince_of_Asturias"
+  ],
+  [
+   "原照片和授权",
+   "https://www.metmuseum.org/art/collection/search/24937"
+  ]
+ ],
+ "en": {
+  "shots": [
+   {
+    "cap": "Prince Luis's children's armor",
+    "when": "1712",
+    "by": "Children's armor of Prince Luis, Metropolitan Museum of Art · CC0, background removed"
+   }
+  ],
+  "links": [
+   "Metropolitan Museum of Art, Armor of Infante Luis collection page, English",
+   "Real Academia Española archive, Luis I record, Spanish",
+   "Wikipedia, Louis I of Spain, English",
+   "Wikimedia Commons, Armor of Infante Luis category, English",
+   "Original photo and license"
+  ],
+  "credit": "Children's armor of Prince Luis, Metropolitan Museum of Art · CC0, background removed",
+  "name": "Armor of a Five-Year-Old Prince",
+  "field": "Childhood and Kingship",
+  "over": "Paris, France, 1712",
+  "line": "Armor made for a five-year-old, worn in a parade, not for war. It may be the last royal armor in Europe.",
+  "head": "The five-year-old crown prince's\nparade armor",
+  "title": "A five-year-old crown prince\nin armor for a parade",
+  "size": 24,
+  "long": [
+   "A five-year-old in the procession",
+   "A five-year-old boy walked in a parade wearing a suit of armor. He wasn't going to war. That's how the Metropolitan Museum of Art in New York—which collects art from around the world—describes the armor in a guide written for children.",
+   [
+    "“A five-year-old prince named Luis put on this armor to take part in a royal procession.”",
+    "Metropolitan Museum family guide"
+   ],
+   "There's no detailed record of the year or the parade. One thing is certain: the armor was made for him, not as a toy.",
+   "The museum files it under children's armor",
+   "Today the armor still has its blue and gold surface, and most of its original red silk lining survives. The rivet heads are gilded and engraved with coats of arms.",
+   "Front of the armor, with red lining and gold ornament. File photo, 1712. Photo: Jean Drouart · CC0",
+   [
+    "French, say “ah-meer dahn-fahn”",
+    "Ceremonial gear worn by the heir to the throne in processions."
+   ],
+   [
+    [
+     "71.1 cm",
+     "Height of the armor"
+    ],
+    [
+     "3",
+     "Coats of arms on the gilded rivet heads: the lion of León, the castle of Castile, the fleur-de-lis of France"
+    ]
+   ],
+   "The signature on the back",
+   "On the back is engraved a line: a “ordinary armorer of the King” in Paris, 1712. The museum says the inscription “may” refer to Jean Drouart, who died before October 1715. In 1712 France, only a handful of armorsmiths were still in business, and he was among the last.",
+   "It may also have been a gift from the king",
+   "How the armor reached the child is equally unsettled. The museum says it “is believed” that it may have been a gift from Louis XIV to the five-year-old. No formal deed of gift has been found, so it stays at “may.”",
+   "The removed red cloth lining and neck plate. File photo, 1712. Photo: Jean Drouart · CC0",
+   "The child later became king",
+   "His name was Luis. The archive of the Real Academia Española, the body responsible for Spanish, records the boy's birth and death.",
+   [
+    [
+     "August 25, 1707",
+     "Luis born in Madrid"
+    ],
+    [
+     "January 10, 1724",
+     "Acceded to the throne"
+    ],
+    [
+     "August 31, 1724",
+     "Died of smallpox, aged 17"
+    ]
+   ],
+   [
+    "“He soon died of smallpox, and Philip V had to take the crown back.”",
+    "Real Academia Española archive, entry for Luis I"
+   ],
+   "After his death, his father Philip V took the crown back. A crown worn for only a few months returned to his father, while the armor from his fifth year remained.",
+   "It may be the last in Europe",
+   "The collection page says: this may be the last royal armor in Europe. The wording is “may.” Apart from parades, there's no record in the sources of any other use.",
+   [
+    [
+     "The Metropolitan Museum of Art",
+     "The inscription “may” refer to Jean Drouart, not fully confirmed"
+    ],
+    [
+     "Some reprinted sources",
+     "Name the maker as André Drouart, without archival support"
+    ],
+    [
+     "Met Museum family guide",
+     "The armor was used for royal processions; no source says it saw battle or when the procession took place"
+    ]
+   ],
+   "Where it went afterward",
+   "In 1983 it was lent to the Tower of Belém in Lisbon for exhibition. Before entering the museum, it was with a collector in Bridgewater, Connecticut. The museum bought it in 1989, with funds from a donation by Armand Hammer and Occidental Petroleum.",
+   "Now it stands in a display case in New York, with a ring of red still showing between the iron plates. Standing beside it, it's hard not to think that the person who wore it was only five. What did he see on the day the procession passed?"
+  ]
+ }
+}
